@@ -9,9 +9,6 @@ const {
 const VIDEO_EXTENSIONS = new Set([".mp4", ".m4v", ".mov", ".webm", ".mkv", ".avi"]);
 const FACEBOOK_POST_CREATE_URL = "https://www.facebook.com/post/create";
 const FACEBOOK_STEP_COOLDOWN_MS = 1000;
-const FACEBOOK_VIDEO_UPLOAD_WAIT_TIMEOUT_MS = 120000;
-const FACEBOOK_VIDEO_UPLOAD_POLL_MS = 250;
-const FACEBOOK_POST_COMPLETION_TIMEOUT_MS = 60000;
 const FACEBOOK_CAPTION_EDITOR_SELECTORS = [
     '[aria-label*="Describe your reel" i]:visible',
     '[placeholder*="Describe your reel" i]:visible',
@@ -235,85 +232,6 @@ async function clickPostAfterCaptionCheck(dialog, expectedText, candidates, opti
         throw new Error("Facebook caption was not entered; refusing to click Post");
     }
     return clickFirstAvailableButton(candidates, options);
-}
-
-// [RULE: publish.group.video-upload-completion]
-function facebookUploadingIndicatorLocators(dialog) {
-    const locators = [];
-    if (typeof dialog?.getByText === "function") {
-        locators.push(dialog.getByText(/\bUploading\b/i).first());
-    }
-    if (typeof dialog?.locator === "function") {
-        locators.push(dialog.locator('text=/\\bUploading\\b/i').first());
-    }
-    return locators;
-}
-
-async function hasVisibleFacebookUploadingIndicator(dialog) {
-    for (const locator of facebookUploadingIndicatorLocators(dialog)) {
-        if (!locator || await locator.count().catch(() => 0) === 0) continue;
-        if (typeof locator.isVisible !== "function") continue;
-        if (await locator.isVisible().catch(() => false)) return true;
-    }
-    return false;
-}
-
-async function waitForFacebookVideoUploadCompletion(dialog, page, taskControl, options = {}) {
-    const timeoutMs = Number.isFinite(options.timeoutMs)
-        ? Math.max(0, options.timeoutMs)
-        : FACEBOOK_VIDEO_UPLOAD_WAIT_TIMEOUT_MS;
-    const pollMs = Number.isFinite(options.pollMs)
-        ? Math.max(1, options.pollMs)
-        : FACEBOOK_VIDEO_UPLOAD_POLL_MS;
-    const deadline = Date.now() + timeoutMs;
-    let sawUploading = false;
-
-    while (true) {
-        taskControl?.throwIfCancelled?.();
-        await taskControl?.waitIfPaused?.("Facebook video upload completion");
-        if (!(await hasVisibleFacebookUploadingIndicator(dialog))) {
-            return { completed: true, waited: sawUploading };
-        }
-        sawUploading = true;
-        if (Date.now() >= deadline) {
-            throw new Error("Facebook video upload is still in progress; refusing to click Post");
-        }
-        const waitMs = Math.min(pollMs, Math.max(1, deadline - Date.now()));
-        if (typeof page?.waitForTimeout === "function") {
-            await page.waitForTimeout(waitMs);
-        } else {
-            await new Promise(resolve => setTimeout(resolve, waitMs));
-        }
-    }
-}
-
-// [RULE: publish.group.post-completion]
-async function waitForFacebookPostCreateExit(page, taskControl, options = {}) {
-    if (!isFacebookPostCreateUrl(page)) {
-        return { completed: true, waited: false };
-    }
-    const timeoutMs = Number.isFinite(options.timeoutMs)
-        ? Math.max(0, options.timeoutMs)
-        : FACEBOOK_POST_COMPLETION_TIMEOUT_MS;
-    const pollMs = Number.isFinite(options.pollMs)
-        ? Math.max(1, options.pollMs)
-        : FACEBOOK_VIDEO_UPLOAD_POLL_MS;
-    const deadline = Date.now() + timeoutMs;
-
-    while (isFacebookPostCreateUrl(page)) {
-        taskControl?.throwIfCancelled?.();
-        await taskControl?.waitIfPaused?.("Facebook Post completion");
-        if (Date.now() >= deadline) {
-            throw new Error("Facebook did not leave /post/create after Post; refusing to report success");
-        }
-        const waitMs = Math.min(pollMs, Math.max(1, deadline - Date.now()));
-        if (typeof page?.waitForTimeout === "function") {
-            await page.waitForTimeout(waitMs);
-        } else {
-            await new Promise(resolve => setTimeout(resolve, waitMs));
-        }
-    }
-    return { completed: true, waited: true };
 }
 
 // [RULE: publish.group.whatsapp-step]
@@ -559,15 +477,6 @@ async function runFacebookPostSequence(data) {
         return { status: "ready_to_post", mediaType: hasVideo ? "video" : "media" };
     }
 
-    if (hasVideo) {
-        await runFacebookStepWithLeavePageRecovery(
-            page,
-            taskControl,
-            "video upload completion",
-            () => waitForFacebookVideoUploadCompletion(dialog, page, taskControl)
-        );
-    }
-
     taskControl?.throwIfCancelled?.();
     await taskControl?.waitIfPaused?.("Group post step");
     taskControl?.throwIfCancelled?.();
@@ -578,12 +487,6 @@ async function runFacebookPostSequence(data) {
         taskControl,
         "Post",
         () => clickFacebookPost(dialog, expectedCaption)
-    );
-    await runFacebookStepWithLeavePageRecovery(
-        page,
-        taskControl,
-        "Post completion",
-        () => waitForFacebookPostCreateExit(page, taskControl)
     );
     await waitForFacebookStepCooldown(page, taskControl, "Post cooldown");
     return { status: "posted", mediaType: hasVideo ? "video" : "media" };
@@ -750,7 +653,6 @@ async function postToFacebookGroup(data) {
 module.exports = {
     clickFirstAvailableButton,
     clickPostAfterCaptionCheck,
-    hasVisibleFacebookUploadingIndicator,
     clickGetWhatsAppMessagesBeforeVideoUpload,
     clickFacebookPostText,
     clickKeepEditingIfLeavePageDialog,
@@ -765,8 +667,6 @@ module.exports = {
     runLegacyFacebookPostSequence,
     runFacebookPostSequence,
     runFacebookStepWithLeavePageRecovery,
-    waitForFacebookPostCreateExit,
-    waitForFacebookVideoUploadCompletion,
     uploadFacebookMedia,
     verifyFacebookMessageEntry,
     postToFacebookGroup,

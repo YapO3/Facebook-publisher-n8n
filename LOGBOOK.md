@@ -7941,3 +7941,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: `git diff --cached --check` reported pre-existing trailing whitespace/blank-at-EOF in source and instruction files; no business source was modified to hide these findings. Syntax checks passed and project tests passed `208/208`; live Facebook/n8n production publishing was not performed. The formal baseline was committed as `2ec71c9a536f52e76f625d7ffbb610f9c03a9a8f` and pushed successfully to `origin/main`; no force push was used.
 - Rollback steps: Restore `LOGBOOK.md` from `backups/LB-20261130-022-before/`; remove `.gitignore` only if the user explicitly requests reverting the baseline preparation. Do not delete excluded local files.
 - Related entries / follow-up: `LB-20261130-020`; create and validate `.gitignore`, merge the remote README history, stage only formal source, run checks, commit and push.
+
+## LB-20261130-023 — Revert Facebook video completion wait
+
+- Date/time: 2026-11-30 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: 用户要求回退到增加 `Uploading` 等待和 `/post/create` 离开检查之前的 Facebook 发布版本。
+- Feature ID / rule IDs: `publish.group`; `publish.group.upload-sequence`; `publish.group.video-upload-completion`; `publish.group.post-completion`; `project.logbook`
+- Baseline / rollback point: Current Git commit `27139a2`; target behavior is the parent baseline `a8e62c6`.
+- Changed files/directories: `src/group-post.js`, `tests/group-post-button.test.js`, `CODE_RULES.md` and this Logbook.
+- Added or changed: Restored `src/group-post.js`, `tests/group-post-button.test.js` and `CODE_RULES.md` from parent baseline `a8e62c6`; retained the historical `LB-20261130-021` record and appended this rollback result.
+- Removed: The final-video `Uploading` wait, personal `/post/create` exit gate, their regression tests and their dedicated rule sections from the active source/rule files.
+- Keep: Existing WhatsApp step, media upload, caption safety gate, Post click flow, Account Window behavior and all unrelated project changes.
+- Remove candidates and conditions: None.
+- Data, database, API, compatibility, security and user impact: No database/API/schema or persistent user-data change; Facebook video posts return to the pre-wait timing behavior.
+- Validation performed: `node --check src/group-post.js`; focused `node --test tests/group-post-button.test.js` passed 14/14; full `node --test tests/*.test.js` passed 156/156. The restored active flow no longer contains `waitForFacebookVideoUploadCompletion` or `waitForFacebookPostCreateExit`.
+- Not verified / Needs confirmation: Live Facebook publishing remains unverified.
+- Rollback steps: Restore the four changed tracked paths from commit `27139a2` if the user requests restoring the wait behavior; no database rollback is expected.
+- Related entries / follow-up: `LB-20261130-021`; this rollback restores the pre-wait behavior and does not undo unrelated changes.

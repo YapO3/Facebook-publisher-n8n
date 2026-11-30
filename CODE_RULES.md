@@ -991,7 +991,7 @@ Facebook DOM and anti-automation behavior can change outside this project.
 - 视频和图片都直接使用当前 composer 内的 file input 上传。
 - 上传完成后输入并回读 caption；Live Mode 点击最终 `Post` 并返回 `posted`，Test Mode 返回 `ready_to_post`；当前流程不抓取 permalink。
 - 保留 cancellation、pause、Leave Page recovery、media path validation、login 和 checkpoint safety。
-- 普通 Facebook 步骤之间使用 1 秒 cooldown；视频交给 Facebook 后先进入 caption 流程，但在 Live Mode 最终点击 `Post` 前必须等待当前 composer 内可见的 `Uploading` 状态消失。
+- 普通 Facebook 步骤之间使用 1 秒 cooldown；视频交给 Facebook 后不等待 progressbar 完成，直接进入 caption 流程。
 
 ### 修改限制
 
@@ -1001,64 +1001,7 @@ Facebook DOM and anti-automation behavior can change outside this project.
 
 - `node --check src/group-post.js`。
 - `node --test tests/group-post-button.test.js`。
-- Controlled browser check: media flow order is post-text when needed → exact WhatsApp control for video → file input → caption editor/read-back → wait for visible `Uploading` to disappear for video Live Mode → Post in Live Mode; Test Mode must stop before Post.
-
-## [RULE: publish.group.video-upload-completion]
-
-### 对应代码
-
-- File: `src/group-post.js`
-- Function: `waitForFacebookVideoUploadCompletion`, `runFacebookPostSequence`
-- Route: `/facebook-post` through `postToFacebookGroup`
-
-### 功能用途
-
-在 Facebook 视频上传并输入 caption 后、最终点击 `Post` 前，确认当前 composer 内的可见 `Uploading` 状态已经消失。
-
-### 必须保留
-
-- 只对包含视频且 Live Mode 即将点击最终 `Post` 的 active flow 启用；图片-only 和 Test Mode 不增加该等待。
-- 只检查当前 Facebook composer 内可见、文字包含 `Uploading` 的 indicator；找不到 indicator 时直接继续。
-- 轮询期间保留 cancellation 和 pause 检查；默认使用有界等待，超时必须 fail closed，不得点击 `Post` 或返回 `posted`。
-- 成功等待结束后继续使用现有 caption read-back、Post safety gate、Account Window 和 checkpoint checks。
-
-### 修改限制
-
-不得用固定短暂延时替代 `Uploading` 状态检查；不得跳过超时失败、取消、暂停或现有 Leave Page recovery。
-
-### 修改后检查
-
-- `node --check src/group-post.js`。
-- `node --test tests/group-post-button.test.js`。
-- Controlled browser check: a visible `Uploading 9%` indicator blocks the final Post click, and the click is allowed only after that indicator is no longer visible.
-
-## [RULE: publish.group.post-completion]
-
-### 对应代码
-
-- File: `src/group-post.js`
-- Function: `waitForFacebookPostCreateExit`, `runFacebookPostSequence`
-- Route: `/facebook-post` through `postToFacebookGroup`
-
-### 功能用途
-
-确认 Facebook personal `/post/create` composer 在点击 `Post` 后已经离开该页面，才把 active flow 视为成功。
-
-### 必须保留
-
-- 仅当最终点击前页面位于 `/post/create` 时等待页面离开；Group URL composer 不改变其现有成功流程。
-- 页面仍停留在 `/post/create` 时必须继续等待；有界等待超时或取消必须失败，不得返回 `posted`。
-- 页面离开后继续执行现有 Post cooldown、history 和 result mapping。
-
-### 修改限制
-
-不得把页面离开检查替换成“按钮已点击”判断；不得通过导航到其他页面伪造成功，也不得影响 Test Mode 的 no-click 行为。
-
-### 修改后检查
-
-- `node --check src/group-post.js`。
-- `node --test tests/group-post-button.test.js`。
-- Controlled browser check: after clicking Post, success is recorded only after the personal composer URL is no longer `/post/create`.
+- Controlled browser check: media flow order is post-text when needed → exact WhatsApp control for video → file input → caption editor/read-back → Post in Live Mode; Test Mode must stop before Post.
 
 ## [RULE: publish.group.whatsapp-step]
 
