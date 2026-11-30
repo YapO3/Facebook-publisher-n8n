@@ -404,9 +404,10 @@ async function ingress(payload) {
     if (isAutoPostOrigin(currentOrigin) || ['Processing', 'Pending'].includes(currentStatus)) {
       return { success: true, skipped: true, recordId, reason: 'record_already_owned_by_sync' };
     }
-    requestedPlatform = cellText(record?.[readColumns.platform]) || 'TikTok';
-    if (requestedPlatform !== 'TikTok') throw new Error('Base video ingress currently supports Platform=TikTok; Facebook requires account and group fields.');
-    updateRecord(recordId, controlFieldValues({ status: 'Processing', origin: 'Lark Base', error: null, platform: 'TikTok', syncFrom: 'Lark Base', ...syncChange('Status', currentStatus, 'Processing') }));
+    requestedPlatform = cellText(record?.[readColumns.platform]).trim() || 'TikTok';
+    if (!['TikTok', 'Facebook'].includes(requestedPlatform)) throw new Error('Platform must be TikTok or Facebook.');
+    const platformKey = requestedPlatform.toLowerCase();
+    updateRecord(recordId, controlFieldValues({ status: 'Processing', origin: 'Lark Base', error: null, platform: requestedPlatform, syncFrom: 'Lark Base', ...syncChange('Status', currentStatus, 'Processing') }));
     const attachments = keepFirstVideoAttachment(recordId, Array.isArray(record?.Video) ? record.Video : []);
     if (!attachments.length) throw new Error('Video is required.');
     const attachment = attachments[0];
@@ -415,8 +416,8 @@ async function ingress(payload) {
     runLark(larkArgs('+record-download-attachment', ['--record-id', recordId, '--file-token', attachment.file_token, '--output', videoPath, '--overwrite', '--format', 'json']));
     const stat = fs.statSync(videoPath);
     if (stat.size > MAX_VIDEO_BYTES) throw new Error(`Video exceeds the current ${MAX_VIDEO_MB} MB Publisher upload limit.`);
-    const upload = await requestJson(`${BASE_URL}/upload`, { operation: 'Publisher video upload', retries: 2, retryDelayMs: 1500, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: filename, dataBase64: fs.readFileSync(videoPath).toString('base64'), folder: 'video', idempotencyKey: `lark-tiktok-${recordId}-${attachment.file_token}` }) });
-    const caption = await requestCaptionJob({ media: [{ reference: upload.savedAs }], platforms: ['tiktok'], autoActor: true }, `lark-tiktok-caption-${recordId}-${attachment.file_token}`);
+    const upload = await requestJson(`${BASE_URL}/upload`, { operation: `Publisher ${requestedPlatform} video upload`, retries: 2, retryDelayMs: 1500, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: filename, dataBase64: fs.readFileSync(videoPath).toString('base64'), folder: 'video', idempotencyKey: `lark-${platformKey}-${recordId}-${attachment.file_token}` }) });
+    const caption = await requestCaptionJob({ media: [{ reference: upload.savedAs }], platforms: [platformKey], autoActor: true }, `lark-${platformKey}-caption-${recordId}-${attachment.file_token}`);
     const settings = await requestJson(`${BASE_URL}/settings/tiktok-post`, { operation: 'Publisher TikTok settings read', retries: 2 });
     const actor = caption.actorMatch?.actorName || caption.actor || '';
     const tags = tagsText(caption.tags);
@@ -429,20 +430,40 @@ async function ingress(payload) {
       actorContact,
     });
     const runAt = scheduleTime(settings, record?.[readColumns.publishAt]);
-    const snapshot = {
-      name: String(caption.title || record.Title || filename).slice(0, 100), account: null, message: message.slice(0, 2200), messageHtml: '', images: [upload.savedAs], groups: [], mode: 'social', platforms: ['tiktok'], accountBindings: { tiktok: 'tiktok-chrome' },
-      extra: { quickUpload: true, quickUploadPending: false, aiGenerated: true, larkBaseRecordId: recordId, quickUploadPlatform: 'tiktok', quickUploadNeedsManualTimeChange: false, script: String(caption.script || ''), actorMatch: caption.actorMatch || null, templateId: caption.templateId || null, captionProfileId: caption.captionProfileId || null, captionProfileVersion: caption.captionProfileVersion || null, tags: Array.isArray(caption.tags) ? caption.tags : [], platforms: ['tiktok'], accountBindings: { tiktok: 'tiktok-chrome' } },
+    const generatedRecord = {
+      ...record,
+      record_id: recordId,
+      Title: String(caption.title || record.Title || filename).slice(0, 100),
+      Caption: message.slice(0, 2200),
+      Script: String(caption.script || ''),
+      actor: actor,
+      tags,
     };
+    const snapshot = requestedPlatform === 'Facebook'
+      ? buildFacebookPendingScheduleSnapshot(generatedRecord, upload.savedAs, settings)
+      : {
+        name: generatedRecord.Title,
+        account: null,
+        message: generatedRecord.Caption,
+        messageHtml: '',
+        images: [upload.savedAs],
+        groups: [],
+        mode: 'social',
+        platforms: ['tiktok'],
+        accountBindings: { tiktok: 'tiktok-chrome' },
+        extra: { quickUpload: true, quickUploadPending: false, aiGenerated: true, larkBaseRecordId: recordId, quickUploadPlatform: 'tiktok', quickUploadNeedsManualTimeChange: false, script: generatedRecord.Script, actorMatch: caption.actorMatch || null, templateId: caption.templateId || null, captionProfileId: caption.captionProfileId || null, captionProfileVersion: caption.captionProfileVersion || null, tags: Array.isArray(caption.tags) ? caption.tags : [], platforms: ['tiktok'], accountBindings: { tiktok: 'tiktok-chrome' } },
+      };
+    snapshot.extra = { ...(snapshot.extra || {}), aiGenerated: true, actorMatch: caption.actorMatch || null, templateId: caption.templateId || null, captionProfileId: caption.captionProfileId || null, captionProfileVersion: caption.captionProfileVersion || null };
     let scheduled;
     try {
-      scheduled = await requestJson(`${BASE_URL}/schedules`, { operation: 'Publisher Pending schedule creation', method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ runAt, waitSec: 60, snapshot }) });
+      scheduled = await requestJson(`${BASE_URL}/schedules`, { operation: `Publisher ${requestedPlatform} Pending schedule creation`, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ runAt, waitSec: 60, snapshot }) });
     } catch (error) {
       const existing = await requestJson(`${BASE_URL}/schedules`, { operation: 'Publisher schedule recovery read', retries: 1 });
       scheduled = Array.isArray(existing) ? existing.find(item => String(item?.snapshot?.extra?.larkBaseRecordId || '') === recordId) : null;
       if (!scheduled) throw error;
     }
-    if (!scheduled?.id) throw new Error(scheduled.error || 'Publisher rejected the TikTok Pending schedule.');
-    updateRecord(recordId, fieldValues({ status: 'Pending', origin: 'Lark Base', error: null, scheduleId: String(scheduled.id), title: snapshot.name, script: snapshot.extra.script, caption: snapshot.message, actor, tags, publishAt: publishAtText(runAt), platform: 'TikTok', syncFrom: 'Lark Base', ...syncChange('Status', 'Processing', 'Pending') }));
+    if (!scheduled?.id) throw new Error(scheduled.error || `Publisher rejected the ${requestedPlatform} Pending schedule.`);
+    updateRecord(recordId, fieldValues({ status: 'Pending', origin: 'Lark Base', error: null, scheduleId: String(scheduled.id), title: snapshot.name, script: snapshot.extra.script, caption: snapshot.message, actor, tags, publishAt: publishAtText(runAt), platform: requestedPlatform, syncFrom: 'Lark Base', ...syncChange('Status', 'Processing', 'Pending') }));
     return { success: true, recordId, scheduleId: String(scheduled.id), status: 'Pending' };
   } catch (error) {
     const message = String(error?.message || error).slice(0, 1000);
@@ -511,6 +532,66 @@ function buildPendingScheduleSnapshot(record, mediaReference) {
   };
 }
 
+function facebookPendingTarget(settings) {
+  const configuredAccount = settings?.facebookAccount && typeof settings.facebookAccount === 'object' ? settings.facebookAccount : null;
+  const accounts = Array.isArray(settings?.facebookAccounts) ? settings.facebookAccounts : [];
+  const accountId = String(configuredAccount?.id || settings?.facebookAccountId || '').trim();
+  const account = accounts.find(item => String(item?.id || '') === accountId) || configuredAccount;
+  if (!accountId || !account) throw new Error('Publisher Facebook account is not configured for Lark Base sync.');
+  if (account.windowConfigured === false) throw new Error('The configured Publisher Facebook Account Window is unavailable.');
+
+  const selectedGroupIds = [...new Set((Array.isArray(settings?.facebookGroupIds) ? settings.facebookGroupIds : [])
+    .map(value => String(value || '').trim()).filter(Boolean))];
+  const availableGroups = Array.isArray(settings?.facebookGroups) ? settings.facebookGroups : [];
+  const groupById = new Map(availableGroups.map(group => [String(group?.id || '').trim(), group]));
+  const groups = selectedGroupIds.map(id => groupById.get(id)).filter(Boolean).map(group => ({
+    id: String(group.id),
+    gid: String(group.gid || ''),
+    name: String(group.name || ''),
+    url: String(group.url || ''),
+  }));
+  if (groups.length !== selectedGroupIds.length) throw new Error('A configured Facebook Group is no longer available for the selected account.');
+  return {
+    account: {
+      id: accountId,
+      name: String(account.name || ''),
+      fbName: String(account.fbName || ''),
+      email: String(account.email || ''),
+    },
+    groups,
+  };
+}
+
+function buildFacebookPendingScheduleSnapshot(record, mediaReference, settings) {
+  const recordId = String(record?.record_id || '').trim();
+  const title = cellText(record?.[readColumns.title]).trim();
+  const caption = cellText(record?.[readColumns.caption]).trim();
+  const script = cellText(record?.[readColumns.script]).trim();
+  if (!recordId || !title || !caption) throw new Error('Facebook Pending restore requires Record ID, Title and Caption.');
+  const target = facebookPendingTarget(settings);
+  return {
+    name: title.slice(0, 100),
+    account: target.account,
+    message: caption.slice(0, 2200),
+    messageHtml: '',
+    images: [mediaReference],
+    groups: target.groups,
+    mode: 'group',
+    extra: {
+      quickUpload: true,
+      quickUploadPending: false,
+      aiGenerated: false,
+      larkBaseRecordId: recordId,
+      quickUploadPlatform: 'facebook',
+      quickUploadNeedsManualTimeChange: false,
+      accountId: target.account.id,
+      script,
+      actor: cellText(record?.[readColumns.actor]).trim(),
+      tags: cellText(record?.[readColumns.tags]).trim().split(/\s+/).filter(Boolean),
+    },
+  };
+}
+
 function scheduleFields(schedule, settings = null, origin = AUTO_POST_SYSTEM_NAME, change = null) {
   const snapshot = schedule.snapshot || {};
   const extra = snapshot.extra || {};
@@ -572,14 +653,14 @@ async function normalizeScheduleCaption(schedule, settings) {
   return schedule;
 }
 
-function scheduleTargetPayload(platform, snapshot) {
+function scheduleTargetPayload(platform, snapshot, settings = null) {
   return platform === 'Facebook'
-    ? { platform: 'facebook', accountId: snapshot.account?.id || snapshot.extra?.accountId }
+    ? { platform: 'facebook', accountId: snapshot.account?.id || snapshot.extra?.accountId || facebookPendingTarget(settings).account.id }
     : { platform: 'tiktok', accountKey: snapshot.accountBindings?.tiktok || snapshot.extra?.accountBindings?.tiktok || 'tiktok-chrome' };
 }
 
-// [RULE: lark-base.tiktok-pending-bridge]
-async function syncBaseEditToSchedule(record, schedule, changedFields) {
+// [RULE: lark-base.pending-bridge]
+async function syncBaseEditToSchedule(record, schedule, changedFields, settings = null) {
   const current = editableRecordSnapshot(record);
   const snapshot = schedule.snapshot || {};
   const platform = schedulePlatform(schedule) || 'TikTok';
@@ -601,12 +682,12 @@ async function syncBaseEditToSchedule(record, schedule, changedFields) {
         id: schedule.id,
         title: current.title,
         message: current.caption,
-        ...scheduleTargetPayload(targetPlatform, snapshot),
+        ...scheduleTargetPayload(targetPlatform, snapshot, settings),
       }),
     });
     const extra = { ...(snapshot.extra || {}), quickUploadPending: false, quickUploadPlatform: targetPlatform.toLowerCase() };
     const nextSnapshot = targetPlatform === 'Facebook'
-      ? { ...snapshot, mode: 'group', name: current.title, message: current.caption, messageHtml: '', extra: { ...extra, quickUploadPlatform: 'facebook' } }
+      ? { ...snapshot, ...facebookPendingTarget(settings), mode: 'group', name: current.title, message: current.caption, messageHtml: '', extra: { ...extra, quickUploadPlatform: 'facebook' } }
       : { ...snapshot, mode: 'social', name: current.title, message: current.caption, messageHtml: '', platforms: ['tiktok'], accountBindings: { tiktok: snapshot.accountBindings?.tiktok || snapshot.extra?.accountBindings?.tiktok || 'tiktok-chrome' }, extra: { ...extra, platforms: ['tiktok'], accountBindings: { tiktok: snapshot.accountBindings?.tiktok || snapshot.extra?.accountBindings?.tiktok || 'tiktok-chrome' }, quickUploadPlatform: 'tiktok' } };
     schedule.snapshot = nextSnapshot;
   }
@@ -670,7 +751,7 @@ async function uploadBaseVideoForRestore(record, attachment) {
         name: filename,
         dataBase64: fs.readFileSync(target).toString('base64'),
         folder: 'video',
-        idempotencyKey: `lark-tiktok-restore-${recordId}-${fileToken}`,
+        idempotencyKey: `lark-restore-${recordId}-${fileToken}`,
       }),
     });
     const savedAs = String(upload?.savedAs || '').trim();
@@ -696,14 +777,14 @@ async function deletePublisherSchedule(scheduleId) {
 
 async function restorePendingSchedule(record, settings) {
   const requestedPlatform = cellText(record?.[readColumns.platform]).trim() || 'TikTok';
-  if (requestedPlatform !== 'TikTok') {
-    throw new Error('Base Pending restore currently supports Platform=TikTok; Facebook restore requires account and group fields.');
-  }
+  if (!['TikTok', 'Facebook'].includes(requestedPlatform)) throw new Error('Platform must be TikTok or Facebook.');
   const attachments = keepFirstVideoAttachment(record.record_id, Array.isArray(record.Video) ? record.Video : []);
   if (!attachments.length) throw new Error('Pending Base restore requires a Video attachment.');
   const mediaReference = await uploadBaseVideoForRestore(record, attachments[0]);
   const runAt = scheduleTime(settings, record?.[readColumns.publishAt]);
-  const snapshot = buildPendingScheduleSnapshot(record, mediaReference);
+  const snapshot = requestedPlatform === 'Facebook'
+    ? buildFacebookPendingScheduleSnapshot(record, mediaReference, settings)
+    : buildPendingScheduleSnapshot(record, mediaReference);
   let scheduled;
   try {
     scheduled = await requestJson(`${BASE_URL}/schedules`, {
@@ -838,7 +919,7 @@ async function poll() {
             const restoredSchedule = await restorePendingSchedule(record, settings);
             schedule = restoredSchedule.schedule;
             schedulesById.set(String(schedule.id), schedule);
-            updateRecord(record.record_id, controlFieldValues({ status: 'Pending', origin: 'Lark Base', error: null, scheduleId: String(schedule.id), publishAt: schedule.runAt, platform: 'TikTok', syncFrom: 'Lark Base', ...syncChange('Status', previousBaseStatus || currentBaseStatus, 'Pending') }));
+            updateRecord(record.record_id, controlFieldValues({ status: 'Pending', origin: 'Lark Base', error: null, scheduleId: String(schedule.id), publishAt: schedule.runAt, platform: schedulePlatform(schedule) || cellText(record[readColumns.platform]) || 'TikTok', syncFrom: 'Lark Base', ...syncChange('Status', previousBaseStatus || currentBaseStatus, 'Pending') }));
             linkedRecordSchedules[record.record_id] = String(schedule.id);
             baseSnapshots[record.record_id] = editableRecordSnapshot(record);
             baseStatuses[record.record_id] = 'Pending';
@@ -886,7 +967,7 @@ async function poll() {
           const restoredSchedule = await restorePendingSchedule(record, settings);
           schedule = restoredSchedule.schedule;
           schedulesById.set(String(schedule.id), schedule);
-          updateRecord(record.record_id, controlFieldValues({ status: 'Pending', origin: 'Lark Base', error: null, scheduleId: String(schedule.id), publishAt: schedule.runAt, platform: 'TikTok', syncFrom: 'Lark Base', ...syncChange('Status', previousBaseStatus || currentBaseStatus, 'Pending') }));
+          updateRecord(record.record_id, controlFieldValues({ status: 'Pending', origin: 'Lark Base', error: null, scheduleId: String(schedule.id), publishAt: schedule.runAt, platform: schedulePlatform(schedule) || cellText(record[readColumns.platform]) || 'TikTok', syncFrom: 'Lark Base', ...syncChange('Status', previousBaseStatus || currentBaseStatus, 'Pending') }));
           linkedRecordSchedules[record.record_id] = String(schedule.id);
           baseSnapshots[record.record_id] = editableRecordSnapshot(record);
           baseStatuses[record.record_id] = 'Pending';
@@ -911,7 +992,7 @@ async function poll() {
       let nextBaseStatus = currentBaseStatus;
       if (changedFields.length > 0 && editableSchedule) {
         try {
-          await syncBaseEditToSchedule(record, schedule, changedFields);
+          await syncBaseEditToSchedule(record, schedule, changedFields, settings);
           updateRecord(record.record_id, controlFieldValues({
             status: 'Pending',
             origin: cellText(record[readColumns.origin]) || 'Lark Base',
@@ -1023,4 +1104,4 @@ if (require.main === module) {
   main().then((result) => process.stdout.write(`${JSON.stringify(result)}\n`)).catch((error) => process.stdout.write(`${JSON.stringify({ success: false, status: 'Failed', error: String(error?.message || error).slice(0, 1000) })}\n`));
 }
 
-module.exports = { requestJson, requestCaptionJob, findRecordId, fieldValues, controlFieldValues, AUTO_POST_SYSTEM_NAME, SYNC_DIRECTION, normalizeSyncOrigin, syncDetailForOrigin, syncDetailForDirection, syncFromForDirection, syncValueText, syncChange, syncChanges, acquirePollLock, MAX_VIDEO_MB, MAX_VIDEO_BYTES, scheduleNeedsVideo, editableRecordSnapshot, editableFieldsChanged, recordSyncSnapshot, scheduleSyncSnapshot, syncSnapshotFields, sameEditableSnapshot, syncBaseEditToSchedule, schedulePlatform, scheduleStatusLabel, isQuickUploadSchedule, isSyncableSchedule, scheduleTime, buildPendingScheduleSnapshot, baseStatus };
+module.exports = { requestJson, requestCaptionJob, findRecordId, fieldValues, controlFieldValues, AUTO_POST_SYSTEM_NAME, SYNC_DIRECTION, normalizeSyncOrigin, syncDetailForOrigin, syncDetailForDirection, syncFromForDirection, syncValueText, syncChange, syncChanges, acquirePollLock, MAX_VIDEO_MB, MAX_VIDEO_BYTES, scheduleNeedsVideo, editableRecordSnapshot, editableFieldsChanged, recordSyncSnapshot, scheduleSyncSnapshot, syncSnapshotFields, sameEditableSnapshot, syncBaseEditToSchedule, schedulePlatform, scheduleStatusLabel, isQuickUploadSchedule, isSyncableSchedule, scheduleTime, buildPendingScheduleSnapshot, buildFacebookPendingScheduleSnapshot, facebookPendingTarget, baseStatus };

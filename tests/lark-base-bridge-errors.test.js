@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { requestJson, findRecordId, scheduleNeedsVideo, editableRecordSnapshot, editableFieldsChanged, syncSnapshotFields, syncBaseEditToSchedule, schedulePlatform, scheduleStatusLabel, isSyncableSchedule, isQuickUploadSchedule, buildPendingScheduleSnapshot, AUTO_POST_SYSTEM_NAME, SYNC_DIRECTION, normalizeSyncOrigin, syncDetailForOrigin, syncDetailForDirection, syncFromForDirection, syncChange, syncChanges, acquirePollLock } = require('../n8n/scripts/lark-base-tiktok-bridge');
+const { requestJson, findRecordId, scheduleNeedsVideo, editableRecordSnapshot, editableFieldsChanged, syncSnapshotFields, syncBaseEditToSchedule, schedulePlatform, scheduleStatusLabel, isSyncableSchedule, isQuickUploadSchedule, buildPendingScheduleSnapshot, buildFacebookPendingScheduleSnapshot, AUTO_POST_SYSTEM_NAME, SYNC_DIRECTION, normalizeSyncOrigin, syncDetailForOrigin, syncDetailForDirection, syncFromForDirection, syncChange, syncChanges, acquirePollLock } = require('../n8n/scripts/lark-base-tiktok-bridge');
 
 test('bridge errors identify the Publisher operation instead of returning bare fetch failed', async () => {
   const originalFetch = global.fetch;
@@ -128,6 +128,27 @@ test('bridge can rebuild a TikTok Pending snapshot from a retained Base row', ()
   assert.equal(snapshot.extra.larkBaseRecordId, 'rec_restore');
   assert.equal(snapshot.extra.quickUploadPlatform, 'tiktok');
   assert.deepEqual(snapshot.extra.tags, ['motor', '#ipoh']);
+});
+
+test('bridge can build a Facebook Pending snapshot from the configured Publisher target', () => {
+  const snapshot = buildFacebookPendingScheduleSnapshot({
+    record_id: 'rec_facebook_restore',
+    Title: 'Facebook restore',
+    Caption: 'Facebook caption',
+    Script: 'Facebook script',
+    actor: 'Aiman',
+    tags: '#motor #ipoh',
+  }, 'video/facebook.mp4', {
+    facebookAccount: { id: 'account-1', name: 'RH Motor', fbName: 'RH Motor', email: 'rh@example.test', windowConfigured: true },
+    facebookGroupIds: ['group-1'],
+    facebookGroups: [{ id: 'group-1', gid: 'gid-1', name: 'RH Motor Group', url: 'https://facebook.example/group' }],
+  });
+
+  assert.equal(snapshot.mode, 'group');
+  assert.deepEqual(snapshot.account, { id: 'account-1', name: 'RH Motor', fbName: 'RH Motor', email: 'rh@example.test' });
+  assert.deepEqual(snapshot.groups, [{ id: 'group-1', gid: 'gid-1', name: 'RH Motor Group', url: 'https://facebook.example/group' }]);
+  assert.equal(snapshot.extra.quickUploadPlatform, 'facebook');
+  assert.equal(snapshot.extra.larkBaseRecordId, 'rec_facebook_restore');
 });
 
 test('bridge source contains the cancel/remove and Base-delete control paths', () => {

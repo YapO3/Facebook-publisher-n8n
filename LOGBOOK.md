@@ -7979,3 +7979,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: The already-running 3011 server was not restarted, so a real upload → n8n callback → MySQL read-back → browser refresh cycle remains unverified. Live n8n provider behavior and live TikTok/Facebook publishing remain unverified. The existing GitHub baseline has unrelated historical `git diff --check` whitespace warnings only when Git normalizes line endings; no new whitespace error was reported by `git diff --check`.
 - Rollback steps: Restore affected files from `backups/LB-20261130-024-before/`; restart the project if restored server/frontend files are loaded. No schema rollback is expected.
 - Related entries / follow-up: `LB-20261130-016`, `LB-20261130-017`, `LB-20261130-023`.
+
+## LB-20261130-025 — Enable Lark Base Facebook pending ingress
+
+- Date/time: 2026-11-30 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 用户要求检查并修复 Lark Base 与 Facebook Publisher 不同步；已确认 Base-originated `Platform=Facebook` rows 被 bridge 明确拒绝，而 reverse Publisher-to-Base sync 正常。
+- Feature ID / rule IDs: `lark-base.pending-bridge`; `facebook.quick-upload`; `project.logbook`
+- Baseline / rollback point: Git commit `126db788cc9298d031adb2ea80f29ed0f1cf6899`; no persistent-data backup is planned because the requested change is limited to source, tests, workflow documentation and rules.
+- Changed files/directories: `n8n/scripts/lark-base-tiktok-bridge.js`, `tests/lark-base-bridge-errors.test.js`, `n8n/workflows/README.md`, `CODE_RULES.md` and this Logbook.
+- Added or changed: Lark Base new/retained Pending rows now support Facebook as well as TikTok. Facebook snapshots use the Publisher's configured account, enabled Account Window and selected groups; empty group selection preserves personal-profile semantics. Upload, caption, schedule and restore idempotency keys now distinguish platform flows without changing TikTok behavior.
+- Removed: None.
+- Keep: Local MySQL remains Publisher authority; existing TikTok bridge, reverse sync, status mapping, attachment limits, credential boundaries and no-real-publish test safety remain unchanged.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: No schema or credential change planned. Base-to-Publisher Facebook ingress will create only a Pending schedule and will fail visibly when the configured Facebook account/window is unavailable.
+- Validation performed: Read-only diagnosis confirmed `/lark-base/status` is intentionally disabled in local-database mode, the separate n8n poll is active and successful, 82 Base rows were read, 66 linked schedules were found, 15 missing IDs were Remove tombstones, and no lifecycle status mismatch was found. `node --check n8n/scripts/lark-base-tiktok-bridge.js`, `node --check server.js`, focused bridge/caption tests (18/18), workflow tests (2/2), full project tests (`node --test tests/*.test.js`, 158/158), and both workflow JSON parses passed. `git diff --check` reported no whitespace errors.
+- Not verified / Needs confirmation: Live Base-to-Facebook ingress with a newly created record, actual Facebook publish, and n8n UI event delivery remain unverified because they would mutate external records or publish content. The generic `/lark-base/status` endpoint remains intentionally disabled; the separate Lark `post` bridge is the active integration path.
+- Rollback steps: Restore the changed files from Git commit `126db788cc9298d031adb2ea80f29ed0f1cf6899` or revert the final checkpoint commit; no database rollback is expected.
+- Related entries / follow-up: `LB-20261130-024`; checkpoint commit and push are recorded after the final Git verification.

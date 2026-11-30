@@ -4972,7 +4972,7 @@ Provide a standalone visual prototype for managing connected Caption Tags withou
 - Check the initial empty bubble, add/filter behavior, duplicate normalization, `More` and right-click menus, child creation, edit, delete confirmation, child drag, same-level drag and cycle prevention in a browser.
 - Confirm the inline script parses, the page has no external scripts or production API calls, and the existing project test suite remains unchanged and passing.
 
-## [RULE: lark-base.tiktok-pending-bridge]
+## [RULE: lark-base.pending-bridge]
 
 ### Purpose
 
@@ -4982,7 +4982,7 @@ Use the configured Lark Base `Table 3` as a secondary table-entry and status sur
 
 - Keep `LOCAL_DATABASE_ONLY=1`, `LOCAL_DATABASE_MYSQL=1`, existing Publisher endpoints and TikTok worker behavior authoritative.
 - Keep `public/tiktok-post.html`, `public/js/tiktok-post.js`, their routes and response contracts unchanged.
-- Limit the first phase to caption generation and Pending schedule creation; do not trigger a real TikTok publish from Lark/n8n bridge code.
+- Limit the bridge to caption generation and Pending schedule creation; do not trigger a real TikTok or Facebook publish from Lark/n8n bridge code.
 - Keep the configured Base/table fields, the `Publish At` schedule datetime, and the shared configurable Publisher video limit (default 100 MB for video; images remain 20 MB); handle failures through Base `Sync Status`/`Last Error`.
 - Keep transient Lark Base `Processing` and `Failed` updates limited to control fields so they do not clear `Publish At`, Title, Script, Caption or Video while a long caption job is running.
 - Keep the existing Base `Sync Detail` text field renamed in place as `Sync From`, plus the `Sync Before` and `Sync After` text fields. Do not add a separate `Sync Column` field. Use `TikTok`/`Facebook` as platform values, write `Auto Post` or `Lark Base` to `Sync From` according to the current writer, and write the actual changed values to Before/After with the field label only as context. Never substitute direction text such as `Schedule: Base` or `Schedule: Auto Post` for the old/new content. Do not infer the current writer from historical `Sync Origin`.
@@ -4996,7 +4996,7 @@ Use the configured Lark Base `Table 3` as a secondary table-entry and status sur
 - Publisher contracts: `/upload`, `/api/ai-caption`, `/api/ai-caption/jobs`, `/api/ai-caption/jobs/:jobId`, `/settings/tiktok-post` and `/schedules`; Base attachment download/upload uses the Lark CLI/API integration.
 - Use record ID and Publisher Schedule ID idempotency guards. The 30-second poll fallback remains required until Base event delivery is confirmed for the target app permissions, and it must repair a missing Base `Video` attachment for an existing linked schedule. Map Publisher `pending`/`running`/`done`/`stopped`/`failed` to Base `Pending`/`Running`/`Finished`/`Remove`/`Failed`; a cancelled or removed local schedule leaves a Base `Remove` tombstone, a Base `Remove` value deletes the matching local schedule, and changing a retained linked row back to `Pending` recreates a TikTok Pending schedule from Base content/media. A physically deleted Base row deletes its known linked local schedule, while History and publication-plan records remain separate. The lifecycle backfill adds missing `Pending` and completed quick-upload rows, and one failed candidate must not abort the remaining poll.
 - Persist the last editable Base snapshot locally so a changed `Caption`, `Title` or `Publish At` cell can update only its matching Pending schedule through `/schedules/update-content` or `/schedules/reschedule`; do not refresh every row's `Synced At` on every poll.
-- Reverse-sync eligible TikTok and Facebook quick-upload schedules into `Platform`, `Sync From`, `Sync Before` and `Sync After`; Base-originated creation remains TikTok-only until Facebook account/group fields are added to the table contract. `Auto Post` is the current system name; legacy `TikTok`/`TikTok Post` origins remain recognized for compatibility and are normalized on refresh.
+- Reverse-sync eligible TikTok and Facebook quick-upload schedules into `Platform`, `Sync From`, `Sync Before` and `Sync After`. Base-originated TikTok and Facebook creation use the configured Publisher settings from `/settings/tiktok-post`: the selected Facebook account, its enabled Account Window and selected group IDs; an empty selected-group list preserves the Publisher's personal-profile semantics. `Auto Post` is the current system name; legacy `TikTok`/`TikTok Post` origins remain recognized for compatibility and are normalized on refresh.
 - Run `node --check n8n/scripts/lark-base-tiktok-bridge.js`, parse both workflow JSON files, run `node --test n8n/workflows/lark-base-tiktok-bridge.test.mjs`, and verify Base/UI read-back without executing real TikTok publish.
 
 ## [RULE: docs.lark-project-sync]
