@@ -424,6 +424,7 @@ function schedCard(s){
   const retried = Number(s.retryCount || 0) > 0;
   const quickUpload = s.draftId == null && d?.extra?.quickUpload === true;
   const quickUploadPending = quickUpload && d?.extra?.quickUploadPending === true;
+  const quickUploadError = String(s.error || d?.error || d?.extra?.quickUploadError || '').trim();
   const runtimeState = scheduleRuntimeState(s, currentStatus);
   const runtime = s.runtime || {};
   const failureReason = scheduleFailureReason(s, s.snapshot);
@@ -432,7 +433,7 @@ function schedCard(s){
   const viewTitle = d ? 'View scheduled post (read-only)' : 'Draft snapshot unavailable';
   const chipMap = {
     pending: quickUploadPending
-      ? (s.error
+      ? (quickUploadError
         ? '<span class="schedule-status schedule-status--failed" title="Background processing failed">' + icon('xCircle', 12) + ' Failed</span>'
         : '<span class="schedule-status schedule-status--waiting" title="This video is being uploaded and captioned in the background">' + icon('refresh', 12) + ' Preparing</span>')
       : taskControlState.paused && s.runAt <= Date.now()
@@ -462,7 +463,7 @@ function schedCard(s){
       ? '<video src="' + scheduleMediaUrl(cover) + '" muted aria-label="Scheduled post video" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none"></video>'
       : '<img src="' + scheduleMediaUrl(cover) + '" alt="' + esc(cardTitle || 'Scheduled post media') + '" onerror="this.onerror=null;this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">')
     : '<div class="schedule-post-card__placeholder" aria-hidden="true">' + (isMp ? icon('cart', 32) : icon('pencil', 32)) + '</div>';
-  const errLine = currentStatus === 'failed' || (quickUploadPending && s.error)
+  const errLine = currentStatus === 'failed' || (quickUploadPending && quickUploadError)
     ? '<small class="schedule-error" title="' + esc(failureReason) + '">' + icon('xCircle', 11) + esc(failureReason) + '</small>'
     : '';
   return '<article class="schedule-post-card' + (retried ? ' schedule-post-card--retried' : '') + '" ' + viewAction + ' title="' + viewTitle + '">' +

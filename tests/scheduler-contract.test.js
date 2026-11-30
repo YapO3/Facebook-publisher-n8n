@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const test = require('node:test');
 const path = require('node:path');
 const Database = require('better-sqlite3');
-const { claimPendingSchedule, scheduleNeedsManualTimeChange } = require('../src/schedule-claim');
+const { claimPendingSchedule, scheduleNeedsManualTimeChange, scheduleNeedsCaptionGeneration } = require('../src/schedule-claim');
 
 test('duplicate external dispatch claims one pending Schedule only once', () => {
   const db = new Database(':memory:');
@@ -44,6 +44,24 @@ test('overdue TikTok quick uploads stay pending until the user changes time', ()
   assert.match(server, /schedule_requires_manual_time_change/);
   assert.match(server, /parsedDraft\.extra\?\.quickUpload === true && runAt <= Date\.now\(\)/);
   assert.match(server, /quickUploadNeedsManualTimeChange: false/);
+});
+
+test('caption-pending quick uploads stay out of scheduler dispatch', () => {
+  const db = new Database(':memory:');
+  db.exec('CREATE TABLE schedules (id INTEGER PRIMARY KEY, runAt INTEGER, status TEXT, snapshot TEXT)');
+  db.prepare('INSERT INTO schedules (id, runAt, status, snapshot) VALUES (1, ?, \'pending\', ?)').run(
+    Date.now() - 1,
+    JSON.stringify({ mode: 'social', extra: { quickUpload: true, quickUploadPending: true } }),
+  );
+  assert.equal(scheduleNeedsCaptionGeneration(db, 1), true);
+  assert.equal(claimPendingSchedule(db, 1), false);
+  assert.equal(db.prepare('SELECT status FROM schedules WHERE id=1').get().status, 'pending');
+  db.close();
+
+  const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+  assert.match(server, /scheduleNeedsCaptionGeneration\(db, row\.id\)/);
+  assert.match(server, /schedule_waiting_for_caption/);
+  assert.match(server, /scheduleNeedsCaptionGeneration\(db, s\.id\)/);
 });
 
 test('immediate retry dispatches its new row without waiting for publish time', () => {

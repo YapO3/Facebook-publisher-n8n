@@ -50,6 +50,10 @@ test('TikTok Pending quick upload stays on the direct Schedule path', () => {
   assert.match(tiktokPage, /quickUploadPlatform: platform/);
   assert.match(tiktokPage, /mode: facebook \? 'group' : 'social'/);
   assert.match(tiktokPage, /createFacebookQuickSchedule/);
+  assert.match(tiktokPage, /quickUploadPending: true/);
+  assert.match(tiktokPage, /scheduleId, quickUploadToken/);
+  assert.match(server, /function reconcileQuickUploadSchedule/);
+  assert.match(server, /quickUploadPending: false/);
   assert.doesNotMatch(schedulePage, /title="Upload a TikTok video"[^\n]*openTikTokAiPostModal\(\)/);
   assert.match(tiktokPartial, /id="tiktokScheduleEditModal"/);
   assert.match(server, /app\.post\('\/schedules\/update-content'/);

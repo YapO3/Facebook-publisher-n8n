@@ -50,7 +50,7 @@ const { createMySqlLocalDatabase } = require(path.join(BASE_DIR, "src", "mysql-l
 const { createLarkBaseSync } = require(path.join(BASE_DIR, "src", "lark-base-sync"));
 const { createLarkPrimaryRuntime, hydrateRuntimeDatabase, buildPrimaryData, refreshPrimaryRuntime } = require(path.join(BASE_DIR, "src", "lark-base-primary"));
 const { acquireStartupLock } = require(path.join(BASE_DIR, "src", "startup-lock"));
-const { claimPendingSchedule, scheduleNeedsManualTimeChange } = require(path.join(BASE_DIR, "src", "schedule-claim"));
+const { claimPendingSchedule, scheduleNeedsManualTimeChange, scheduleNeedsCaptionGeneration } = require(path.join(BASE_DIR, "src", "schedule-claim"));
 const {
   DEFAULT_TIKTOK_CAPTION_PROFILE,
   buildCaptionRecipe,
@@ -1138,6 +1138,52 @@ function cleanupCaptionJobs() {
   }
 }
 
+function reconcileQuickUploadSchedule(scheduleId, quickUploadToken, result = null, errorMessage = '') {
+  const id = Number(scheduleId);
+  if (!Number.isSafeInteger(id) || id <= 0) return false;
+  const row = db.prepare('SELECT id, status, snapshot FROM schedules WHERE id=?').get(id);
+  if (!row || row.status !== 'pending') return false;
+  let snapshot;
+  try { snapshot = JSON.parse(row.snapshot || '{}'); } catch (_) { snapshot = null; }
+  if (!snapshot?.extra?.quickUpload || snapshot.extra.quickUploadPending !== true) return false;
+  const expectedToken = String(snapshot.extra.quickUploadToken || '').trim();
+  if (expectedToken && String(quickUploadToken || '').trim() !== expectedToken) return false;
+
+  if (errorMessage) {
+    const message = String(errorMessage).trim().slice(0, 1000);
+    snapshot.error = message;
+    snapshot.extra = { ...(snapshot.extra || {}), quickUploadError: message };
+  } else {
+    const caption = String(result?.caption || '').trim();
+    if (!caption) throw new Error('AI caption generation returned no caption');
+    const script = String(result?.script || '').trim();
+    const title = String(result?.title || '').trim()
+      || script.split(/\r?\n/).map(line => line.trim()).find(Boolean)
+      || caption.split(/\r?\n/).map(line => line.trim()).find(Boolean)
+      || (snapshot.extra.quickUploadPlatform === 'facebook' ? 'Facebook Group Post' : 'TikTok Social Post');
+    snapshot.name = title.slice(0, 100);
+    snapshot.message = caption.slice(0, 2200);
+    snapshot.messageHtml = '';
+    delete snapshot.error;
+    snapshot.extra = {
+      ...(snapshot.extra || {}),
+      quickUploadPending: false,
+      quickUploadError: '',
+      aiGenerated: true,
+      ...(script ? { script } : {}),
+      ...(result?.actorMatch ? { actorMatch: result.actorMatch } : {}),
+      ...(result?.templateId ? { templateId: result.templateId } : {}),
+      ...(Array.isArray(result?.tags) ? { tags: result.tags } : {}),
+      ...(result?.captionProfileId ? { captionProfileId: result.captionProfileId } : {}),
+      ...(result?.captionProfileVersion ? { captionProfileVersion: result.captionProfileVersion } : {}),
+    };
+  }
+  const updated = db.prepare("UPDATE schedules SET snapshot=? WHERE id=? AND status='pending'")
+    .run(JSON.stringify(snapshot), id);
+  if (updated.changes) broadcastState('schedules');
+  return updated.changes === 1;
+}
+
 function queueCaptionJob(input) {
   cleanupCaptionJobs();
   const key = String(input?.idempotencyKey || '').trim().slice(0, 200);
@@ -1145,18 +1191,30 @@ function queueCaptionJob(input) {
     const existing = [...captionJobs.values()].find(job => job.key === key && job.updatedAt >= Date.now() - CAPTION_JOB_TTL_MS);
     if (existing) return existing;
   }
-  const job = { id: randomUUID(), key, status: 'queued', createdAt: Date.now(), updatedAt: Date.now(), result: null, error: '' };
+  const job = {
+    id: randomUUID(),
+    key,
+    status: 'queued',
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    result: null,
+    error: '',
+    scheduleId: input?.scheduleId,
+    quickUploadToken: input?.quickUploadToken,
+  };
   captionJobs.set(job.id, job);
   Promise.resolve().then(async () => {
     job.status = 'running';
     job.updatedAt = Date.now();
     job.result = await generateAiCaption(input);
+    reconcileQuickUploadSchedule(job.scheduleId, job.quickUploadToken, job.result);
     job.status = 'succeeded';
     job.updatedAt = Date.now();
   }).catch(error => {
     job.status = 'failed';
     job.error = String(error?.message || error || 'AI caption generation failed').slice(0, 1000);
     job.updatedAt = Date.now();
+    try { reconcileQuickUploadSchedule(job.scheduleId, job.quickUploadToken, null, job.error); } catch (reconcileError) { console.error('Quick-upload schedule reconciliation failed:', reconcileError.message); }
     console.error('AI caption job failed:', job.error);
   });
   return job;
@@ -1186,9 +1244,16 @@ app.post('/api/ai-caption', async (req, res) => {
 // [RULE: ai-caption.generation]
 app.post('/api/ai-caption/jobs', (req, res) => {
   try {
-    if (!N8N_CAPTION_WEBHOOK_URL) return res.status(503).json({ success: false, code: 'caption_webhook_not_configured', error: 'N8N_CAPTION_WEBHOOK_URL is not configured' });
-    if (!mysqlLocalStore) return res.status(503).json({ success: false, error: 'Caption actor database is unavailable' });
-    const job = queueCaptionJob(req.body || {});
+    const input = req.body || {};
+    if (!N8N_CAPTION_WEBHOOK_URL) {
+      reconcileQuickUploadSchedule(input.scheduleId, input.quickUploadToken, null, 'N8N_CAPTION_WEBHOOK_URL is not configured');
+      return res.status(503).json({ success: false, code: 'caption_webhook_not_configured', error: 'N8N_CAPTION_WEBHOOK_URL is not configured' });
+    }
+    if (!mysqlLocalStore) {
+      reconcileQuickUploadSchedule(input.scheduleId, input.quickUploadToken, null, 'Caption actor database is unavailable');
+      return res.status(503).json({ success: false, error: 'Caption actor database is unavailable' });
+    }
+    const job = queueCaptionJob(input);
     res.status(202).json({ success: true, jobId: job.id, status: job.status });
   } catch (error) {
     res.status(error.statusCode || 400).json({ success: false, error: error.message || 'Unable to queue AI caption generation' });
@@ -6915,7 +6980,7 @@ app.get('/scheduler/due', requireExternalScheduler, (req, res) => {
   const now = Date.now();
   const schedules = db.prepare("SELECT id, runAt, status, snapshot FROM schedules WHERE status='pending' AND runAt <= ? ORDER BY runAt ASC, id ASC LIMIT 50")
     .all(now)
-    .filter(row => !scheduleNeedsManualTimeChange(db, row.id))
+    .filter(row => !scheduleNeedsManualTimeChange(db, row.id) && !scheduleNeedsCaptionGeneration(db, row.id))
     .slice(0, limit)
     .map(row => ({ id: row.id, runAt: row.runAt, status: row.status }));
   res.json({ success: true, mode: PUBLISHER_SCHEDULER_MODE, now, schedules });
@@ -6941,6 +7006,9 @@ app.post('/scheduler/dispatch', requireExternalScheduler, (req, res) => {
   }
   if (scheduleNeedsManualTimeChange(db, scheduleId)) {
     return res.status(409).json({ success: false, code: 'schedule_requires_manual_time_change', scheduleId, status: current.status, runAt: current.runAt });
+  }
+  if (scheduleNeedsCaptionGeneration(db, scheduleId)) {
+    return res.status(409).json({ success: false, code: 'schedule_waiting_for_caption', scheduleId, status: current.status, runAt: current.runAt });
   }
   if (!claimPendingSchedule(db, scheduleId)) {
     return res.status(409).json({ success: false, code: 'already_claimed', scheduleId });
@@ -6987,7 +7055,7 @@ if (PUBLISHER_SCHEDULER_MODE === 'internal') {
     const due = db.prepare("SELECT * FROM schedules WHERE status='pending' AND runAt <= ?").all(Date.now());
     for (const s of due) {
       if (allTasksPauseState.paused) break;
-      if (scheduleNeedsManualTimeChange(db, s.id) || !claimPendingSchedule(db, s.id)) continue;
+      if (scheduleNeedsManualTimeChange(db, s.id) || scheduleNeedsCaptionGeneration(db, s.id) || !claimPendingSchedule(db, s.id)) continue;
       broadcastState('schedules');
       dispatchScheduledRow({ ...s, status: 'running' });
     }
@@ -7389,6 +7457,7 @@ app.post('/schedules/post-now', (req, res) => {
   const current = db.prepare('SELECT id, draftId, runAt, status, snapshot, waitSec, recoveryState, recoveryAt, finishedAt FROM schedules WHERE id=?').get(id);
   if (!current) return res.status(404).json({ success: false, code: 'schedule_not_found', error: 'Schedule not found' });
   if (current.status !== 'pending') return res.status(409).json({ success: false, code: 'not_pending', error: 'Only pending schedules can be posted now' });
+  if (scheduleNeedsCaptionGeneration(db, id)) return res.status(409).json({ success: false, code: 'schedule_waiting_for_caption', error: 'Caption generation is still in progress' });
 
   const runAt = Date.now();
   let nextSnapshot = current.snapshot || '{}';

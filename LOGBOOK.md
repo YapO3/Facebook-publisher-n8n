@@ -7960,3 +7960,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Live Facebook publishing remains unverified.
 - Rollback steps: Restore the four changed tracked paths from commit `27139a2` if the user requests restoring the wait behavior; no database rollback is expected.
 - Related entries / follow-up: `LB-20261130-021`; this rollback restores the pre-wait behavior and does not undo unrelated changes.
+
+## LB-20261130-024 — Persist Pending video cards during caption generation
+
+- Date/time: 2026-11-30 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: 用户要求 Pending 上传视频后立即保留带视频的 card，caption 先为空，等待后台 n8n caption 生成完成后回写；刷新页面时不能因为 caption 尚未返回而移除该 card。
+- Feature ID / rule IDs: `tiktok.quick-upload`; `facebook.quick-upload`; `schedule.external-dispatch`; `project.logbook`
+- Baseline / rollback point: Git `1c3fcad` (`HEAD` and `origin/main`); pre-change snapshot `backups/LB-20261130-024-before/`.
+- Changed files/directories: `server.js`, `public/js/tiktok-post.js`, `public/js/schedule-post.js`, `src/schedule-claim.js`, `tests/tiktok-quick-upload.test.js`, `tests/scheduler-contract.test.js`, `CODE_RULES.md`, this Logbook and `backups/LB-20261130-024-before/`.
+- Added or changed: After upload, the browser now creates the real Pending Schedule immediately with the uploaded video, filename title, empty caption and `quickUploadPending:true`. The server associates the caption job with the Schedule ID/token, writes generated title/caption/script/AI metadata back into the same Pending snapshot, persists visible caption errors, and broadcasts the updated Schedule. Caption-pending rows are excluded from low-level claim, external due/dispatch, internal due scan and Post now.
+- Removed: The old flow that waited for caption completion before creating the real Schedule; the in-page-only placeholder remains only until the upload has been persisted.
+- Keep: Existing `/upload`, `/api/ai-caption/jobs`, `/schedules`, quick-upload platform payloads, MySQL authority, no-Draft behavior, fixed calendar-day runAt, Pending editor validation and existing scheduler safety gates.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: Existing Schedule snapshots gain a temporary empty-caption lifecycle marker and retain the uploaded video path; no new table, credential, browser-profile or upload boundary is planned. A pending caption row must never be published before caption completion.
+- Validation performed: Baseline files copied. `node --check server.js`; `node --check public/js/tiktok-post.js`; `node --check public/js/schedule-post.js`; `node --check src/schedule-claim.js`; focused `node --test tests/tiktok-quick-upload.test.js tests/scheduler-contract.test.js` passed 22/22; full `node --test tests/*.test.js` passed 157/157. Read-only HTTP checks returned web runtime info and `/schedules` JSON successfully. Read-only browser check at `http://localhost:3011/schedule-post.html` confirmed the Pending section loaded, an existing Pending video card rendered with a `<video>` element, the Dropzone existed and both TikTok/Facebook upload buttons were present; no file upload or real publish was triggered. `git diff --check` passed.
+- Not verified / Needs confirmation: The already-running 3011 server was not restarted, so a real upload → n8n callback → MySQL read-back → browser refresh cycle remains unverified. Live n8n provider behavior and live TikTok/Facebook publishing remain unverified. The existing GitHub baseline has unrelated historical `git diff --check` whitespace warnings only when Git normalizes line endings; no new whitespace error was reported by `git diff --check`.
+- Rollback steps: Restore affected files from `backups/LB-20261130-024-before/`; restart the project if restored server/frontend files are loaded. No schema rollback is expected.
+- Related entries / follow-up: `LB-20261130-016`, `LB-20261130-017`, `LB-20261130-023`.

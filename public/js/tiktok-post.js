@@ -784,11 +784,11 @@ async function tiktokQuickJson(response, fallback) {
   return result;
 }
 
-async function tiktokQuickCaptionJob(body, idempotencyKey) {
+async function tiktokQuickCaptionJob(body, idempotencyKey, scheduleId = null, quickUploadToken = '') {
   const queuedResponse = await fetch('/api/ai-caption/jobs', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...body, idempotencyKey }),
+    body: JSON.stringify({ ...body, idempotencyKey, scheduleId, quickUploadToken }),
   });
   const queued = await tiktokQuickJson(queuedResponse, 'Caption generation could not be queued');
   const jobId = String(queued.jobId || '').trim();
@@ -801,7 +801,7 @@ async function tiktokQuickCaptionJob(body, idempotencyKey) {
     if (job.status === 'failed') throw new Error(job.error || 'Caption generation failed');
     await new Promise(resolve => setTimeout(resolve, 2000));
   }
-  throw new Error('Caption generation exceeded the 20 minute wait limit; no schedule was created');
+  throw new Error('Caption generation exceeded the 20 minute wait limit; the Pending video card was kept for review');
 }
 
 function tiktokQuickNextPlaceholderId() {
@@ -862,6 +862,7 @@ function tiktokQuickRefreshBusyState() {
 async function createPlatformQuickSchedule(file, placeholder, platform) {
   const jobKey = String(placeholder.id);
   const facebook = platform === 'facebook';
+  let persistedScheduleId = null;
   const status = text => { if (!facebook) tiktokQuickStatus(text); };
   status('Processing ' + tiktokQuickUploadState.jobs.size + ' video' + (tiktokQuickUploadState.jobs.size === 1 ? '' : 's') + ' in the background…');
   tiktokQuickRefreshBusyState();
@@ -874,16 +875,10 @@ async function createPlatformQuickSchedule(file, placeholder, platform) {
       body: JSON.stringify({ name: file.name, dataBase64, folder: 'video' }),
     });
     const upload = await tiktokQuickJson(uploadResponse, 'Video upload failed');
-    status('Generating title, script and caption…');
-    const caption = await tiktokQuickCaptionJob({ media: [{ reference: upload.savedAs }], platforms: [platform], autoActor: true }, `quick-upload-${placeholder.id}-${upload.savedAs}`);
-    const script = String(caption.script || '').trim();
-    const message = String(caption.caption || '').trim();
-    const title = String(caption.title || '').trim() || script.split(/\r?\n/).map(line => line.trim()).find(Boolean) || message.split(/\r?\n/).map(line => line.trim()).find(Boolean) || (facebook ? 'Facebook Group Post' : 'TikTok Social Post');
-    if (!message) throw new Error('AI caption generation returned no caption');
     const settings = await loadTikTokPostSettings();
     const schedulePlan = tiktokQuickSchedulePlan(facebook ? settings.facebookScheduleTime : settings.time, placeholder.targetDate);
     const runAt = schedulePlan.runAt;
-    status('Creating Pending schedule…');
+    status('Saving Pending video…');
     const scheduleResponse = await fetch('/schedules', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -892,41 +887,50 @@ async function createPlatformQuickSchedule(file, placeholder, platform) {
         waitSec: 60,
         snapshot: {
           id: null,
-          name: title.slice(0, 100),
-           account: facebook ? settings.facebookAccount : null,
-          message: message.slice(0, 2200),
+          name: String(file.name || (facebook ? 'Facebook video' : 'TikTok video')).slice(0, 100),
+          account: facebook ? settings.facebookAccount : null,
+          message: '',
           messageHtml: '',
           images: [upload.savedAs],
-           groups: facebook ? (settings.facebookGroups || []).filter(group => (settings.facebookGroupIds || []).map(String).includes(String(group.id))) : [],
-           mode: facebook ? 'group' : 'social',
-           ...(facebook ? {} : { platforms: ['tiktok'], accountBindings: { tiktok: 'tiktok-chrome' } }),
+          groups: facebook ? (settings.facebookGroups || []).filter(group => (settings.facebookGroupIds || []).map(String).includes(String(group.id))) : [],
+          mode: facebook ? 'group' : 'social',
+          ...(facebook ? {} : { platforms: ['tiktok'], accountBindings: { tiktok: 'tiktok-chrome' } }),
           extra: {
             quickUpload: true,
-            aiGenerated: true,
-             quickUploadPlatform: platform,
+            quickUploadPending: true,
+            quickUploadPlatform: platform,
             quickUploadNeedsManualTimeChange: schedulePlan.needsManualTimeChange,
-            script,
-            actorMatch: caption.actorMatch || null,
-            templateId: caption.templateId || '',
-            captionProfileId: caption.captionProfileId || settings.activeCaptionProfileId || '',
-            captionProfileVersion: Number(caption.captionProfileVersion || settings.captionProfile?.version || 0),
-            tags: Array.isArray(caption.tags) ? caption.tags : [],
-             ...(facebook ? {} : { platforms: ['tiktok'], accountBindings: { tiktok: 'tiktok-chrome' } }),
+            quickUploadToken: placeholder.token,
+            ...(facebook ? {} : { platforms: ['tiktok'], accountBindings: { tiktok: 'tiktok-chrome' } }),
           },
         },
       }),
     });
-    await tiktokQuickJson(scheduleResponse, 'Schedule creation failed');
+    const scheduled = await tiktokQuickJson(scheduleResponse, 'Schedule creation failed');
+    persistedScheduleId = Number(scheduled.id);
+    if (!Number.isSafeInteger(persistedScheduleId) || persistedScheduleId <= 0) throw new Error('Schedule creation did not return a valid ID');
     if (typeof window.removeTikTokQuickPlaceholder === 'function') window.removeTikTokQuickPlaceholder(placeholder.id);
+    if (typeof loadSchedules === 'function') await loadSchedules();
+    status('Generating title, script and caption…');
+    await tiktokQuickCaptionJob(
+      { media: [{ reference: upload.savedAs }], platforms: [platform], autoActor: true },
+      `quick-upload-${placeholder.id}-${upload.savedAs}`,
+      persistedScheduleId,
+      placeholder.token,
+    );
     if (typeof loadSchedules === 'function') await loadSchedules();
     showToast(schedulePlan.needsManualTimeChange
       ? 'Video uploaded; change the time to publish'
       : `Video uploaded and ${facebook ? 'Facebook' : 'TikTok'} schedule added`, 'ok');
   } catch (error) {
-    if (typeof window.updateTikTokQuickPlaceholder === 'function') window.updateTikTokQuickPlaceholder(placeholder.id, {
-      error: error.message || 'Quick upload failed',
-      snapshot: { extra: { quickUploadPending: true } },
-    });
+    if (persistedScheduleId && typeof loadSchedules === 'function') {
+      await loadSchedules().catch(() => {});
+    } else if (typeof window.updateTikTokQuickPlaceholder === 'function') {
+      window.updateTikTokQuickPlaceholder(placeholder.id, {
+        error: error.message || 'Quick upload failed',
+        snapshot: { extra: { quickUploadPending: true } },
+      });
+    }
     tiktokQuickStatus(error.message || 'Quick upload failed', true);
     showToast(error.message || 'Quick upload failed', 'error');
   } finally {
