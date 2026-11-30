@@ -7998,3 +7998,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Live Base-to-Facebook ingress with a newly created record, actual Facebook publish, and n8n UI event delivery remain unverified because they would mutate external records or publish content. The generic `/lark-base/status` endpoint remains intentionally disabled; the separate Lark `post` bridge is the active integration path.
 - Rollback steps: Restore the changed files from Git commit `126db788cc9298d031adb2ea80f29ed0f1cf6899` or revert the final checkpoint commit; no database rollback is expected.
 - Related entries / follow-up: `LB-20261130-024`; checkpoint commit and push are recorded after the final Git verification.
+
+## LB-20261130-026 — Backfill unlinked Publisher Pending schedules
+
+- Date/time: 2026-11-30 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 用户报告新创建的 `Perbandingan Kapcai dan Skuter` TikTok Pending schedule 与 `Kapcai vs Skuter` Facebook Pending schedule 没有出现在 Lark Base。
+- Feature ID / rule IDs: `lark-base.pending-bridge`; `project.logbook`
+- Baseline / rollback point: Git commit `963af8ea23699b4c2fb75cee299f4bdf872284b4`; no persistent-data backup is planned because the change is limited to bridge candidate selection, tests and rules documentation.
+- Changed files/directories: Planned `n8n/scripts/lark-base-tiktok-bridge.js`, `tests/lark-base-bridge-errors.test.js`, `n8n/CODE_RULES.md` and this Logbook.
+- Added or changed: Unlinked Pending quick-upload schedules remain eligible for reverse Base backfill even after the one-time status backfill flag is complete or the schedule ID is older than the current poll cursor. Already linked schedules are excluded by the current Base `Publisher Schedule ID` map; older Finished rows remain governed by the one-time backfill path.
+- Removed: None.
+- Keep: Existing record-by-schedule idempotency, local MySQL authority, TikTok/Facebook platform mapping, Base delete handling and no-real-publish behavior.
+- Remove candidates and conditions: None.
+- Data, database, API, compatibility, security and user impact: No schema or credential change. The live poll created the missing Base rows for the two reported schedules and also processed the eligible historical backfill candidates encountered in that poll; no local schedule or Facebook post was deleted or published by the bridge.
+- Validation performed: Read-only diagnosis found both reported schedules as Pending quick-upload records without `larkBaseRecordId`; current poll state had `since` newer than both IDs and `scheduleStatusBackfill=true`. The regression test first failed (`isScheduleBackfillCandidate is not a function`), then passed 16/16 after the fix. A live bridge poll created exactly one Base row for each target: TikTok schedule `1796029328341` and Facebook schedule `1796029328330`, both `Pending` with no `Last Error`. Full project tests passed 159/159; workflow tests passed 2/2; workflow JSON parsing, syntax checks and `git diff --check` passed.
+- Not verified / Needs confirmation: Actual Facebook publishing remains unverified by design. The generic `/lark-base/status` endpoint remains intentionally disabled in local-database mode; the separate Lark `post` bridge is the active integration path.
+- Rollback steps: Restore changed files from Git commit `963af8ea23699b4c2fb75cee299f4bdf872284b4` or revert the final checkpoint commit; no database rollback is expected.
+- Related entries / follow-up: `LB-20261130-025`; update this same entry with final validation, commit and push results.

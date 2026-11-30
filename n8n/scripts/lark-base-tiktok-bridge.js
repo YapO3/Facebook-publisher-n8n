@@ -491,6 +491,18 @@ function isQuickUploadSchedule(schedule) {
   return extra.quickUpload === true || ['tiktok', 'facebook'].includes(String(extra.quickUploadPlatform || '').toLowerCase());
 }
 
+function isScheduleBackfillCandidate(schedule, { since = 0, statusBackfillNeeded = false, linkedScheduleIds = new Set() } = {}) {
+  if (!isSyncableSchedule(schedule)) return false;
+  const status = String(schedule?.status || '').toLowerCase();
+  if (!['pending', 'done', 'finished'].includes(status)) return false;
+  const scheduleId = String(schedule?.id || '').trim();
+  const linked = linkedScheduleIds instanceof Set ? linkedScheduleIds.has(scheduleId) : false;
+  const isNewSinceCursor = Number(schedule?.id) > Number(since);
+  const needsStatusBackfill = statusBackfillNeeded && isQuickUploadSchedule(schedule);
+  const isUnlinkedPending = !linked && status === 'pending' && isQuickUploadSchedule(schedule);
+  return isNewSinceCursor || needsStatusBackfill || isUnlinkedPending;
+}
+
 function scheduleStatusLabel(schedule) {
   const status = String(schedule?.status || '').toLowerCase();
   return ({ pending: 'Pending', running: 'Running', done: 'Finished', finished: 'Finished', stopped: 'Remove', failed: 'Failed' })[status] || '';
@@ -1051,12 +1063,11 @@ async function poll() {
       return { success: true, baseline: true, synced: 0, restored, removedLocal, deletedByBase, baseIngress };
     }
     const bySchedule = new Map(records.map((record) => [String(record[readColumns.scheduleId] || ''), record]).filter(([id]) => id));
-    const candidates = (Array.isArray(schedules) ? schedules : []).filter((schedule) => {
-      if (!isSyncableSchedule(schedule)) return false;
-      const status = String(schedule.status || '').toLowerCase();
-      const backfillableStatus = ['pending', 'done', 'finished'].includes(status);
-      return Number(schedule.id) > since || (statusBackfillNeeded && backfillableStatus && isQuickUploadSchedule(schedule));
-    });
+    const candidates = (Array.isArray(schedules) ? schedules : []).filter(schedule => isScheduleBackfillCandidate(schedule, {
+      since,
+      statusBackfillNeeded,
+      linkedScheduleIds: new Set(bySchedule.keys()),
+    }));
     let synced = 0;
     let failed = 0;
     for (const schedule of candidates) {
@@ -1104,4 +1115,4 @@ if (require.main === module) {
   main().then((result) => process.stdout.write(`${JSON.stringify(result)}\n`)).catch((error) => process.stdout.write(`${JSON.stringify({ success: false, status: 'Failed', error: String(error?.message || error).slice(0, 1000) })}\n`));
 }
 
-module.exports = { requestJson, requestCaptionJob, findRecordId, fieldValues, controlFieldValues, AUTO_POST_SYSTEM_NAME, SYNC_DIRECTION, normalizeSyncOrigin, syncDetailForOrigin, syncDetailForDirection, syncFromForDirection, syncValueText, syncChange, syncChanges, acquirePollLock, MAX_VIDEO_MB, MAX_VIDEO_BYTES, scheduleNeedsVideo, editableRecordSnapshot, editableFieldsChanged, recordSyncSnapshot, scheduleSyncSnapshot, syncSnapshotFields, sameEditableSnapshot, syncBaseEditToSchedule, schedulePlatform, scheduleStatusLabel, isQuickUploadSchedule, isSyncableSchedule, scheduleTime, buildPendingScheduleSnapshot, buildFacebookPendingScheduleSnapshot, facebookPendingTarget, baseStatus };
+module.exports = { requestJson, requestCaptionJob, findRecordId, fieldValues, controlFieldValues, AUTO_POST_SYSTEM_NAME, SYNC_DIRECTION, normalizeSyncOrigin, syncDetailForOrigin, syncDetailForDirection, syncFromForDirection, syncValueText, syncChange, syncChanges, acquirePollLock, MAX_VIDEO_MB, MAX_VIDEO_BYTES, scheduleNeedsVideo, editableRecordSnapshot, editableFieldsChanged, recordSyncSnapshot, scheduleSyncSnapshot, syncSnapshotFields, sameEditableSnapshot, syncBaseEditToSchedule, schedulePlatform, scheduleStatusLabel, isQuickUploadSchedule, isScheduleBackfillCandidate, isSyncableSchedule, scheduleTime, buildPendingScheduleSnapshot, buildFacebookPendingScheduleSnapshot, facebookPendingTarget, baseStatus };

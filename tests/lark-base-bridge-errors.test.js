@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { requestJson, findRecordId, scheduleNeedsVideo, editableRecordSnapshot, editableFieldsChanged, syncSnapshotFields, syncBaseEditToSchedule, schedulePlatform, scheduleStatusLabel, isSyncableSchedule, isQuickUploadSchedule, buildPendingScheduleSnapshot, buildFacebookPendingScheduleSnapshot, AUTO_POST_SYSTEM_NAME, SYNC_DIRECTION, normalizeSyncOrigin, syncDetailForOrigin, syncDetailForDirection, syncFromForDirection, syncChange, syncChanges, acquirePollLock } = require('../n8n/scripts/lark-base-tiktok-bridge');
+const { requestJson, findRecordId, scheduleNeedsVideo, editableRecordSnapshot, editableFieldsChanged, syncSnapshotFields, syncBaseEditToSchedule, schedulePlatform, scheduleStatusLabel, isSyncableSchedule, isQuickUploadSchedule, isScheduleBackfillCandidate, buildPendingScheduleSnapshot, buildFacebookPendingScheduleSnapshot, AUTO_POST_SYSTEM_NAME, SYNC_DIRECTION, normalizeSyncOrigin, syncDetailForOrigin, syncDetailForDirection, syncFromForDirection, syncChange, syncChanges, acquirePollLock } = require('../n8n/scripts/lark-base-tiktok-bridge');
 
 test('bridge errors identify the Publisher operation instead of returning bare fetch failed', async () => {
   const originalFetch = global.fetch;
@@ -149,6 +149,25 @@ test('bridge can build a Facebook Pending snapshot from the configured Publisher
   assert.deepEqual(snapshot.groups, [{ id: 'group-1', gid: 'gid-1', name: 'RH Motor Group', url: 'https://facebook.example/group' }]);
   assert.equal(snapshot.extra.quickUploadPlatform, 'facebook');
   assert.equal(snapshot.extra.larkBaseRecordId, 'rec_facebook_restore');
+});
+
+test('bridge backfills an unlinked quick-upload schedule after the one-time status backfill', () => {
+  const schedule = {
+    id: 1796029328330,
+    status: 'pending',
+    snapshot: { extra: { quickUpload: true, quickUploadPlatform: 'facebook' } },
+  };
+
+  assert.equal(isScheduleBackfillCandidate(schedule, {
+    since: 1796029909613,
+    statusBackfillNeeded: false,
+    linkedScheduleIds: new Set(),
+  }), true);
+  assert.equal(isScheduleBackfillCandidate({ ...schedule, status: 'done' }, {
+    since: 1796029909613,
+    statusBackfillNeeded: false,
+    linkedScheduleIds: new Set(),
+  }), false);
 });
 
 test('bridge source contains the cancel/remove and Base-delete control paths', () => {
