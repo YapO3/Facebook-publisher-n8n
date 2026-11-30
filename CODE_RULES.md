@@ -4870,7 +4870,7 @@ Maintain the approved upper-tag dictionary used by AI Social caption generation.
 
 - MySQL `CaptionTag` is the durable source for the tag dictionary; Draft synchronization must not delete or rebuild this table.
 - The browser may add, edit and delete normalized hashtag values through `/api/caption-tags`; duplicate tag values are allowed as separate records, while the server still rejects empty, multiline and unsupported tag values.
-- The server sends the dictionary to n8n; generation must include every applicable dictionary tag supported by the video transcript/OCR/visual evidence, without a fixed count cap. Only the template `{{tags}}` block may be changed by selected tags.
+- The server sends the dictionary to n8n; generation must include every applicable dictionary tag supported by the video transcript/OCR/visual evidence, without a fixed count cap. After n8n selects dictionary tags, the server must expand each selected tag through its complete `CaptionTagTree` parent chain before returning `tags` or the final caption. Only the template `{{tags}}` block may be changed by selected or inherited tags.
 - The three literal hashtags at the bottom of `rh-motor-sales.md` remain fixed and must not be replaced or deduplicated with dictionary tags.
 
 ### Validation
@@ -4878,6 +4878,7 @@ Maintain the approved upper-tag dictionary used by AI Social caption generation.
 - Initialize the MySQL table, add/delete a tag and read the rows back.
 - Reject empty, multiline, oversized and punctuation-containing tags.
 - Verify the workflow includes every returned dictionary tag supported by transcript/OCR evidence, has no fixed count cap, and leaves the three bottom fixed hashtags unchanged.
+- Verify a selected child tag returns its parent, grandparent and every other available ancestor in root-to-child order, without duplicate hashtags; verify the final caption tag block matches the expanded `tags` response.
 
 ## [RULE: ai-caption.tag-connections]
 
@@ -4913,13 +4914,14 @@ Manage the production TikTok Tags page as a simple one-to-many hierarchy while k
 - Prevent self-parenting and cycles. Moving or deleting a tag must not delete unrelated tags; deleting a parent reparents its direct children to the deleted tag's parent.
 - More menu and right-click actions must support inline editing and deleting a bubble with confirmation. The delete modal may suppress later confirmations for the current page session when its checkbox is selected; a refresh resets that choice. New tags are added through the main Add tag control and can then be dragged into a child position; no Add child menu action is required. Collapse/expand state is UI state only.
 - The Tags page must render one bubble per row and show `sibling`/`child` during drag-over. Keep the existing bubble colors, shape and light page background.
-- Caption generation continues to receive the flat approved `CaptionTag` dictionary; the tree is organization metadata only.
+- Caption generation continues to receive the approved `CaptionTag` dictionary. When a generated child tag is selected, the server uses the one-parent tree to include every available ancestor from root to child in the final `tags` response and caption tag block.
 
 ### Validation
 
 - Initialize `CaptionTagTree`, read and save ordered nodes, reject duplicate IDs, missing tags, self-parenting and cycles.
 - Verify add, edit, delete, collapse/expand, right-click/More menu, sibling drag and child drag in the browser; verify the delete-confirmation checkbox suppresses later modals for the current page session and resets after refresh.
 - Verify a tag cannot acquire a second parent and that deleting a parent preserves and reparents its children.
+- Verify generated caption output for a deep child includes all ancestors in root-to-child order, deduplicates overlapping selections and keeps the fixed bottom hashtags unchanged.
 
 ## [RULE: ai-caption.templates]
 

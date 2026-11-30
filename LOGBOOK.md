@@ -8017,3 +8017,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Actual Facebook publishing remains unverified by design. The generic `/lark-base/status` endpoint remains intentionally disabled in local-database mode; the separate Lark `post` bridge is the active integration path.
 - Rollback steps: Restore changed files from Git commit `963af8ea23699b4c2fb75cee299f4bdf872284b4` or revert the final checkpoint commit; no database rollback is expected.
 - Related entries / follow-up: `LB-20261130-025`; update this same entry with final validation, commit and push results.
+
+## LB-20261130-027 — Include all Caption Tag ancestors
+
+- Date/time: 2026-11-30 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: 用户要求 caption 生成时，选中的子 tag 同时带上该 tag 的全部父级 tags；例如 Gobi 250 需要沿 `CaptionTagTree` 递归加入所有祖先 tags。
+- Feature ID / rule IDs: `ai-caption.tags`; `ai-caption.tag-tree`; `project.logbook`
+- Baseline / rollback point: Git commit `8c16d33631ab188e24ac1e05fa9f82b8ddd97d0d`; no persistent-data backup planned because the change is limited to source, tests and rules documentation.
+- Changed files/directories: `server.js`, `src/caption-tag-tree.js`, `tests/caption-tag-tree.test.js`, `CODE_RULES.md` and this Logbook.
+- Added or changed: The server now reads `CaptionTagTree` after n8n returns selected tags, recursively expands every available parent chain in root-to-child order, deduplicates the result, updates the final caption tag block and returns the expanded `tags` array. Added focused helper tests and synchronized the tag/tree rules.
+- Removed: None.
+- Keep: Existing tag dictionary CRUD, one-parent tree validation, n8n response shape, fixed bottom hashtags, duplicate tag records, caption template and all publishing flows.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: No schema, credential, upload, browser-profile or external-publish change planned. Generated caption responses will contain additional approved ancestor hashtags when a child tag is selected.
+- Validation performed: `node --check server.js`; `node --check src/caption-tag-tree.js`; focused caption/tree/settings/workflow tests passed `40/40`; full project tests `node --test tests/*.test.js` passed `162/162`; read-only runtime API check returned 179 CaptionTag rows and 179 tree rows; the current `#gobi250` chain read back as `#fypシ, #rhmotoripoh, #ariic`; `git diff --check` reported no whitespace errors; final staged-path and sensitive-file review passed.
+- Not verified / Needs confirmation: Live n8n provider output and live Facebook/TikTok publishing remain unverified.
+- Rollback steps: Restore the changed source/rules/tests from Git commit `8c16d33631ab188e24ac1e05fa9f82b8ddd97d0d` or revert the final checkpoint commit; no database rollback is expected.
+- Related entries / follow-up: `LB-20261130-026`; checkpoint commit and push results are recorded after final verification.

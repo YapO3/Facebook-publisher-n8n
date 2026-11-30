@@ -60,6 +60,7 @@ const {
   publicProviderCatalog,
 } = require(path.join(BASE_DIR, "src", "tiktok-caption-settings"));
 const { renderGeneratedCaption } = require(path.join(BASE_DIR, "src", "caption-output"));
+const { expandCaptionTagAncestors, injectExpandedCaptionTags } = require(path.join(BASE_DIR, "src", "caption-tag-tree"));
 
 const normUrl = u => (u || "").trim().toLowerCase().replace(/\/+$/, "").replace(/^https?:\/\/(www\.)?/, "");
 
@@ -1054,7 +1055,10 @@ async function generateAiCaption(input = {}) {
   const autoActor = input?.autoActor === true;
   const actor = autoActor ? null : await mysqlLocalStore.getCaptionActor(input?.actorId);
   if (!autoActor && !actor) throw captionRequestError('A valid caption actor is required', 400);
-  const tagDictionary = await mysqlLocalStore.listCaptionTags();
+  const [tagDictionary, tagTree] = await Promise.all([
+    mysqlLocalStore.listCaptionTags(),
+    mysqlLocalStore.listCaptionTagTree(),
+  ]);
   const captionProfileForN8n = {
     ...captionProfile,
     filePollingLimit: Math.max(CAPTION_JOB_POLLING_MINIMUM, Number(captionProfile.filePollingLimit) || CAPTION_JOB_POLLING_MINIMUM),
@@ -1109,9 +1113,13 @@ async function generateAiCaption(input = {}) {
   const actorContact = actorMatch?.status === 'matched' && actorMatch.actorName && result.actorMatch.actorWhatsApp
     ? `${actorMatch.actorName} - ${String(result.actorMatch.actorWhatsApp).trim()}`
     : 'PM kami untuk maklumat lanjut.';
-  const renderedCaption = renderGeneratedCaption(result.caption, {
+  // [RULE: ai-caption.tag-tree]
+  const selectedTags = Array.isArray(result.tags) ? result.tags : [];
+  const expandedTags = expandCaptionTagAncestors(selectedTags, tagDictionary, tagTree);
+  const captionWithAncestors = injectExpandedCaptionTags(caption, selectedTags, expandedTags);
+  const renderedCaption = renderGeneratedCaption(captionWithAncestors, {
     templateBody: template.body,
-    tags: result.tags,
+    tags: expandedTags,
     actorContact,
   });
   const safeCaption = renderedCaption || caption || 'Jom singgah ke RH Motor untuk melihat pilihan kenderaan yang sesuai.';
@@ -1122,7 +1130,7 @@ async function generateAiCaption(input = {}) {
     ...(script ? { script } : {}),
     ...(actorMatch ? { actorMatch } : {}),
     ...(result.templateId ? { templateId: String(result.templateId).trim() } : { templateId: template.id }),
-    ...(Array.isArray(result.tags) ? { tags: result.tags.map(tag => String(tag).trim()).filter(Boolean) } : {}),
+    ...(Array.isArray(result.tags) ? { tags: expandedTags } : {}),
     provider: captionProfile.captionProvider,
     model: String(result.model || result.geminiModelUsed || captionProfile.captionModel),
     fallbackUsed: result.fallbackUsed === true,
