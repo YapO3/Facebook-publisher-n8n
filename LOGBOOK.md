@@ -5860,7 +5860,7 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 
 - Date/time: 2026-11-18 Asia/Kuala_Lumpur
 - Author/agent: Codex
-- Status: In Progress
+- Status: Completed
 - Request/reason: Use `gemini-3.6-flash` as the preferred caption model, retain `gemini-3.5-flash-lite` as fallback and automatically continue with another configured model when a Gemini generation call is unavailable.
 - Feature ID / rule IDs: `ai-caption.gemini-video`; `n8n.source-authority`; `project.logbook`
 - Baseline / rollback point: `n8n/workflows/ai-social-caption-gemini-video.json` after `LB-20261118-002`; no Git repository is available.
@@ -7919,6 +7919,6 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Remove candidates and conditions: None. Do not delete local excluded files; only leave them untracked/ignored.
 - Data/API/security/user impact: No runtime or database mutation planned. GitHub must receive only reviewed shareable source and documentation; account data, browser profiles, uploads, databases and backup snapshots remain local.
 - Validation performed: Inspected project inventory and directory sizes; confirmed backups, profiles, uploads, dependencies, data, databases, runtime output and n8n test media are excluded; removed nested n8n runtime exports from the index; staged-path and sensitive-name checks passed; all targeted JavaScript/MJS syntax checks passed; project tests passed `208/208`.
-- Not verified / Needs confirmation: `git diff --cached --check` reports pre-existing trailing whitespace/blank-at-EOF in source and instruction files; no business source was modified to hide these findings. The formal baseline commit and push are still pending. Remote and local histories were reconciled with a normal merge; no force push is allowed.
+- Not verified / Needs confirmation: `git diff --cached --check` reported pre-existing trailing whitespace/blank-at-EOF in source and instruction files; no business source was modified to hide these findings. Syntax checks passed and project tests passed `208/208`; live Facebook/n8n production publishing was not performed. The formal baseline was committed as `2ec71c9a536f52e76f625d7ffbb610f9c03a9a8f` and pushed successfully to `origin/main`; no force push was used.
 - Rollback steps: Restore `LOGBOOK.md` from `backups/LB-20261130-022-before/`; remove `.gitignore` only if the user explicitly requests reverting the baseline preparation. Do not delete excluded local files.
 - Related entries / follow-up: `LB-20261130-020`; create and validate `.gitignore`, merge the remote README history, stage only formal source, run checks, commit and push.
