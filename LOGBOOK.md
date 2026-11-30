@@ -7903,3 +7903,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Local and remote histories have no merge base (`git rev-list --left-right --count HEAD...origin/main` returned `1 1`). The project-wide initial baseline, `.gitignore`, safe file allowlist and merge strategy require review before uploading the rest of the worktree. No force push was used.
 - Rollback steps: Remove the local `.git` directory only if the user explicitly requests undoing this initialization; restore `LOGBOOK.md` from `backups/LB-20261130-020-before/` if needed. Do not remove project files or data.
 - Related entries / follow-up: `LB-20261130-019`; reconcile the unrelated `README.md` remote baseline and decide whether to create a safe initial commit for the project files. Do not force push.
+
+## LB-20261130-022 — Prepare formal source baseline for GitHub
+
+- Date/time: 2026-11-30 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: In Progress
+- Request/reason: 用户确认 GitHub 只用于同步，不修改本地业务代码；要求不上传备份，只同步正式、可直接使用的项目版本。
+- Feature ID / rule IDs: `project.github-checkpoint-autosave`; `project.source-baseline`; `project.logbook`
+- Baseline / rollback point: `1c13c81061d89778ba041be41e01802547520319`; pre-change snapshot `backups/LB-20261130-022-before/`.
+- Changed files/directories: `.gitignore`, Git index, the remote-baseline merge commit and the formal source paths listed below; no business source code was edited.
+- Added or changed: Added explicit exclusions for backups, secrets, local account/browser state, databases, uploads, runtime output, dependencies and test media; staged 252 formal source/documentation/test/config/model files plus `.env.example` and retained the remote `README.md` baseline.
+- Removed: None.
+- Keep: Local business source files unchanged; remote `README.md` retained when reconciling the unrelated remote initial commit.
+- Remove candidates and conditions: None. Do not delete local excluded files; only leave them untracked/ignored.
+- Data/API/security/user impact: No runtime or database mutation planned. GitHub must receive only reviewed shareable source and documentation; account data, browser profiles, uploads, databases and backup snapshots remain local.
+- Validation performed: Inspected project inventory and directory sizes; confirmed backups, profiles, uploads, dependencies, data, databases, runtime output and n8n test media are excluded; removed nested n8n runtime exports from the index; staged-path and sensitive-name checks passed; all targeted JavaScript/MJS syntax checks passed; project tests passed `208/208`.
+- Not verified / Needs confirmation: `git diff --cached --check` reports pre-existing trailing whitespace/blank-at-EOF in source and instruction files; no business source was modified to hide these findings. The formal baseline commit and push are still pending. Remote and local histories were reconciled with a normal merge; no force push is allowed.
+- Rollback steps: Restore `LOGBOOK.md` from `backups/LB-20261130-022-before/`; remove `.gitignore` only if the user explicitly requests reverting the baseline preparation. Do not delete excluded local files.
+- Related entries / follow-up: `LB-20261130-020`; create and validate `.gitignore`, merge the remote README history, stage only formal source, run checks, commit and push.

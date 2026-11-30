@@ -1,0 +1,149 @@
+<div class="report-shell">
+  <section class="report-hero" aria-labelledby="reportPageHeading">
+    <div>
+      <div class="report-kicker">Performance center · Read-only</div>
+      <h1 id="reportPageHeading">Account Publish Reports</h1>
+      <p>Choose an account to review its persisted publishing results, status mix and recent activity.</p>
+    </div>
+    <button type="button" class="btn-secondary report-refresh-btn" data-report-refresh>
+      <span data-icon="refresh"></span><span>Refresh</span>
+    </button>
+  </section>
+
+  <section class="report-toolbar" aria-label="Report filters">
+    <div class="report-filter-group">
+      <label for="reportDaysFilter">Period</label>
+      <select id="reportDaysFilter">
+        <option value="all">All time</option>
+        <option value="7">Last 7 days</option>
+        <option value="30">Last 30 days</option>
+      </select>
+    </div>
+    <div class="report-filter-group">
+      <label for="reportModeFilter">Publish type</label>
+      <select id="reportModeFilter">
+        <option value="all">All types</option>
+        <option value="group">Group Post</option>
+        <option value="marketplace">Marketplace</option>
+      </select>
+    </div>
+    <span id="reportUpdatedAt" class="report-updated">Waiting for data…</span>
+  </section>
+
+  <div id="reportState" class="report-state" role="status">Loading account reports…</div>
+
+  <div class="report-layout">
+    <aside class="card report-account-panel" aria-label="Accounts">
+      <div class="report-section-heading">
+        <div>
+          <h2>Accounts</h2>
+          <p>Click a name to inspect one account.</p>
+        </div>
+        <span id="reportAccountCount" class="report-count">0</span>
+      </div>
+      <div id="reportAccountList" class="report-account-list"></div>
+    </aside>
+
+    <main class="report-main">
+      <section class="card report-selected-head">
+        <div>
+          <div class="report-kicker">Selected account</div>
+          <h2 id="reportSelectedName">All accounts</h2>
+          <p id="reportSelectedMeta">Combined view of persisted History records.</p>
+        </div>
+        <a class="btn-secondary report-history-link" href="history.html">
+          <span data-icon="scroll"></span><span>Open History</span>
+        </a>
+      </section>
+
+      <section class="report-stat-grid" aria-label="Report summary">
+        <article class="card report-stat-card report-stat-card--blue">
+          <span>Total records</span><strong id="reportTotal">—</strong><small>Filtered History entries</small>
+        </article>
+        <article class="card report-stat-card report-stat-card--green">
+          <span>Live posted</span><strong id="reportPosted">—</strong><small>Confirmed posted status</small>
+        </article>
+        <article class="card report-stat-card report-stat-card--red">
+          <span>Failed / blocked</span><strong id="reportFailed">—</strong><small>Failed or checkpoint results</small>
+        </article>
+        <article class="card report-stat-card report-stat-card--gold">
+          <span>Live success rate</span><strong id="reportSuccessRate">—</strong><small>Posted ÷ live attempts</small>
+        </article>
+      </section>
+
+      <section class="report-chart-grid">
+        <article class="card report-chart-card report-result-card">
+          <div class="report-card-heading"><div><h3>Result mix</h3><p>How this account’s records ended</p></div></div>
+          <div class="report-donut-layout">
+            <div id="reportDonut" class="report-donut" role="img" aria-label="Result mix chart"><span id="reportDonutTotal">0</span><small>records</small></div>
+            <div id="reportLegend" class="report-legend"></div>
+          </div>
+        </article>
+        <article class="card report-chart-card report-breakdown-card">
+          <section class="report-breakdown-section">
+            <div class="report-card-heading"><div><h3>Status details</h3><p>Counts by publishing result</p></div></div>
+            <div id="reportStatusBars" class="report-bars"></div>
+          </section>
+          <section class="report-breakdown-section report-breakdown-section--mode">
+            <div class="report-card-heading"><div><h3>Publish type</h3><p>Group Post versus Marketplace</p></div></div>
+            <div id="reportModeBars" class="report-bars"></div>
+          </section>
+        </article>
+      </section>
+
+      <section class="card report-trend-card">
+        <div class="report-card-heading"><div><h3>Recent activity</h3><p>Daily records for the selected period</p></div></div>
+        <div id="reportTrend" class="report-trend" role="img" aria-label="Recent publishing activity chart"></div>
+        <div class="report-chart-legend">
+          <span><i class="report-legend-dot report-legend-dot--posted"></i>Posted</span>
+          <span><i class="report-legend-dot report-legend-dot--test"></i>Test Mode</span>
+          <span><i class="report-legend-dot report-legend-dot--failed"></i>Failed / blocked</span>
+          <span><i class="report-legend-dot report-legend-dot--other"></i>Other</span>
+        </div>
+      </section>
+
+      <section class="card report-records-card">
+        <div class="report-card-heading"><div><h3>Record-by-record results</h3><p id="reportRecordMeta">No records loaded</p></div></div>
+        <div id="reportRecords" class="report-record-list"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="reportRecordModal" class="report-record-modal" hidden role="dialog" aria-modal="true" aria-labelledby="reportRecordModalTitle">
+  <div class="report-record-modal-box" role="document">
+    <header class="report-record-modal-header">
+      <div>
+        <div class="report-kicker">Persisted History record · Read-only</div>
+        <h2 id="reportRecordModalTitle">Publish record</h2>
+        <p id="reportRecordModalMeta"></p>
+      </div>
+      <button type="button" class="report-record-modal-close" data-report-modal-close aria-label="Close record details">×</button>
+    </header>
+    <div class="report-record-modal-layout">
+      <section class="report-record-modal-media-panel" aria-labelledby="reportRecordModalMediaTitle">
+        <h3 id="reportRecordModalMediaTitle">Images / videos</h3>
+        <div id="reportRecordModalMedia" class="report-record-modal-media"></div>
+      </section>
+      <section class="report-record-modal-details" aria-labelledby="reportRecordModalDetailsTitle">
+        <h3 id="reportRecordModalDetailsTitle">Record details</h3>
+        <dl>
+          <div><dt>Account</dt><dd id="reportRecordModalAccount">—</dd></div>
+          <div><dt>Publish type</dt><dd id="reportRecordModalMode">—</dd></div>
+          <div><dt>Published</dt><dd id="reportRecordModalDate">—</dd></div>
+          <div><dt>Target groups</dt><dd id="reportRecordModalTarget">—</dd></div>
+          <div><dt>Result</dt><dd id="reportRecordModalStatus">—</dd></div>
+        </dl>
+        <div id="reportRecordModalMessageWrap" class="report-record-modal-message-wrap">
+          <h3>Message</h3>
+          <p id="reportRecordModalMessage"></p>
+        </div>
+        <p id="reportRecordModalError" class="report-record-modal-error" hidden></p>
+        <div id="reportRecordModalAttemptsWrap" class="report-record-modal-attempts-wrap" hidden>
+          <h3>Attempts</h3>
+          <div id="reportRecordModalAttempts" class="report-record-modal-attempts"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

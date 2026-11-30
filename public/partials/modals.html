@@ -1,0 +1,187 @@
+<!-- === partials/modals.html === -->
+<!-- Account switch confirmation and progress lock -->
+<div id="accountSwitchModal" class="account-switch-modal" role="dialog" aria-modal="true" aria-labelledby="accountSwitchTitle" hidden>
+  <div class="account-switch-box">
+    <div class="account-switch-topline">
+      <span class="account-switch-eyebrow">Shared Facebook session</span>
+      <span id="accountSwitchBadge" class="account-switch-badge">Confirmation required</span>
+    </div>
+    <div id="accountSwitchConfirmView">
+      <h2 id="accountSwitchTitle"><span data-icon="refresh"></span> Switch Facebook account?</h2>
+      <p class="account-switch-subtitle">This changes the shared Facebook session used by the publisher.</p>
+      <div class="account-switch-target">
+        <span class="account-switch-target-icon" data-icon="user"></span>
+        <div><small>Target account</small><strong id="accountSwitchTarget">Selected account</strong></div>
+      </div>
+      <div class="account-switch-warning"><span data-icon="warn"></span><span>Keep this window open until the switch is complete. Other account actions will be paused.</span></div>
+      <div class="account-switch-actions">
+        <button type="button" class="account-switch-cancel" onclick="cancelAccountSwitchConfirmation()">Cancel</button>
+        <button type="button" id="accountSwitchContinue" class="account-switch-continue" data-icon="check" onclick="continueAccountSwitch()">Continue switch</button>
+      </div>
+    </div>
+    <div id="accountSwitchProgressView" hidden>
+      <h2><span data-icon="refresh"></span> Switching account</h2>
+      <p class="account-switch-subtitle">Please wait. The shared Facebook session is being updated.</p>
+      <div class="account-switch-target account-switch-target--progress">
+        <span class="account-switch-target-icon" data-icon="user"></span>
+        <div><small>Target account</small><strong id="accountSwitchProgressTarget">Selected account</strong></div>
+      </div>
+      <div class="account-switch-progress-track" aria-hidden="true"><span id="accountSwitchProgressBar"></span></div>
+      <div class="account-switch-progress-meta"><span id="accountSwitchProgressText">Preparing...</span><b id="accountSwitchPercent">0%</b></div>
+      <div class="account-switch-current" aria-live="polite"><span data-icon="info"></span><span id="accountSwitchCurrent">Preparing the Facebook session...</span></div>
+      <button type="button" id="accountSwitchStop" class="account-switch-stop" data-icon="x" onclick="stopAccountSwitch()">Exit and stop</button>
+    </div>
+    <div id="accountSwitchResultView" hidden>
+      <div id="accountSwitchResultIcon" class="account-switch-result-icon" data-icon="checkCircle"></div>
+      <h2 id="accountSwitchResultTitle">Account switch completed</h2>
+      <p id="accountSwitchResultMessage" class="account-switch-result-message">The Facebook account switch finished.</p>
+      <div class="account-switch-target account-switch-target--result">
+        <span class="account-switch-target-icon" data-icon="user"></span>
+        <div><small>Target account</small><strong id="accountSwitchResultTarget">Selected account</strong></div>
+      </div>
+      <div id="accountSwitchResultDetail" class="account-switch-result-detail" hidden></div>
+      <button type="button" id="accountSwitchResultClose" class="account-switch-result-close" onclick="closeAccountSwitchResult()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="confirmModal" onclick="if(event.target===this) closeConfirm()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;align-items:center;justify-content:center">
+  <div class="modal-box">
+    <div id="confirmIcon" data-icon="warn" style="font-size:28px;margin-bottom:8px"></div>
+    <div id="confirmMsg">Delete?</div>
+    <div style="display:flex;gap:14px;justify-content:center">
+      <button onclick="closeConfirm()" style="background:#555">Cancel</button>
+      <button id="confirmOkBtn" data-icon="trash" onclick="if(confirmCallback){confirmCallback();} closeConfirm();" style="background:#d9534f">Delete</button>
+    </div>
+  </div>
+</div>
+<div id="previewModal" onclick="if(event.target===this) closePreview()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:998;align-items:center;justify-content:center">
+  <div id="previewContent" style="max-width:90vw;max-height:90vh"></div>
+</div>
+
+
+
+
+<!-- ⏰ Schedule Modal -->
+<div id="schedModal" role="dialog" aria-modal="true" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:250;align-items:center;justify-content:center">
+  <div class="modal-box" style="max-width:520px;width:94%;max-height:92vh;overflow-y:auto;padding:22px;text-align:left">
+    <b data-icon="clock" style="font-size:17px"><span id="smTitle">Schedule</span> — <span id="smName"></span></b>
+    <small style="opacity:.6;display:block;margin:14px 0 6px"><span data-icon="calendar"></span> DATE</small>
+    <div id="smDates" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    <div style="margin-top:8px;display:flex;align-items:center;gap:8px">
+      <small style="opacity:.6">Custom:</small>
+      <input type="date" id="smDateCustom" onchange="smPickCustom(this.value)"
+        style="padding:6px 10px;border-radius:8px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit">
+    </div>
+    <small style="opacity:.6;display:block;margin:16px 0 6px"><span data-icon="clock"></span> TIME (click or use the mouse wheel)</small>
+    <div id="smTime" style="display:flex;gap:10px;border:1px solid rgba(128,128,128,.25);border-radius:12px;padding:10px 6px"></div>
+    <div id="smPreview" style="margin:16px 0;padding:10px 14px;border-radius:10px;background:rgba(24,119,242,.12);border:1px solid rgba(24,119,242,.4);font-weight:700;text-align:center;font-size:15px"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button id="smConfirmBtn" data-icon="check" onclick="confirmSchedule()" style="background:#28a745">Set</button>
+      <button onclick="closeSchedModal()" style="background:#666">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🚀 Publish mode choice -->
+<div id="publishChoiceModal" role="dialog" aria-modal="true" aria-labelledby="publishChoiceTitle" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:260;align-items:center;justify-content:center">
+  <div class="modal-box" style="max-width:430px;width:92%;padding:24px;text-align:center">
+    <b id="publishChoiceTitle" data-icon="rocket" style="font-size:18px;display:block;margin-bottom:6px">Publish <span id="publishChoiceLabel">post</span></b>
+    <small style="opacity:.65;display:block;margin-bottom:20px">Choose when this post should run.</small>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <button type="button" data-icon="zap" onclick="choosePublishMode('now')" style="background:#1877f2">Post Now</button>
+      <button type="button" data-icon="clock" onclick="choosePublishMode('schedule')" style="background:#fd7e14">Schedule</button>
+    </div>
+    <button type="button" onclick="closePublishChoice()" style="background:#666;margin-top:10px;width:100%">Cancel</button>
+  </div>
+</div>
+
+<!-- 📝 Draft Modal -->
+<div id="draftModal" class="draft-modal" role="dialog" aria-modal="true" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1200;align-items:center;justify-content:center;overflow-y:auto;padding:12px;box-sizing:border-box">
+  <div class="modal-box draft-modal-box" style="max-width:1400px;width:100%;max-height:calc(100dvh - 24px);overflow-y:auto;margin:auto;text-align:left;padding:24px 28px;box-sizing:border-box">
+    <div class="draft-modal-header" style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+      <b style="font-size:20px;flex:1;display:flex;align-items:center;gap:6px;min-width:0">
+        <span id="dmIcon" data-icon="pencil"></span>
+        <span id="dmTitle" contenteditable="true" oninput="dmRenameAutosave()"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}"
+          onfocus="this.style.outline='2px solid #1877f2';this.style.borderRadius='6px'"
+          onblur="this.style.outline='none'"
+          style="padding:2px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+        <small id="dmEditNameHint" data-icon="pencil" style="opacity:.5;font-size:11px;font-weight:400">click to rename</small>
+      </b>
+      <button onclick="closeDraftModal()" style="background:#666;padding:6px 14px" data-icon="x"></button>
+    </div>
+    <small id="dmMeta" style="opacity:.6;display:block;margin-bottom:16px"></small>
+    <section id="dmScheduleFailureLog" class="schedule-failure-log" hidden aria-live="polite"></section>
+    <div class="draft-modal-content" style="display:flex;gap:22px;flex-wrap:wrap">
+      <div style="flex:1 1 320px;min-width:300px">
+        <b style="font-size:14px;opacity:.7"><span data-icon="image"></span> IMAGES / VIDEOS（<span id="dmImgCount">0</span>）
+          <button id="dmMediaAdd" class="mini-btn" data-icon="plus" style="margin-left:8px;background:#1877f2" onclick="document.getElementById('dmFile').click()">Add</button>
+        </b>
+        <input type="file" id="dmFile" multiple accept="image/*,video/*" style="display:none" onchange="dmAddMedia(this)">
+        <div id="dmImgs" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px"></div>
+      </div>
+      <div style="flex:1 1 380px;min-width:320px">
+        <b style="font-size:14px;opacity:.7"><span data-icon="user"></span> ACCOUNT (changeable)</b>
+        <div id="dmAccountPicker" class="draft-account-picker">
+          <button type="button" id="dmAccountButton" class="draft-account-button"
+            aria-haspopup="listbox" aria-expanded="false" onclick="dmToggleAccountMenu()">
+            <span id="dmAccountLabel" class="draft-account-label">No accounts with saved login</span>
+            <span data-icon="chevronDown" aria-hidden="true"></span>
+          </button>
+          <div id="dmAccountMenu" class="draft-account-menu" role="listbox" aria-label="Facebook accounts"></div>
+          <select id="dmAccount" class="draft-account-native" tabindex="-1" aria-hidden="true"
+            onchange="dmChangeAccount(this.value)"></select>
+        </div>
+        <div id="dmExtraWrap" style="display:none"></div>
+        <div id="dmMsgWrap">
+          <b style="font-size:14px;opacity:.7"><span data-icon="scroll"></span> MESSAGE <small style="opacity:.5">(Edit directly · Auto-save)</small></b>
+          <div id="dmMsg" contenteditable="true" oninput="dmMsgAutosave()"
+            onfocus="this.style.borderColor='#1877f2'" onblur="this.style.borderColor='rgba(128,128,128,.3)'"
+            style="border:1px solid rgba(128,128,128,.3);border-radius:10px;padding:12px;margin:8px 0 14px;white-space:pre-wrap;line-height:1.6;font-size:14px;min-height:140px;max-height:300px;overflow-y:auto;outline:none"></div>
+        </div>
+        <div id="dmGroupsWrap">
+          <div style="position:relative">
+            <b style="font-size:14px;opacity:.7"><span data-icon="users"></span> GROUPS（<span id="dmGrpCount">0</span>）
+              <button id="dmAddBtn" data-icon="plus" onclick="dmToggleAdd()" title="Add groups" aria-label="Add groups"
+                style="width:26px;height:26px;padding:0;border:none;border-radius:50%;background:#1877f2;color:#fff;font-size:16px;font-weight:700;line-height:1;cursor:pointer;margin-left:8px;vertical-align:middle;display:inline-flex;align-items:center;justify-content:center"></button>
+            </b>
+            <div id="dmAddBox" class="dm-pop"
+              style="display:none;position:absolute;left:0;width:340px;max-height:280px;overflow-y:auto;z-index:60;border:1px solid rgba(128,128,128,.35);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);padding:6px 10px"></div>
+            <div id="dmGroups" style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px;max-height:96px;overflow-y:auto"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="draft-modal-footer" style="display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap">
+      <div id="dmHints" style="flex:1;display:flex;gap:8px;flex-wrap:wrap;min-width:200px"></div>
+      <button id="dmSchedule" data-icon="clock" style="background:#fd7e14">Schedule</button>
+      <button id="dmLoad" data-icon="upload" style="background:#28a745">Load</button>
+      <button id="dmDel" class="mini-btn del" data-icon="trash">Delete</button>
+      <button onclick="closeDraftModal()" style="background:#666">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🔍 Lightbox -->
+<div id="dmLightbox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:1300;align-items:center;justify-content:center" onclick="if(event.target.id==='dmLightbox')dmCloseLightbox()">
+  <button data-icon="chevronLeft" style="position:absolute;left:20px;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:26px;border:none;cursor:pointer" onclick="dmZoomNav(-1)" aria-label="Previous"></button>
+  <img id="dmLightImg" style="max-width:86vw;max-height:84vh;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6)">
+  <video id="dmLightVid" controls style="display:none;max-width:86vw;max-height:84vh;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6)"></video>
+  <button data-icon="chevronRight" style="position:absolute;right:20px;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:26px;border:none;cursor:pointer" onclick="dmZoomNav(1)" aria-label="Next"></button>
+  <span id="dmLightCount" style="position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:#fff;opacity:.85;font-weight:700"></span>
+  <button data-icon="x" style="position:absolute;top:16px;right:16px;background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:50%;width:40px;height:40px;font-size:18px;cursor:pointer" onclick="dmCloseLightbox()" aria-label="Close"></button>
+</div>
+
+<!-- 🗑 确认窗 -->
+<div id="cfModal" role="dialog" aria-modal="true" aria-labelledby="cfTitle" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1400;align-items:center;justify-content:center">
+  <div class="modal-box" style="max-width:400px;width:92%;padding:26px;text-align:center">
+    <div id="cfIcon" data-icon="trash" style="font-size:46px;margin-bottom:10px"></div>
+    <b id="cfTitle" style="font-size:17px;display:block;margin-bottom:6px">Are you sure?</b>
+    <small id="cfMsg" style="opacity:.65;display:block;margin-bottom:20px"></small>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button id="cfYes" data-icon="trash" onclick="cfDoYes()" style="background:#d9534f;min-width:120px">Delete</button>
+      <button onclick="closeConfirm()" style="background:#666;min-width:120px">Cancel</button>
+    </div>
+  </div>
+</div>

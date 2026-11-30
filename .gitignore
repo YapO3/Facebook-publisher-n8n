@@ -1,0 +1,36 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Local runtime state and user data
+/data/
+/profiles/
+/fb-profile/
+/uploads/
+/publisher.db
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sql
+
+# Dependencies and generated/runtime output
+/node_modules/
+/backups/
+/logs/
+/temp/
+/tmp/
+/n8n+/
+/n8n/temp/
+/n8n/n8n/temp/
+/n8n/test-data/
+/plugins/advanced-tools/data/
+
+# Local prototype/reference note
+/SNAPPOST-README.md
+
+# Generated exports and manifests at the project root
+/tbl*.manifest.json
+/*.ndjson

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Publication History · FB Publisher SnapPost Ver</title>
+<script src="js/theme-preload.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="css/history.css">
+  <style>
+    .app-layout { display: block; min-height: 100vh; }
+    .main-content { flex: 1; min-width: 0; padding: 20px; }
+  </style>
+</head>
+<body class="history-page" data-page="history"
+  data-sidebar="partials/sidebar.html"
+  data-top="partials/topbar.html"
+  data-cards="partials/history.html"
+  data-scripts="js/icons.js js/toast.js js/state-stream.js js/account-widget.js js/dictionary.js js/prefs.js js/history-support.js js/history-page.js js/guard.js js/theme.js">
+  <div class="app-layout">
+    <div id="slot-sidebar"></div>
+    <main class="main-content">
+      <div id="slot-top"></div>
+      <div id="slot-cards"></div>
+    </main>
+    <div id="slot-modals"></div>
+  </div>
+  <script src="js/loader.js"></script>
+</body>
+</html>

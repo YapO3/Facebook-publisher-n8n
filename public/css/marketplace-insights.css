@@ -1,0 +1,70 @@
+body[data-page="marketplace-insights"] .main-area { min-width: 0; padding: 22px clamp(16px, 2.4vw, 34px); background: var(--bg, #f0f2f5); }
+.mi-shell { display: grid; gap: 16px; max-width: 1580px; min-width: 0; margin: 0 auto; }
+.mi-results[hidden] { display: none !important; }
+.mi-heading, .mi-results-heading, .mi-section-head, .mi-fetch-row, .mi-account-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mi-heading h1 { margin: 5px 0 0; font-size: clamp(24px, 3vw, 32px); letter-spacing: -.45px; }
+.mi-heading p, .mi-section-head p { margin: 6px 0 0; color: var(--mut, #667085); font-size: 13px; line-height: 1.45; }
+.mi-eyebrow { color: var(--c-brand, #1877f2); font-size: 10px; font-weight: 800; letter-spacing: .11em; }
+.mi-period select { min-height: 36px; padding: 5px 10px; border: 1px solid var(--bd, #d0d5dd); border-radius: 8px; background: var(--card, #fff); color: var(--txt, #1c1e21); }
+.mi-controls, .mi-table-card { min-width: 0; padding: 17px; }
+.mi-section-head h2, .mi-section-head h3, .mi-results-heading h2 { margin: 0; font-size: 17px; }
+.mi-count { display: inline-grid; min-width: 29px; height: 29px; place-items: center; padding: 0 8px; border-radius: 50%; background: rgba(24,119,242,.12); color: var(--c-brand, #1877f2); font-size: 12px; font-weight: 800; }
+.mi-account-actions { justify-content: flex-start; flex-wrap: wrap; margin-top: 15px; }
+.mi-account-actions button, .mi-fetch-row button { min-height: 35px; padding: 7px 12px; border-radius: 8px; font-size: 12px; }
+.mi-account-actions button:disabled, .mi-fetch-row button:disabled { opacity: .55; cursor: wait; }
+.mi-account-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 265px), 1fr)); gap: 8px; margin-top: 12px; }
+.mi-account-option { display: grid; grid-template-columns: 17px 34px minmax(0, 1fr) 16px; align-items: center; gap: 9px; min-width: 0; min-height: 61px; padding: 8px 10px; border: 1px solid var(--bd, #d0d5dd); border-radius: 10px; background: var(--card, #fff); cursor: pointer; }
+.mi-account-option.is-selected { border-color: rgba(24,119,242,.48); background: rgba(24,119,242,.07); }
+.mi-account-option input { width: 16px; height: 16px; accent-color: #1877f2; }
+.mi-avatar { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 50%; background: linear-gradient(140deg, #1877f2, #78b2ff); color: #fff; font-weight: 800; }
+.mi-account-copy { display: grid; min-width: 0; gap: 3px; }
+.mi-account-copy b, .mi-account-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mi-account-copy b { font-size: 12px; }.mi-account-copy small { color: var(--mut, #667085); font-size: 10px; }
+.mi-account-mark { color: transparent; font-weight: 900; }.mi-account-option.is-selected .mi-account-mark { color: var(--c-brand, #1877f2); }
+.mi-fetch-row { justify-content: flex-start; flex-wrap: wrap; margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--bd, #d0d5dd); }
+.mi-period { display: grid; gap: 4px; color: var(--mut, #667085); font-size: 11px; }
+.mi-state { min-height: 20px; margin-top: 12px; color: var(--mut, #667085); font-size: 12px; }.mi-state.is-error { color: var(--c-danger, #d9534f); }
+.mi-results { display: grid; gap: 13px; min-width: 0; }.mi-results-heading { align-items: flex-end; padding: 3px 0; }.mi-results-heading h2 { margin-top: 4px; font-size: 22px; }.mi-report-period { margin: 6px 0 0; color: var(--mut, #667085); font-size: 11px; }.mi-results-heading-actions { display: flex; align-items: center; gap: 10px; }.mi-updated { color: var(--mut, #667085); font-size: 11px; }.mi-export-pdf { min-height: 34px; padding: 7px 12px; border-radius: 8px; font-size: 12px; }
+.mi-metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.mi-metric-card { display: grid; gap: 7px; min-width: 0; min-height: 105px; padding: 14px; border-top: 3px solid #1877f2; }.mi-metric-card span { color: var(--mut, #667085); font-size: 11px; font-weight: 700; }.mi-metric-card strong { font-size: 27px; line-height: 1; }.mi-metric-card small { color: var(--mut, #667085); font-size: 10px; }
+.mi-color-0 { --mi-color: #1877f2; }.mi-color-1 { --mi-color: #16a36a; }.mi-color-2 { --mi-color: #8b5cf6; }.mi-color-3 { --mi-color: #e89318; }.mi-metric-card.mi-color-1 { border-top-color: var(--mi-color); }.mi-metric-card.mi-color-2 { border-top-color: var(--mi-color); }.mi-metric-card.mi-color-3 { border-top-color: var(--mi-color); }
+.mi-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }.mi-chart-card { min-width: 0; padding: 14px; }.mi-chart-card h3 { margin: 0 0 12px; font-size: 13px; }.mi-bar-row { display: grid; gap: 5px; margin-top: 9px; }.mi-bar-label { display: flex; justify-content: space-between; gap: 10px; color: var(--mut, #667085); font-size: 10px; }.mi-bar-label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.mi-bar-label b { flex: 0 0 auto; color: var(--txt, #1c1e21); }.mi-bar-track { height: 8px; overflow: hidden; border-radius: 99px; background: rgba(128,128,128,.14); }.mi-bar-fill { display: block; height: 100%; border-radius: inherit; background: var(--mi-color, #1877f2); }.mi-chart-empty, .mi-empty { padding: 16px; color: var(--mut, #667085); font-size: 12px; text-align: center; }
+.mi-table-card { padding-bottom: 8px; }.mi-table-scroll { max-width: 100%; overflow: auto; margin-top: 12px; border: 1px solid var(--bd, #d0d5dd); border-radius: 9px; }.mi-table-scroll table { width: 100%; min-width: 880px; border-collapse: collapse; font-size: 11px; }.mi-table-scroll th { padding: 10px 9px; background: var(--bg, #f7f8fa); color: var(--mut, #667085); font-size: 10px; text-align: left; white-space: nowrap; }.mi-table-scroll td { padding: 10px 9px; border-top: 1px solid var(--bd, #d0d5dd); vertical-align: middle; }.mi-table-scroll td:first-child { max-width: 190px; overflow-wrap: anywhere; }.mi-number { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }.mi-time { min-width: 130px; color: var(--mut, #667085); white-space: nowrap; }.mi-status { display: inline-flex; padding: 4px 7px; border-radius: 99px; background: rgba(128,128,128,.12); color: var(--mut, #667085); font-size: 10px; font-weight: 800; white-space: nowrap; }.mi-status.is-good { background: rgba(22,163,106,.13); color: #138653; }.mi-status.is-warning { background: rgba(232,147,24,.14); color: #9b5f00; }.mi-row-detail { display: block; max-width: 220px; margin-top: 4px; color: var(--mut, #667085); font-size: 10px; line-height: 1.35; }
+@media (max-width: 900px) { .mi-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 650px) { body[data-page="marketplace-insights"] .main-area { padding: 14px; }.mi-heading { align-items: flex-start; flex-direction: column; }.mi-heading p { max-width: 100%; }.mi-chart-grid { grid-template-columns: 1fr; }.mi-results-heading { align-items: flex-start; flex-direction: column; }.mi-results-heading-actions { width: 100%; justify-content: space-between; }.mi-fetch-row { align-items: stretch; flex-direction: column; }.mi-fetch-row button { width: 100%; }.mi-period select { width: 100%; } }
+
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  html, body { background: #fff !important; }
+  body[data-page="marketplace-insights"],
+  body[data-page="marketplace-insights"] * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body[data-page="marketplace-insights"] { color: #1c1e21 !important; }
+  body[data-page="marketplace-insights"] .sidebar,
+  body[data-page="marketplace-insights"] .main-top,
+  body[data-page="marketplace-insights"] .module-tabs,
+  body[data-page="marketplace-insights"] .mi-heading,
+  body[data-page="marketplace-insights"] .mi-controls,
+  body[data-page="marketplace-insights"] .mi-export-pdf,
+  body[data-page="marketplace-insights"] .mi-state { display: none !important; }
+  body[data-page="marketplace-insights"] .app-shell { display: block !important; }
+  body[data-page="marketplace-insights"] .main-area { min-height: 0 !important; padding: 0 !important; background: #fff !important; }
+  body[data-page="marketplace-insights"] .mi-shell { max-width: none; gap: 10px; }
+  body[data-page="marketplace-insights"] .mi-results { display: grid !important; gap: 10px; }
+  body[data-page="marketplace-insights"] .mi-results-heading { break-after: avoid; }
+  body[data-page="marketplace-insights"] .mi-results-heading-actions { display: block; }
+  body[data-page="marketplace-insights"] .mi-metric-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  body[data-page="marketplace-insights"] .mi-metric-card { min-height: 80px; padding: 10px; box-shadow: none; break-inside: avoid; }
+  body[data-page="marketplace-insights"] .mi-metric-card strong { font-size: 23px; }
+  body[data-page="marketplace-insights"] .mi-chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
+  body[data-page="marketplace-insights"] .mi-chart-card { height: auto !important; min-height: 0; padding: 10px; overflow: visible !important; box-shadow: none; align-self: start; break-inside: avoid; page-break-inside: avoid; }
+  body[data-page="marketplace-insights"] .mi-bar-track { height: 8px; min-height: 8px; background: #e6e9ee !important; }
+  body[data-page="marketplace-insights"] .mi-bar-fill { height: 8px; min-height: 8px; background: var(--mi-color, #1877f2) !important; }
+  body[data-page="marketplace-insights"] .mi-table-card { padding: 10px; box-shadow: none; break-before: page; page-break-before: always; }
+  body[data-page="marketplace-insights"] .mi-table-scroll { overflow: visible; margin-top: 8px; border: 0; }
+  body[data-page="marketplace-insights"] .mi-table-scroll table { width: 100%; min-width: 0; table-layout: fixed; font-size: 8px; }
+  body[data-page="marketplace-insights"] .mi-table-scroll th { padding: 6px 5px; font-size: 8px; }
+  body[data-page="marketplace-insights"] .mi-table-scroll td { padding: 6px 5px; }
+  body[data-page="marketplace-insights"] .mi-table-scroll thead { display: table-header-group; }
+  body[data-page="marketplace-insights"] .mi-table-scroll tr { break-inside: avoid; }
+  body[data-page="marketplace-insights"] .mi-row-detail { max-width: none; font-size: 7px; }
+}

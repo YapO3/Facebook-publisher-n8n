@@ -1,0 +1,81 @@
+<div class="card">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <b data-icon="folder" data-size="18">Saved Drafts</b>
+    <div id="draftFilterBar" style="display:flex;gap:8px;align-items:center">
+      <button class="sf-btn on" data-f="all" data-icon="globe" onclick="setDraftFilter('all')">All</button>
+      <span style="position:relative">
+        <button id="dfRangeBtn" class="sf-btn" data-f="range" data-icon="range" onclick="setDraftFilter('range')">Range</button>
+        <div id="dfCalPop" class="sf-pop" style="display:none;position:fixed;z-index:999;width:300px;padding:14px;border-radius:14px"></div>
+      </span>
+      <span id="dfLabel" style="display:none;font-size:12px;font-weight:700;padding:6px 14px;border-radius:999px;background:rgba(24,119,242,.12);color:#1877f2;border:1px solid rgba(24,119,242,.35)"></span>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;margin:12px 0">
+    <button id="tabGroup" class="mini-btn tab-btn on" style="padding:10px 22px;font-size:14px" data-icon="users" onclick="setDraftTab('group')">Group Post (<span id="cntGroup">0</span>)<span id="draftGroupDot" class="draft-unread-dot" hidden aria-label="New Group Post draft"></span></button>
+    <button id="tabMarket" class="mini-btn tab-btn" style="padding:10px 22px;font-size:14px" data-icon="cart" onclick="setDraftTab('marketplace')">Marketplace (<span id="cntMarket">0</span>)<span id="draftMarketDot" class="draft-unread-dot" hidden aria-label="New Marketplace draft"></span></button>
+  </div>
+  <div class="sticky-bar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 14px">
+    <span style="position:relative;flex:1;min-width:180px;max-width:340px">
+      <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.5;pointer-events:none" data-icon="search" data-size="14"></span>
+      <input id="draftSearch" placeholder="Search drafts…" aria-label="Search drafts" oninput="draftQuery=this.value.toLowerCase();renderDrafts()"
+        style="width:100%;padding:8px 62px 8px 32px;border-radius:999px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;font-size:12px">
+      <kbd style="position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:10px;opacity:.55;border:1px solid rgba(128,128,128,.4);border-radius:5px;padding:2px 6px;background:rgba(128,128,128,.1);pointer-events:none">Ctrl K</kbd>
+    </span>
+    <select id="draftSort" class="ctl" onchange="draftSortMode=this.value;renderDrafts()" aria-label="Sort drafts">
+      <option value="new">Newest first</option><option value="old">Oldest first</option><option value="name">Name A-Z</option>
+    </select>
+    <label style="display:flex;gap:6px;align-items:center;font-size:12px;cursor:pointer">
+      <span class="switch"><input type="checkbox" onchange="bulkMode=this.checked;bulkSel.clear();renderDrafts()"><i></i></span> Multi-select
+    </label>
+    <span id="draftCount" style="font-size:12px;opacity:.6"></span>
+    <span id="bulkBar" style="display:none;gap:6px;align-items:center">
+      <b id="bulkCnt" style="font-size:12px"></b>
+      <button class="mini-btn del" onclick="bulkDelete()" data-icon="trash">Delete selected</button>
+    </span>
+  </div>
+  <div id="draftList"></div>
+</div>
+
+<style>
+  .sf-btn{padding:8px 16px;border-radius:999px;border:1px solid rgba(128,128,128,.35);background:rgba(128,128,128,.12);color:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+  .sf-btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.2)}
+  .sf-btn.on{background:linear-gradient(135deg,#1877f2,#0e5fc7);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(24,119,242,.45)}
+  .sf-pop{background:rgba(128,128,128,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(128,128,128,.35);box-shadow:0 14px 44px rgba(0,0,0,.35)}
+  @keyframes skelPulse{0%,100%{opacity:.45}50%{opacity:.9}}
+  .skel{border-radius:12px;background:rgba(128,128,128,.18);animation:skelPulse 1.2s infinite}
+  .dcard{display:flex;flex-direction:column;cursor:pointer;transition:transform .15s,box-shadow .15s}
+  .dcard:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(0,0,0,.14)}
+  .dcard:focus-visible{outline:3px solid #1877f2;outline-offset:2px}
+  .dcard .edit-hint{position:absolute;top:8px;left:8px;display:none;align-items:center;gap:4px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;z-index:2}
+  .dcard:hover .edit-hint,.dcard:focus-visible .edit-hint{display:flex}
+  .draft-post-card{overflow:hidden;border:1px solid var(--bd,rgba(128,128,128,.25));border-radius:10px;background:var(--card,rgba(128,128,128,.06));color:var(--txt,inherit)}
+  .draft-post-card__media{position:relative;aspect-ratio:16/9;overflow:hidden;background:rgba(128,128,128,.1)}
+  .draft-post-card__media img,.draft-post-card__media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .draft-post-card__placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--mut,rgba(128,128,128,.65))}
+  .draft-post-card__placeholder.media-unavailable{background:repeating-linear-gradient(135deg,rgba(128,128,128,.08),rgba(128,128,128,.08) 8px,transparent 8px,transparent 16px)}
+  .draft-post-card__type,.draft-post-card__video{position:absolute;top:6px;padding:3px 7px;border-radius:999px;background:rgba(16,18,22,.72);color:#fff;font-size:9px;font-weight:700}
+  .draft-post-card__type{right:6px}.draft-post-card__video{left:6px}
+  .draft-post-card__body{display:flex;flex:1;flex-direction:column;padding:10px 11px 11px}
+  .draft-post-card__name{display:block;overflow:hidden;font-size:14px;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}
+  .draft-post-card__meta,.draft-post-card__details{display:flex;align-items:center;gap:8px;margin-top:6px;color:var(--mut,rgba(128,128,128,.7));font-size:11px}
+  .draft-post-card__meta span,.draft-post-card__details span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .draft-post-card__details{display:grid;grid-template-columns:1fr;gap:4px;margin-top:7px}
+  .draft-post-card__status{margin-top:8px}.draft-status{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;background:rgba(24,119,242,.12);color:#0b5cad;font-size:10px;font-weight:700}
+  .draft-post-card__actions{display:flex;gap:6px;margin-top:10px}.draft-post-card__actions .mini-btn{flex:1}
+  .btn-sched{background:transparent !important;color:#fd7e14 !important;border:1px solid #fd7e14 !important;flex:1}
+  .btn-sched:hover{background:#fd7e14 !important;color:#fff !important}
+  .tab-btn{background:transparent !important;color:inherit !important;border:1px solid rgba(128,128,128,.4) !important}
+  .tab-btn.on{background:#1877f2 !important;color:#fff !important;border-color:transparent !important}
+  .draft-unread-dot{display:inline-block;width:8px;height:8px;margin-left:7px;vertical-align:middle;border-radius:50%;background:#e03131;box-shadow:0 0 0 3px rgba(224,49,49,.16);animation:draftUnreadPulse 1.8s ease-in-out infinite}
+  .draft-unread-dot[hidden]{display:none}
+  @keyframes draftUnreadPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.78);opacity:.65}}
+  .sticky-bar{position:sticky;top:8px;z-index:40;background:var(--card,#fff);padding:10px;border-radius:12px;border:1px solid rgba(128,128,128,.2);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+  select.ctl{appearance:none;-webkit-appearance:none;padding:8px 32px 8px 12px;border-radius:999px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;font-size:12px;cursor:pointer;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808080' stroke-width='2' stroke-linecap='round'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 10px center;background-size:14px}
+  .switch{position:relative;display:inline-block;width:40px;height:22px;flex:0 0 auto}
+  .switch input{opacity:0;width:0;height:0}
+  .switch i{position:absolute;inset:0;border-radius:999px;background:rgba(128,128,128,.35);transition:.2s}
+  .switch i::before{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+  .switch input:checked + i{background:#1877f2}
+  .switch input:checked + i::before{transform:translateX(18px)}
+  .switch input:focus-visible + i{outline:3px solid #1877f2;outline-offset:2px}
+</style>

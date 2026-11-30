@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Motor List</title>
+<script src="js/theme-preload.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/png" href="favicon.png">
+</head>
+<body data-page="motor-list"
+      data-sidebar="partials/sidebar.html"
+      data-top="partials/topbar.html"
+      data-scripts="js/icons.js js/toast.js js/state-stream.js js/prefs.js js/guard.js js/theme.js js/list.js">
+
+<div class="app-shell">
+  <div id="slot-sidebar"></div>
+  <main class="main-area">
+    <div id="slot-top"></div>
+    <div id="slot-cards">
+      <div class="card">
+        <b data-icon="board">Motor List</b>
+        <p style="opacity:.65;margin:8px 0 0">Motor information from the connected Google Sheet.</p>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <b data-icon="board">Google Sheet Data</b>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span id="listStatus" style="opacity:.7">Loading…</span>
+            <label for="listBrandFilter" style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap">
+              <span style="opacity:.7">Brand</span>
+              <select id="listBrandFilter" aria-label="Filter motor list by brand" onchange="filterMotorListByBrand()" disabled>
+                <option value="">All brands</option>
+              </select>
+            </label>
+            <button id="listRefreshBtn" type="button" data-icon="refresh" onclick="loadMotorList(true)">Refresh</button>
+          </div>
+        </div>
+        <div id="listTableWrap" style="overflow:auto;margin-top:14px">
+          <div style="padding:32px 8px;text-align:center;opacity:.6">Loading Google Sheet rows…</div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="slot-modals"></div>
+</div>
+
+<script src="js/loader.js"></script>
+<script>
+(function setPageTitle(){
+  const el = document.getElementById('pageTitle');
+  if (!el) return setTimeout(setPageTitle, 25);
+  el.innerHTML = '<span data-icon="board"></span> Motor List';
+})();
+</script>
+</body>
+</html>

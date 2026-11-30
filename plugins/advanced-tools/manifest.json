@@ -1,0 +1,36 @@
+{
+  "name": "advanced-tools",
+  "displayName": "Advanced Tools",
+  "version": "1.0.0",
+  "type": "facebook-publisher-plugin",
+  "enabledByDefault": true,
+  "staticMount": "/",
+  "entryPages": [
+    "/auto-join-groups.html",
+    "/list.html",
+    "/poster-store.html",
+    "/poster-generator.html",
+    "/advanced-tools/auto-register/auto-register.html"
+  ],
+  "apiNamespaces": [
+    "/auto-join-groups/",
+    "/api/motor-list",
+    "/api/poster-store",
+    "/api/poster-generate",
+    "/auto-register-window"
+  ],
+  "directories": {
+    "public": "public",
+    "source": "src",
+    "tests": "tests",
+    "data": "data",
+    "instruction": "instruction"
+  },
+  "legacyPaths": {
+    "public": "public/",
+    "source": "src/",
+    "tests": "tests/",
+    "data": "data/",
+    "instruction": "instruction/"
+  }
+}

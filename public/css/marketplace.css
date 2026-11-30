@@ -1,0 +1,32 @@
+/* Marketplace 表单：统一格子 + 加大 */
+#marketCard .mp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+#marketCard .mp-grid .full { grid-column: 1 / -1; }
+#marketCard .mp-grid label { display: block; font-size: 13px; opacity: .7; margin-bottom: 6px; }
+#marketCard .mp-grid input,
+#marketCard .mp-grid select,
+#marketCard .mp-grid textarea { width: 100%; box-sizing: border-box; padding: 12px 14px; font-size: 15px; border-radius: 8px; }
+#marketCard .mp-grid textarea { min-height: 130px; resize: vertical; background: transparent !important; color: inherit !important; }
+
+/* Marketplace 分区（仿 FB 分层） */
+#marketCard .mp-section { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(128,128,128,.3); }
+#marketCard .mp-section h4 { margin: 0 0 12px; font-size: 14px; }
+#marketCard .mp-hint { font-size: 13px; opacity: .65; }
+
+/* select 跟随主题：透明底 + 继承文字色 */
+#marketCard select { background: transparent !important; color: inherit !important; }
+#marketCard select option { color: #000; background: #fff; }
+
+/* Promote 开关（仿 FB） */
+#marketCard .mp-promote { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+#marketCard .mp-promote-text { flex: 1; }
+#marketCard .mp-promote-text b { display: block; font-size: 14px; }
+#marketCard .mp-promote-text small { display: block; opacity: .6; font-size: 12px; margin-top: 3px; line-height: 1.4; }
+
+.mp-switch { position: relative; width: 46px; height: 26px; flex: 0 0 auto; cursor: pointer; }
+.mp-switch input { opacity: 0; width: 0; height: 0; }
+.mp-slider { position: absolute; inset: 0; background: #8a8d91; border-radius: 26px; transition: .2s; }
+.mp-slider::before { content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.mp-switch input:checked + .mp-slider { background: #1877f2; }
+.mp-switch input:checked + .mp-slider::before { transform: translateX(20px); }
+
+@media (max-width: 700px) { #marketCard .mp-grid { grid-template-columns: 1fr; } }

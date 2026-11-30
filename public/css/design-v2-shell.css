@@ -1,0 +1,387 @@
+/* [RULE: ui.sidebar-rail] */
+/* [RULE: ui.off] */
+/* Shared design v2 shell overrides. Loaded by the async sidebar partial so it
+   is applied after the legacy shared stylesheet without changing page CSS. */
+
+:root {
+  --shell-bg: #f7f8fa;
+  --shell-surface: #ffffff;
+  --shell-surface-2: #f2f4f7;
+  --shell-border: #e6e8ec;
+  --shell-text: #0f172a;
+  --shell-muted: #64748b;
+  --shell-tertiary: #94a3b8;
+  --shell-brand: #2563eb;
+  --shell-brand-soft: rgba(37, 99, 235, .10);
+  --shell-danger: #dc2626;
+  --shell-success: #16a34a;
+  --shell-transition: 120ms cubic-bezier(.2, .8, .2, 1);
+}
+
+html[data-theme="dark"] {
+  --shell-bg: #0e1116;
+  --shell-surface: #161a21;
+  --shell-surface-2: #1c2230;
+  --shell-border: #232a36;
+  --shell-text: #e6e8ec;
+  --shell-muted: #9aa4b2;
+  --shell-tertiary: #64748b;
+  --shell-brand-soft: rgba(37, 99, 235, .18);
+}
+
+body.light {
+  --shell-bg: #f7f8fa;
+  --shell-surface: #ffffff;
+  --shell-surface-2: #f2f4f7;
+  --shell-border: #e6e8ec;
+  --shell-text: #0f172a;
+  --shell-muted: #475569;
+  --shell-tertiary: #94a3b8;
+  --shell-brand-soft: rgba(37, 99, 235, .10);
+}
+
+body {
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.design-v2-sidebar {
+  position: fixed !important;
+  inset: 0 auto auto 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  width: 240px;
+  flex-basis: 240px;
+  padding: 16px 12px;
+  gap: 0;
+  background: var(--shell-surface);
+  color: var(--shell-text);
+  border-right: 1px solid var(--shell-border);
+  box-shadow: none;
+  transition: width 180ms cubic-bezier(.2, .8, .2, 1), background var(--shell-transition), border-color var(--shell-transition);
+}
+
+.design-v2-sidebar .side-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  margin: 0 8px 20px;
+  color: var(--shell-text);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.design-v2-sidebar .side-logo .brand-mark {
+  display: inline-flex;
+  flex: 0 0 24px;
+  align-items: center;
+  justify-content: center;
+  color: var(--shell-brand);
+}
+
+.design-v2-sidebar .side-menu-label {
+  margin: 16px 10px 6px;
+  color: var(--shell-tertiary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+
+.design-v2-sidebar .side-menu-label:first-child {
+  margin-top: 0;
+}
+
+.design-v2-sidebar .side-nav {
+  gap: 2px;
+}
+
+.design-v2-sidebar .side-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 36px;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--shell-muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  gap: 10px;
+  transition: background var(--shell-transition), color var(--shell-transition);
+}
+
+/* The legacy base stylesheet has an ID-scoped button size; keep the design
+   v2 item size authoritative without changing that global rule. */
+#slot-sidebar .design-v2-sidebar .side-nav-item {
+  font-size: 13px;
+}
+
+.design-v2-sidebar .side-nav-item::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--shell-brand);
+  content: "";
+  opacity: 0;
+  transform: scaleY(.5);
+  transition: opacity var(--shell-transition), transform var(--shell-transition);
+}
+
+.design-v2-sidebar .side-nav-item:hover {
+  background: var(--shell-surface-2);
+  color: var(--shell-text);
+}
+
+.design-v2-sidebar .side-nav-item.active {
+  background: var(--shell-brand-soft);
+  color: var(--shell-brand);
+  font-weight: 400;
+  box-shadow: none;
+}
+
+.design-v2-sidebar .side-nav-item.active::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.design-v2-sidebar .side-nav-item:focus-visible,
+.design-v2-sidebar .side-nav-item.active:focus-visible,
+.design-v2-sidebar .side-nav-collapse:focus-visible {
+  outline: 2px solid var(--shell-brand);
+  outline-offset: 2px;
+}
+
+.design-v2-sidebar .side-nav-item .ic {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+}
+
+.design-v2-sidebar .side-nav-item.active .ic {
+  stroke-width: 2;
+}
+
+.design-v2-sidebar .side-nav-collapse {
+  margin-top: 20px;
+  color: var(--shell-muted);
+}
+
+.design-v2-sidebar .side-foot {
+  margin-top: auto;
+  padding: 16px 8px 0;
+}
+
+.design-v2-sidebar .side-ver {
+  color: var(--shell-tertiary);
+  font-size: 11px;
+}
+
+.design-v2-topbar {
+  min-height: 56px;
+  margin-bottom: 24px;
+  padding: 0 18px;
+  border: 1px solid var(--shell-border);
+  border-radius: 14px;
+  background: var(--shell-surface);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, .06);
+}
+
+.design-v2-topbar #pageTitle {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  color: var(--shell-text);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+/* Existing page scripts may prepend a legacy title icon; design v2 keeps the
+   shared title text-only while leaving those scripts and page behavior intact. */
+.design-v2-topbar #pageTitle > .ic {
+  display: none;
+}
+
+.design-v2-topbar .top-right {
+  min-height: 56px;
+  gap: 8px;
+}
+
+.design-v2-topbar .top-status {
+  min-height: 36px;
+  color: var(--shell-muted);
+  font-size: 12px;
+}
+
+.design-v2-topbar .top-status .dot {
+  width: 7px;
+  height: 7px;
+  background: var(--shell-success);
+}
+
+.design-v2-topbar #offBtn,
+.design-v2-topbar #themeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  min-height: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--shell-border);
+  border-radius: 8px;
+  background: transparent !important;
+  color: var(--shell-muted) !important;
+  cursor: pointer;
+  transition: background var(--shell-transition), border-color var(--shell-transition), color var(--shell-transition);
+}
+
+.design-v2-topbar #offBtn:hover:not(:disabled) {
+  border-color: rgba(220, 38, 38, .35);
+  background: rgba(220, 38, 38, .08);
+  color: var(--shell-danger);
+}
+
+.design-v2-topbar #themeBtn:hover:not(:disabled) {
+  background: var(--shell-surface-2) !important;
+  color: var(--shell-text) !important;
+}
+
+.design-v2-topbar #offBtn:focus-visible,
+.design-v2-topbar #themeBtn:focus-visible {
+  outline: 2px solid var(--shell-brand);
+  outline-offset: 2px;
+}
+
+.design-v2-topbar #offBtn .ic,
+.design-v2-topbar #themeBtn .ic {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+}
+
+/* Project rule keeps the desktop rail at 70px and uses the saved preload
+   class to avoid a flash while the sidebar partial is being inserted. */
+@media (min-width: 801px) {
+  html.rail-preload .design-v2-sidebar,
+  body.rail .design-v2-sidebar {
+    width: 70px;
+    flex-basis: 70px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  html.rail-preload .design-v2-sidebar .side-logo,
+  body.rail .design-v2-sidebar .side-logo {
+    justify-content: center;
+    margin-right: 0;
+    margin-left: 0;
+    font-size: 0;
+  }
+
+  html.rail-preload .design-v2-sidebar .side-logo .txt,
+  body.rail .design-v2-sidebar .side-logo .txt,
+  html.rail-preload .design-v2-sidebar .side-menu-label,
+  body.rail .design-v2-sidebar .side-menu-label,
+  html.rail-preload .design-v2-sidebar .side-nav-item .txt,
+  body.rail .design-v2-sidebar .side-nav-item .txt {
+    display: none;
+  }
+
+  html.rail-preload .design-v2-sidebar .side-nav-item,
+  body.rail .design-v2-sidebar .side-nav-item {
+    justify-content: center;
+    padding-right: 0;
+    padding-left: 0;
+    font-size: 13px;
+  }
+
+  html.rail-preload .design-v2-sidebar .side-nav-item::before,
+  body.rail .design-v2-sidebar .side-nav-item::before {
+    left: -12px;
+  }
+
+  html.rail-preload .design-v2-sidebar .side-nav-collapse .ic,
+  body.rail .design-v2-sidebar .side-nav-collapse .ic {
+    transform: rotate(180deg);
+  }
+}
+
+@media (max-width: 800px) {
+  .design-v2-sidebar {
+    inset: 0 0 auto 0;
+    width: 100%;
+    flex-basis: 100%;
+    height: 64px !important;
+    min-height: 64px !important;
+    max-height: 64px !important;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    position: fixed !important;
+    z-index: 500;
+    white-space: nowrap;
+    border-right: 0;
+    border-bottom: 1px solid var(--shell-border);
+  }
+
+  body.rail aside.design-v2-sidebar { width: 100%; }
+
+  .design-v2-sidebar .side-logo {
+    flex: 0 0 auto;
+    height: 36px;
+    margin: 0;
+  }
+
+  .design-v2-sidebar .side-nav {
+    flex: 0 0 auto;
+    flex-direction: row;
+    gap: 4px;
+  }
+
+  .design-v2-sidebar .side-nav-item {
+    min-height: 36px;
+    height: 36px;
+    padding: 0 10px;
+  }
+
+  .design-v2-sidebar .side-nav-item::before {
+    inset: auto 0 0;
+    width: auto;
+    height: 3px;
+    transform: scaleX(.5);
+  }
+
+  .design-v2-sidebar .side-nav-item.active::before {
+    transform: scaleX(1);
+  }
+
+  .design-v2-sidebar .side-menu-label {
+    display: none;
+  }
+
+  .design-v2-topbar {
+    margin-bottom: 20px;
+    padding-inline: 14px;
+  }
+
+  .design-v2-topbar #pageTitle {
+    font-size: 18px;
+  }
+}

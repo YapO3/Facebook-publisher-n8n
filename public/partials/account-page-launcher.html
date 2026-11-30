@@ -1,0 +1,20 @@
+<section class="account-page-launcher-page">
+  <div class="account-page-launcher-heading">
+    <div><h1>Open Profile Page</h1><p>Choose a Profile Window and open any HTTP or HTTPS page in it.</p></div>
+    <button class="mini-btn" id="accountPageLauncherRefresh" type="button">Refresh</button>
+  </div>
+  <div class="account-page-launcher-notice"><b>Safety boundary:</b> only HTTP or HTTPS URLs without embedded credentials are accepted. The URL is used for this opening only and is not saved. Sign-in, checkpoints and verification must be completed manually.</div>
+  <div id="accountPageLauncherError" class="account-page-launcher-error" hidden></div>
+  <form id="accountPageLauncherForm" class="account-page-launcher-form">
+    <label for="accountPageLauncherAccount">Account</label>
+    <select id="accountPageLauncherAccount" required><option value="">Loading accounts…</option></select>
+    <label for="accountPageLauncherUrl">Page URL</label>
+    <input id="accountPageLauncherUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/" value="https://example.com/" required>
+    <small>Enter the complete <code>http://</code> or <code>https://</code> URL. This value is not saved.</small>
+    <button id="accountPageLauncherOpen" class="btn-primary" type="submit">Open page</button>
+  </form>
+  <div class="account-page-launcher-card">
+    <div class="account-page-launcher-card-heading"><h2>Profile Window status</h2><a href="account-windows.html">Manage Profile Windows</a></div>
+    <div id="accountPageLauncherList" class="account-page-launcher-list">Loading account windows…</div>
+  </div>
+</section>

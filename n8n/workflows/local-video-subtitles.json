@@ -1,0 +1,59 @@
+{
+  "name": "Local Video Subtitles - Whisper.cpp and FFmpeg",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "local-video-subtitles-manual-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "executeOnce": true,
+        "command": "={{'powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"' + $env.N8N_PROJECT_ROOT + '\\\\scripts\\\\local-video-subtitles.ps1\" -ConfigPath \"' + $env.N8N_PROJECT_ROOT + '\\\\config\\\\local-video-subtitles.json\"'}}"
+      },
+      "id": "local-video-subtitles-execute",
+      "name": "Execute Local Video Subtitles",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [280, 0]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const item = $input.first(); const stdout = String(item.json.stdout ?? '').trim(); if (!stdout) throw new Error('The local subtitle script returned no JSON result.'); let result; try { result = JSON.parse(stdout); } catch (error) { throw new Error(`The local subtitle script returned invalid JSON: ${error.message}`); } return [{ json: result }];"
+      },
+      "id": "local-video-subtitles-parse-result",
+      "name": "Parse Subtitle Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [560, 0]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Execute Local Video Subtitles", "type": "main", "index": 0 }]]
+    },
+    "Execute Local Video Subtitles": {
+      "main": [[{ "node": "Parse Subtitle Result", "type": "main", "index": 0 }]]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kuala_Lumpur",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  },
+  "staticData": null,
+  "tags": [],
+  "active": false,
+  "versionId": "local-video-subtitles-v1",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

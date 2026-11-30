@@ -1,0 +1,36 @@
+body[data-page="account-page-launcher"] {
+  --launcher-surface: var(--shell-surface, #fff);
+  --launcher-surface-2: var(--shell-surface-2, #f2f4f7);
+  --launcher-border: var(--shell-border, #e6e8ec);
+  --launcher-text: var(--shell-text, #0f172a);
+  --launcher-muted: var(--shell-muted, #64748b);
+  --launcher-brand: var(--shell-brand, #2563eb);
+}
+
+.account-page-launcher-page { max-width: 900px; margin: 0 auto; padding: 4px 0 28px; color: var(--launcher-text); }
+.account-page-launcher-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.account-page-launcher-heading h1 { margin: 0 0 6px; font-size: 20px; font-weight: 600; line-height: 28px; }
+.account-page-launcher-heading p { margin: 0; color: var(--launcher-muted); }
+.account-page-launcher-notice { margin: 20px 0; padding: 12px 14px; border: 1px solid rgba(14, 165, 233, .22); border-radius: 10px; background: rgba(14, 165, 233, .07); color: var(--launcher-muted); font-size: 12px; line-height: 1.5; }
+.account-page-launcher-notice b { color: var(--launcher-text); }
+.account-page-launcher-error { margin-bottom: 14px; padding: 12px 14px; border-left: 4px solid #dc2626; border-radius: 8px; background: rgba(220, 38, 38, .07); color: #b42318; font-size: 12px; }
+.account-page-launcher-form, .account-page-launcher-card { padding: 18px; border: 1px solid var(--launcher-border); border-radius: 12px; background: var(--launcher-surface); box-shadow: 0 1px 2px rgba(15, 23, 42, .06); }
+.account-page-launcher-form { display: grid; gap: 8px; }
+.account-page-launcher-form label { margin-top: 4px; color: var(--launcher-text); font-size: 12px; font-weight: 700; }
+.account-page-launcher-form select, .account-page-launcher-form input { width: 100%; min-height: 38px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--launcher-border); border-radius: 8px; background: var(--launcher-surface); color: var(--launcher-text); }
+.account-page-launcher-form select:focus, .account-page-launcher-form input:focus { border-color: var(--launcher-brand); outline: 0; box-shadow: 0 0 0 2px rgba(37, 99, 235, .16); }
+.account-page-launcher-form small { margin-bottom: 5px; color: var(--launcher-muted); font-size: 11px; }
+.account-page-launcher-form .btn-primary { justify-self: start; min-height: 36px; padding: 0 16px; }
+.account-page-launcher-card { margin-top: 14px; }
+.account-page-launcher-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.account-page-launcher-card-heading h2 { margin: 0; font-size: 15px; }
+.account-page-launcher-card-heading a { color: var(--launcher-brand); font-size: 12px; }
+.account-page-launcher-list { display: grid; gap: 8px; }
+.account-page-launcher-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(150px, 1fr) auto; align-items: center; gap: 12px; min-height: 58px; padding: 10px; border: 1px solid var(--launcher-border); border-radius: 9px; background: var(--launcher-surface-2); }
+.account-page-launcher-row > div { min-width: 0; }
+.account-page-launcher-row b, .account-page-launcher-row small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-page-launcher-row small { margin-top: 3px; color: var(--launcher-muted); font-size: 11px; }
+.account-page-launcher-status { display: block; color: var(--launcher-muted); font-size: 12px; font-weight: 700; text-transform: capitalize; }
+.account-page-launcher-status.is-open { color: #087f5b; }
+.account-page-launcher-status.is-error { color: #b42318; }
+@media (max-width: 620px) { .account-page-launcher-page { padding: 4px 0 24px; } .account-page-launcher-row { grid-template-columns: 1fr; } .account-page-launcher-row .mini-btn { justify-self: start; } }

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Poster Store</title>
+<script src="js/theme-preload.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="css/poster-store.css">
+</head>
+<body data-page="poster-store"
+      data-sidebar="partials/sidebar.html"
+      data-top="partials/topbar.html"
+      data-scripts="js/icons.js js/toast.js js/state-stream.js js/prefs.js js/guard.js js/theme.js js/poster-store.js">
+
+<div class="app-shell">
+  <div id="slot-sidebar"></div>
+  <main class="main-area">
+    <div id="slot-top"></div>
+    <div id="slot-cards">
+      <div class="card">
+        <b data-icon="folder">Poster Store</b>
+        <p style="opacity:.65;margin:8px 0 0">Generated posters will be saved and managed here.</p>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <b data-icon="image">Saved Posters</b>
+          <span id="posterStoreStatus" class="viz-badge" style="opacity:.7">Loading...</span>
+        </div>
+        <div id="posterStoreGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;min-height:240px;padding-top:18px">
+          <div style="grid-column:1/-1;min-height:220px;display:flex;align-items:center;justify-content:center;text-align:center;opacity:.6;padding:24px">
+            Loading saved posters...
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="slot-modals"></div>
+</div>
+
+<div id="posterStoreLightbox" class="poster-store-lightbox" hidden inert aria-hidden="true" role="dialog" aria-modal="true" aria-label="Poster preview">
+  <button id="posterStoreLightboxClose" class="poster-store-lightbox__close" type="button" aria-label="Close image preview">×</button>
+  <figure class="poster-store-lightbox__figure">
+    <img id="posterStoreLightboxImage" alt="Expanded saved poster">
+    <figcaption id="posterStoreLightboxCaption"></figcaption>
+  </figure>
+</div>
+
+<script src="js/loader.js"></script>
+<script>
+(function setPageTitle(){
+  const el = document.getElementById('pageTitle');
+  if (!el) return setTimeout(setPageTitle, 25);
+  el.innerHTML = '<span data-icon="folder"></span> Poster Store';
+})();
+</script>
+</body>
+</html>

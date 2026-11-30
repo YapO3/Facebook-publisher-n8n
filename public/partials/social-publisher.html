@@ -1,0 +1,301 @@
+<style>
+  .social-page { width: 100%; max-width: none; box-sizing: border-box; margin: 0; padding: 28px; }
+  .social-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .social-card { background: var(--card-bg, #fff); border: 1px solid var(--border-color, #e5e7eb); border-radius: 16px; padding: 20px; box-shadow: 0 8px 24px rgba(15, 23, 42, .05); }
+  .social-card h2 { margin: 0 0 8px; font-size: 18px; }
+  .social-card p { color: var(--muted-text, #64748b); margin: 0 0 16px; line-height: 1.5; }
+  .social-field { display: grid; gap: 7px; margin: 14px 0; }
+  .social-field label { font-size: 13px; font-weight: 600; }
+  .social-field input, .social-field select, .social-field textarea { width: 100%; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 9px; padding: 10px 11px; background: transparent; color: inherit; font: inherit; }
+  .social-field textarea { min-height: 130px; resize: vertical; }
+  .social-checks { display: flex; flex-wrap: wrap; gap: 12px; }
+  .social-checks label { display: flex; gap: 7px; align-items: center; }
+  .social-window { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #e5e7eb; }
+  .social-window:last-child { border-bottom: 0; }
+  .social-window small { display: block; color: var(--muted-text, #64748b); margin-top: 4px; }
+  .social-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .social-button { border: 0; border-radius: 9px; padding: 10px 15px; cursor: pointer; font-weight: 600; }
+  .social-button.primary { background: #1877f2; color: #fff; }
+  .social-button.secondary { background: #eef2f7; color: #334155; }
+  .social-note { font-size: 13px; color: var(--muted-text, #64748b); margin-top: 14px; }
+  .social-activity-card { grid-column: 1 / -1; }
+  .social-activity-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .social-activity-actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .social-activity-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px; margin-top:16px; }
+  .social-activity-section { min-width:0; }
+  .social-activity-section h3 { margin:0 0 8px; font-size:15px; }
+  .social-activity-list { display:grid; gap:8px; }
+  .social-activity-item { border:1px solid var(--border-color, #e5e7eb); border-radius:10px; padding:10px 12px; background:rgba(128,128,128,.04); }
+  .social-activity-item summary { cursor:pointer; font-weight:600; }
+  .social-activity-meta { display:flex; gap:8px; flex-wrap:wrap; margin-top:5px; color:var(--muted-text, #64748b); font-size:12px; }
+  .social-activity-error { color:#b42318; margin-top:6px; white-space:pre-wrap; word-break:break-word; font-size:12px; }
+  .social-activity-empty { color:var(--muted-text, #64748b); font-size:13px; padding:12px 0; }
+  .social-tabs { display:flex; gap:8px; margin:0 0 18px; border-bottom:1px solid var(--border-color, #e5e7eb); }
+  .social-tab { border:0; border-bottom:3px solid transparent; background:transparent; color:inherit; padding:10px 14px; cursor:pointer; font-weight:700; }
+  .social-tab.is-active { color:#1877f2; border-bottom-color:#1877f2; }
+  .social-tab-panel[hidden] { display:none; }
+  .social-schedule-toolbar { display:grid; grid-template-columns:auto auto 1fr auto auto; align-items:center; gap:10px; margin-bottom:12px; }
+  .social-calendar-nav, .social-icon-button { width:42px; height:42px; border:1px solid var(--border-color, #d8dee8); border-radius:50%; background:transparent; color:inherit; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+  .social-calendar-nav:hover, .social-icon-button:hover { background:#1877f2; color:#fff; }
+  .social-calendar-toolbar h2 { margin:0; text-align:center; font-size:20px; }
+  .social-calendar-grid { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:8px; }
+  .social-calendar-weekday { color:#94a3b8; text-align:center; font-size:13px; font-weight:700; padding:4px 0; }
+  .social-calendar-cell { display:flex; flex-direction:column; min-height:112px; border:1px solid var(--border-color, #dfe4ea); border-radius:12px; padding:10px; background:transparent; color:inherit; text-align:left; cursor:pointer; }
+  .social-calendar-cell:hover { border-color:#1877f2; box-shadow:0 4px 14px rgba(24,119,242,.12); }
+  .social-calendar-cell.is-selected { outline:2px solid #1877f2; outline-offset:-2px; }
+  .social-calendar-cell.is-today { background:rgba(24,119,242,.05); }
+  .social-calendar-cell.is-blank { border-style:dashed; opacity:.45; cursor:default; }
+  .social-calendar-day { display:flex; align-items:flex-start; font-weight:800; font-size:14px; }
+  .social-calendar-day__circle { display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border:1px solid rgba(100,116,139,.28); border-radius:50%; background:rgba(148,163,184,.06); box-sizing:border-box; }
+  .social-calendar-bars { display:grid; gap:6px; margin-top:auto; padding-top:12px; }
+  .social-calendar-bar { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px; min-width:0; }
+  .social-calendar-bar__track { display:block; height:8px; overflow:hidden; border-radius:999px; background:rgba(148,163,184,.12); }
+  .social-calendar-bar__fill { display:block; width:var(--social-calendar-bar-width); height:100%; border-radius:inherit; }
+  .social-calendar-bar--pending .social-calendar-bar__fill { background:#1877f2; }
+  .social-calendar-bar--finished .social-calendar-bar__fill { background:#28a745; }
+  .social-calendar-bar--failed .social-calendar-bar__fill { background:#d9534f; }
+  .social-calendar-bar__value { min-width:16px; color:var(--muted-text, #64748b); font-size:11px; font-weight:800; text-align:right; }
+  .social-calendar-legend { display:flex; flex-wrap:wrap; gap:14px; margin-top:12px; color:var(--muted-text, #64748b); font-size:12px; }
+  .social-calendar-legend-item { display:inline-flex; align-items:center; gap:5px; }
+  .social-calendar-legend-dot { width:8px; height:8px; border-radius:50%; }
+  .social-calendar-legend-dot--pending { background:#1877f2; }
+  .social-calendar-legend-dot--finished { background:#28a745; }
+  .social-calendar-legend-dot--failed { background:#d9534f; }
+  .social-day-card { margin-top:18px; }
+  .social-day-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .social-day-head h2 { margin:0; }
+  .social-day-list { display:grid; gap:10px; margin-top:16px; }
+  .social-day-item { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; border:1px solid var(--border-color, #e5e7eb); border-radius:10px; }
+  .social-day-item small { display:block; margin-top:4px; color:var(--muted-text, #64748b); }
+  .social-status { font-size:12px; font-weight:700; white-space:nowrap; }
+  .social-day-board { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin-top:16px; }
+  .social-day-column { min-width:0; min-height:124px; padding:10px; border:1px solid var(--border-color, #e5e7eb); border-radius:12px; background:rgba(128,128,128,.035); }
+  .social-day-column--failed, .social-day-column--stopped { grid-column:1 / -1; }
+  .social-day-column__title { display:flex; align-items:center; gap:6px; margin:0 0 9px; color:var(--muted-text, #64748b); font-size:12px; letter-spacing:.03em; }
+  .social-day-column__title span:last-child { margin-left:auto; min-width:20px; padding:2px 6px; border-radius:999px; background:rgba(128,128,128,.12); text-align:center; font-size:10px; letter-spacing:0; }
+  .social-day-column--pending .social-day-column__title { color:#0b5cad; }
+  .social-day-column--running .social-day-column__title { color:#8a5a00; }
+  .social-day-column--done .social-day-column__title { color:#1e7e34; }
+  .social-day-column--failed .social-day-column__title { color:#b02a2a; }
+  .social-day-column--stopped .social-day-column__title { color:#555; }
+  .social-day-column__body { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; align-items:start; }
+  .social-schedule-card { min-width:0; overflow:hidden; border:1px solid var(--border-color, #e5e7eb); border-radius:10px; background:var(--card-bg, #fff); box-shadow:0 1px 2px rgba(15,23,42,.06); cursor:pointer; }
+  .social-schedule-card:hover, .social-schedule-card:focus-visible { border-color:rgba(37,99,235,.42); box-shadow:0 6px 20px rgba(15,23,42,.08); outline:none; }
+  .social-schedule-card__media { position:relative; height:135px; overflow:hidden; background:var(--border-color, #f2f4f7); }
+  .social-schedule-card__media img, .social-schedule-card__media video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; }
+  .social-schedule-card__placeholder { display:flex; align-items:center; justify-content:center; height:100%; color:var(--muted-text, #64748b); font-size:24px; }
+  .social-schedule-card__type { position:absolute; top:8px; right:8px; padding:4px 7px; border-radius:6px; background:rgba(15,23,42,.78); color:#fff; font-size:10px; font-weight:700; }
+  .social-schedule-card__body { display:flex; flex-direction:column; box-sizing:border-box; min-height:156px; padding:10px 11px 11px; }
+  .social-schedule-card__name { display:block; overflow:hidden; color:var(--ui-text, #0f172a); text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:700; }
+  .social-schedule-card__meta { display:flex; gap:8px; margin-top:5px; color:var(--muted-text, #64748b); font-size:10px; }
+  .social-schedule-card__details { display:grid; grid-template-columns:1fr 1fr; gap:3px 8px; margin-top:6px; color:var(--muted-text, #64748b); font-size:10px; }
+  .social-schedule-card__details span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .social-schedule-card__status { margin-top:7px; }
+  .social-schedule-card__status span { display:inline-flex; padding:3px 7px; border-radius:999px; font-size:10px; font-weight:700; }
+  .social-schedule-card__countdown { display:block; margin-top:5px; color:#0b5cad; font-size:10px; font-weight:600; }
+  .social-schedule-card__status--pending span { background:rgba(24,119,242,.13); color:#0b5cad; }
+  .social-schedule-card__status--running span { background:rgba(255,193,7,.18); color:#8a5a00; }
+  .social-schedule-card__status--done span { background:rgba(40,167,69,.14); color:#1e7e34; }
+  .social-schedule-card__status--failed span { background:rgba(217,83,79,.14); color:#b02a2a; }
+  .social-schedule-card__status--stopped span { background:rgba(128,128,128,.18); color:#555; }
+  .social-schedule-card__error { display:block; overflow:hidden; margin-top:6px; color:#b02a2a; text-overflow:ellipsis; white-space:nowrap; }
+  .social-schedule-card__actions { margin-top:auto; padding-top:7px; }
+  .social-schedule-card__view { width:100%; min-height:30px; border:1px solid #1595c9; border-radius:6px; background:transparent; color:#1595c9; cursor:pointer; font:inherit; font-size:10px; font-weight:600; }
+  .social-schedule-card__view:hover { background:rgba(21,149,201,.08); }
+  .social-day-empty { grid-column:1 / -1; padding:14px 6px; color:var(--muted-text, #64748b); font-size:12px; text-align:center; }
+  .social-modal { position:fixed; inset:0; z-index:10020; display:flex; align-items:center; justify-content:center; padding:18px; background:rgba(0,0,0,.48); }
+  .social-modal[hidden] { display:none; }
+  .social-modal-box { width:min(520px, 100%); max-height:calc(100dvh - 36px); overflow:auto; background:var(--card, #fff); color:var(--txt, #172033); border:1px solid var(--border-color, #d8dee8); border-radius:16px; padding:20px; box-shadow:0 18px 60px rgba(0,0,0,.28); }
+  .social-modal-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+  .social-modal-head h2 { margin:0; font-size:18px; }
+  .social-modal-close { border:0; background:transparent; color:inherit; font-size:26px; cursor:pointer; line-height:1; }
+  .social-draft-options { display:grid; gap:8px; max-height:300px; overflow:auto; }
+  .social-draft-option { display:flex; align-items:flex-start; gap:10px; padding:10px; border:1px solid var(--border-color, #e5e7eb); border-radius:9px; cursor:pointer; }
+  .social-draft-option:hover { background:rgba(24,119,242,.08); }
+  .social-modal-footer { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
+  .social-detail-modal { position:fixed; inset:0; z-index:10030; display:flex; align-items:center; justify-content:center; padding:18px; background:rgba(0,0,0,.55); }
+  .social-detail-modal[hidden] { display:none; }
+  .social-detail-modal__box { width:min(1600px, 100%); max-height:calc(100dvh - 36px); overflow:auto; background:var(--card, #fff); color:var(--txt, #172033); border:1px solid var(--border-color, #d8dee8); border-radius:18px; padding:28px 34px; box-shadow:0 18px 60px rgba(0,0,0,.28); }
+  .social-detail-modal__head { display:flex; align-items:flex-start; gap:12px; margin-bottom:18px; }
+  .social-detail-modal__head h2 { flex:1; min-width:0; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:22px; }
+  .social-detail-modal__close { border:0; border-radius:8px; background:#666; color:#fff; cursor:pointer; font-size:22px; line-height:1; padding:8px 14px; }
+  .social-detail-modal__meta { margin:5px 0 0; color:var(--muted-text, #64748b); font-size:12px; }
+  .social-detail-modal__content { display:grid; grid-template-columns:minmax(360px, .95fr) minmax(420px, 1.05fr); gap:24px; }
+  .social-detail-modal__media-panel, .social-detail-modal__info-panel { min-width:0; }
+  .social-detail-modal__section-title { display:flex; align-items:center; gap:7px; margin:0 0 10px; color:var(--muted-text, #64748b); font-size:14px; font-weight:700; }
+  .social-detail-modal__media-list { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
+  .social-detail-modal__media-list.is-single { grid-template-columns:1fr; }
+  .social-detail-modal__media-item { display:flex; align-items:center; justify-content:center; min-height:420px; overflow:hidden; border-radius:10px; background:#eef2f7; }
+  .social-detail-modal__media-item img, .social-detail-modal__media-item video { display:block; width:100%; max-height:560px; object-fit:contain; }
+  .social-detail-modal__info-section { margin-bottom:18px; }
+  .social-detail-modal__info-value { border:1px solid var(--border-color, #e5e7eb); border-radius:10px; padding:12px 14px; color:var(--txt, #172033); }
+  .social-detail-modal__message { white-space:pre-wrap; line-height:1.6; }
+  .social-detail-modal__status { display:inline-flex; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; }
+  .social-detail-modal__status--pending { background:rgba(217,119,6,.12); color:#b45309; }
+  .social-detail-modal__status--running { background:rgba(37,99,235,.10); color:#2563eb; }
+  .social-detail-modal__status--done { background:rgba(22,163,74,.12); color:#15803d; }
+  .social-detail-modal__status--failed, .social-detail-modal__status--stopped { background:rgba(220,38,38,.10); color:#dc2626; }
+  .social-detail-modal__footer { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
+  .social-add-schedule__select { width:100%; min-height:44px; padding:10px 12px; border:1px solid var(--border-color, #d8dee8); border-radius:10px; background:var(--card, #fff); color:var(--txt, #172033); font:inherit; }
+  .social-add-schedule__message { width:100%; box-sizing:border-box; min-height:0; overflow:hidden; resize:none; background:var(--card, #fff); font:inherit; }
+  .social-add-schedule__selected { color:var(--muted-text, #64748b); font-size:12px; }
+  .social-add-schedule__option input { flex:0 0 auto; width:18px; height:18px; margin-top:2px; }
+  .social-add-schedule__option strong, .social-add-schedule__option small { display:block; }
+  .social-add-schedule__option small { margin-top:4px; color:var(--muted-text, #64748b); }
+  @media (max-width: 760px) { .social-activity-grid { grid-template-columns:1fr; } }
+  @media (max-width: 960px) { .social-day-board { grid-template-columns:1fr; } .social-day-column--failed, .social-day-column--stopped { grid-column:auto; } }
+  @media (max-width: 900px) { .social-detail-modal__content { grid-template-columns:1fr; } .social-detail-modal__media-item { min-height:280px; } }
+  @media (max-width: 760px) { .social-detail-modal { padding:8px; } .social-detail-modal__box { padding:20px 16px; } .social-detail-modal__media-list { grid-template-columns:1fr; } .social-detail-modal__media-item { min-height:220px; } }
+  @media (max-width: 760px) { .social-page { padding: 16px; } .social-grid { grid-template-columns: 1fr; } .social-calendar-grid { gap:4px; } .social-calendar-cell { min-height:76px; padding:7px; } .social-calendar-day__circle { width:26px; height:26px; font-size:12px; } .social-calendar-bars { gap:3px; padding-top:6px; } .social-calendar-bar__track { height:6px; } .social-calendar-bar__value { min-width:13px; font-size:10px; } .social-schedule-toolbar { gap:5px; } .social-calendar-nav, .social-icon-button { width:36px; height:36px; } .social-calendar-toolbar h2 { font-size:16px; } }
+</style>
+<section class="social-page">
+  <div class="page-head" style="margin-bottom:18px">
+    <div><h1 style="margin:0">Social Post</h1><p style="margin:6px 0 0;color:#64748b">Upload saved photos or videos and enter the caption in the configured TikTok Profile Window.</p></div>
+  </div>
+  <nav class="social-tabs" aria-label="Social Post sections">
+    <button type="button" class="social-tab is-active" data-social-tab="post" onclick="setSocialTab('post')">Post</button>
+    <button type="button" class="social-tab" data-social-tab="schedule" data-icon="calendar" onclick="setSocialTab('schedule')">Schedule</button>
+  </nav>
+  <div id="socialPostTab" class="social-tab-panel">
+  <div class="social-grid">
+    <form id="socialPostForm" class="social-card">
+      <h2>Post details</h2>
+      <p>Playwright uses the selected local media and the separate TikTok Profile Window. No password, OTP or token is entered here.</p>
+      <div class="social-field"><label for="socialDraft">Social content from Content Library</label><select id="socialDraft" required><option value="">Loading social drafts…</option></select></div>
+      <div class="social-field"><label for="socialCaption">Caption</label><textarea id="socialCaption" maxlength="2200" placeholder="Write a caption…"></textarea></div>
+      <div class="social-note">After the caption is entered, TikTok Studio scrolls to the page bottom, clicks Post and this new flow ends.</div>
+      <div class="social-actions"><button type="submit" class="social-button primary">Start TikTok Post Flow</button></div>
+      <div class="social-note">A login or checkpoint still requires manual action in the visible Profile Window.</div>
+    </form>
+    <section class="social-card">
+      <h2>Profile Windows</h2>
+      <p>Open TikTok in a separate browser window. This Profile Window is independent of your current Chrome session.</p>
+      <div id="socialWindows"><p>Loading Profile Windows…</p></div>
+      <div class="social-note">New Social Posts use the separate TikTok Profile Window login. Your current Chrome tabs remain untouched.</div>
+    </section>
+  </div>
+  <section class="social-card social-activity-card">
+    <div class="social-activity-head">
+      <div><h2 style="margin:0 0 4px">TikTok activity</h2><p style="margin:0">Review Social Post execution logs, TikTok results and saved publishing history.</p></div>
+      <div class="social-activity-actions">
+        <button type="button" class="social-button secondary" onclick="goPage('schedule.html')">Scheduled</button>
+        <button type="button" class="social-button secondary" onclick="goPage('history.html')">Full History</button>
+      </div>
+    </div>
+    <div class="social-activity-grid">
+      <section class="social-activity-section">
+        <h3>Execution log</h3>
+        <div id="socialActivityLogs" class="social-activity-list"><div class="social-activity-empty">Loading…</div></div>
+      </section>
+      <section class="social-activity-section">
+        <h3>Publish history</h3>
+        <div id="socialActivityHistory" class="social-activity-list"><div class="social-activity-empty">Loading…</div></div>
+      </section>
+    </div>
+  </section>
+  </div>
+  <div id="socialScheduleTab" class="social-tab-panel" hidden>
+    <section class="social-card">
+      <div class="social-schedule-toolbar">
+        <button type="button" class="social-calendar-nav" onclick="changeSocialCalendarMonth(-1)" aria-label="Previous month">‹</button>
+        <button type="button" class="social-button secondary" onclick="selectSocialToday()">Today</button>
+        <h2 id="socialCalendarTitle">Loading calendar…</h2>
+        <button type="button" class="social-calendar-nav" onclick="changeSocialCalendarMonth(1)" aria-label="Next month">›</button>
+        <button type="button" class="social-icon-button" data-icon="settings" onclick="openSocialScheduleSettings()" title="Schedule settings" aria-label="Schedule settings"></button>
+      </div>
+      <div id="socialCalendarGrid" class="social-calendar-grid" aria-label="Social Post schedule calendar"></div>
+      <div class="social-calendar-legend"><span class="social-calendar-legend-item"><i class="social-calendar-legend-dot social-calendar-legend-dot--pending"></i>Pending</span><span class="social-calendar-legend-item"><i class="social-calendar-legend-dot social-calendar-legend-dot--finished"></i>Finished</span><span class="social-calendar-legend-item"><i class="social-calendar-legend-dot social-calendar-legend-dot--failed"></i>Failed / Stopped</span><span id="socialScheduleTimeLabel">Daily publish time: loading…</span><span>Click a date to view details below.</span></div>
+    </section>
+    <section class="social-card social-day-card">
+      <div class="social-day-head">
+        <div><h2 id="socialSelectedDayTitle">Selected day</h2><p id="socialSelectedDayMeta" style="margin:5px 0 0">Choose a date to view its schedules.</p></div>
+        <button type="button" class="schedule-create-btn social-button primary" data-icon="plus" onclick="openSocialAddSchedule()">Add Schedule</button>
+      </div>
+  <div id="socialDayDetails" class="schedule-board"><div class="social-day-empty">No day selected.</div></div>
+    </section>
+  </div>
+</section>
+
+<!-- Reused by Schedule board actions: retry choice and terminal cleanup. -->
+<div id="scheduleRetryChoiceModal" class="schedule-retry-choice-modal" role="dialog" aria-modal="true" aria-labelledby="scheduleRetryChoiceTitle" style="display:none" onclick="if(event.target===this)closeRetryChoiceModal()">
+  <div class="schedule-retry-choice-box">
+    <div class="schedule-retry-choice-header">
+      <div><b id="scheduleRetryChoiceTitle">Retry scheduled post</b><small id="scheduleRetryChoiceName"></small></div>
+      <button type="button" class="schedule-clear-close" onclick="closeRetryChoiceModal()" aria-label="Close">×</button>
+    </div>
+    <div class="schedule-retry-choice-actions">
+      <button type="button" class="mini-btn" onclick="chooseRetryAtTime()">Set retry time</button>
+      <button type="button" id="scheduleRetryNowBtn" class="mini-btn" onclick="retryScheduleNow()">Post now</button>
+    </div>
+  </div>
+</div>
+
+<div id="scheduleClearModal" class="schedule-clear-modal" role="dialog" aria-modal="true" aria-labelledby="scheduleClearTitle" style="display:none" onclick="if(event.target===this)closeScheduleClearModal()">
+  <div class="schedule-clear-box">
+    <div class="schedule-clear-header">
+      <div><b id="scheduleClearTitle">Clear schedules</b><small id="scheduleClearSubtitle">Only terminal schedules in this section will be removed.</small></div>
+      <button type="button" class="schedule-clear-close" onclick="closeScheduleClearModal()" aria-label="Close">×</button>
+    </div>
+    <div class="schedule-clear-options" role="radiogroup" aria-label="Clear date range">
+      <label class="schedule-clear-option"><input type="radio" name="schedule-clear-scope" value="all" onchange="syncScheduleClearFields()"><span><b>All</b><small>Remove all</small></span></label>
+      <label class="schedule-clear-option"><input type="radio" name="schedule-clear-scope" value="except-today" checked onchange="syncScheduleClearFields()"><span><b>All except today</b><small>Keep today's schedule</small></span></label>
+      <label class="schedule-clear-option"><input type="radio" name="schedule-clear-scope" value="day" onchange="syncScheduleClearFields()"><span><b>One day</b><small>Selected date</small></span><input type="date" id="scheduleClearDay" aria-label="Clear one day" onchange="updateScheduleClearPreview()"></label>
+      <label class="schedule-clear-option"><input type="radio" name="schedule-clear-scope" value="range" onchange="syncScheduleClearFields()"><span><b>Date range</b><small>Selected range</small></span><span class="schedule-clear-range-fields"><input type="date" id="scheduleClearFrom" aria-label="Clear from date" onchange="updateScheduleClearPreview()"><span aria-hidden="true">→</span><input type="date" id="scheduleClearTo" aria-label="Clear to date" onchange="updateScheduleClearPreview()"></span></label>
+    </div>
+    <div id="scheduleClearPreview" class="schedule-clear-preview" aria-live="polite"></div>
+    <div class="schedule-clear-actions"><button type="button" class="mini-btn" onclick="closeScheduleClearModal()">Cancel</button><button type="button" id="scheduleClearSubmit" class="mini-btn del" data-icon="trash" onclick="confirmScheduleClear()">Clear</button></div>
+  </div>
+</div>
+
+<div id="socialScheduleSettingsModal" class="social-modal" role="dialog" aria-modal="true" aria-labelledby="socialScheduleSettingsTitle" hidden>
+  <div class="social-modal-box">
+    <div class="social-modal-head"><h2 id="socialScheduleSettingsTitle">Schedule settings</h2><button type="button" class="social-modal-close" onclick="closeSocialScheduleSettings()" aria-label="Close">×</button></div>
+    <p>Set the fixed local publish time used for every Social Post schedule created from this calendar.</p>
+    <div class="social-field"><label for="socialScheduleTime">Daily publish time</label><input id="socialScheduleTime" type="time" required></div>
+    <div class="social-modal-footer"><button type="button" class="social-button secondary" onclick="closeSocialScheduleSettings()">Cancel</button><button type="button" class="social-button primary" onclick="saveSocialScheduleSettings()">Save</button></div>
+  </div>
+</div>
+
+<div id="socialAddScheduleModal" class="social-detail-modal" role="dialog" aria-modal="true" aria-labelledby="socialAddScheduleTitle" hidden onclick="if(event.target===this)closeSocialAddSchedule()">
+  <div class="social-detail-modal__box">
+    <div class="social-detail-modal__head">
+      <div style="flex:1;min-width:0"><h2 id="socialAddScheduleTitle">Add Social Post schedule</h2><p id="socialAddScheduleHint" class="social-detail-modal__meta">Select the TikTok content to publish on this day. The fixed daily time is used automatically.</p></div>
+      <button type="button" class="social-detail-modal__close" onclick="closeSocialAddSchedule()" aria-label="Close">×</button>
+    </div>
+    <div class="social-detail-modal__content">
+      <section class="social-detail-modal__media-panel">
+        <h3 id="socialAddScheduleMediaTitle" class="social-detail-modal__section-title">CONTENT PREVIEW</h3>
+        <div id="socialAddScheduleMedia" class="social-detail-modal__media-list is-single"><div class="social-day-empty">Select content to preview.</div></div>
+      </section>
+      <section class="social-detail-modal__info-panel">
+        <div class="social-detail-modal__info-section"><h3 class="social-detail-modal__section-title">SELECT CONTENT</h3><select id="socialScheduleDraftSelect" class="social-add-schedule__select" onchange="renderSocialAddSchedulePreview()"><option value="">Loading social drafts…</option></select><p id="socialAddScheduleSelection" class="social-add-schedule__selected">No content selected</p></div>
+        <div class="social-detail-modal__info-section"><h3 class="social-detail-modal__section-title">MESSAGE</h3><textarea id="socialAddScheduleMessage" class="social-detail-modal__info-value social-detail-modal__message social-add-schedule__message" maxlength="2200" rows="1" placeholder="Write a message for this schedule…" oninput="resizeSocialScheduleMessage()"></textarea></div>
+        <div class="social-detail-modal__info-section"><h3 class="social-detail-modal__section-title">SCHEDULE</h3><div id="socialAddScheduleSchedule" class="social-detail-modal__info-value">The fixed daily publish time is used automatically.</div></div>
+      </section>
+    </div>
+    <div class="social-detail-modal__footer"><button type="button" class="social-button secondary" onclick="closeSocialAddSchedule()">Cancel</button><button type="button" class="social-button primary" onclick="createSocialSchedules()">Add schedule</button></div>
+  </div>
+</div>
+
+<div id="socialScheduleDetailModal" class="social-detail-modal" role="dialog" aria-modal="true" aria-labelledby="socialScheduleDetailTitle" hidden onclick="if(event.target===this)closeSocialScheduleDetails()">
+  <div class="social-detail-modal__box">
+    <div class="social-detail-modal__head">
+      <div style="flex:1;min-width:0"><h2 id="socialScheduleDetailTitle">Scheduled Social Post</h2><p id="socialScheduleDetailMeta" class="social-detail-modal__meta"></p></div>
+      <button type="button" class="social-detail-modal__close" onclick="closeSocialScheduleDetails()" aria-label="Close">×</button>
+    </div>
+    <div class="social-detail-modal__content">
+      <section class="social-detail-modal__media-panel">
+        <h3 id="socialScheduleDetailMediaTitle" class="social-detail-modal__section-title">IMAGES / VIDEOS (0)</h3>
+        <div id="socialScheduleDetailMedia" class="social-detail-modal__media-list"></div>
+      </section>
+      <section class="social-detail-modal__info-panel">
+        <div class="social-detail-modal__info-section"><h3 class="social-detail-modal__section-title">ACCOUNT</h3><div id="socialScheduleDetailAccount" class="social-detail-modal__info-value"></div></div>
+        <div class="social-detail-modal__info-section"><h3 class="social-detail-modal__section-title">SCHEDULE</h3><div id="socialScheduleDetailSchedule" class="social-detail-modal__info-value"></div></div>
+        <div class="social-detail-modal__info-section"><h3 class="social-detail-modal__section-title">PLATFORM</h3><div id="socialScheduleDetailPlatform" class="social-detail-modal__info-value"></div></div>
+        <div class="social-detail-modal__info-section"><h3 class="social-detail-modal__section-title">MESSAGE</h3><div id="socialScheduleDetailMessage" class="social-detail-modal__info-value social-detail-modal__message"></div></div>
+      </section>
+    </div>
+    <section id="socialScheduleFailureLog" class="schedule-failure-log" hidden aria-live="polite"></section>
+    <div class="social-detail-modal__footer"><span id="socialScheduleDetailStatus" class="social-detail-modal__status"></span><button type="button" class="social-button secondary" onclick="closeSocialScheduleDetails()">Close</button></div>
+  </div>
+</div>

@@ -1,0 +1,294 @@
+/* ===== Shared readable calendar popovers ===== */
+body[data-page="drafts"] .sf-pop,
+body[data-page="schedule"] .sf-pop,
+.history-page .sf-pop {
+  background: var(--card) !important;
+  color: var(--txt);
+  border: 1px solid var(--bd) !important;
+  box-shadow: 0 16px 40px rgba(0,0,0,.2) !important;
+  opacity: 1;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.calendar-popover__head {
+  display: grid;
+  grid-template-columns: 34px 1fr 34px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.calendar-popover__head > b {
+  color: var(--txt);
+  font-size: 13px;
+  text-align: center;
+}
+.calendar-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border: 1px solid var(--bd);
+  border-radius: 9px;
+  background: rgba(128,128,128,.1);
+  color: var(--txt);
+}
+.calendar-nav-btn:hover { background: var(--c-brand); color: #fff; }
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+.calendar-weekday {
+  padding: 3px 0 5px;
+  color: var(--mut);
+  font-size: 10px;
+  font-weight: 800;
+}
+.calendar-day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0;
+  border: 1px solid transparent !important;
+  border-radius: 8px;
+  background: transparent !important;
+  color: var(--txt) !important;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.calendar-day:hover { border-color: rgba(24,119,242,.55) !important; background: rgba(24,119,242,.1) !important; }
+.calendar-day.is-selected { border-color: var(--c-brand) !important; background: var(--c-brand) !important; color: #fff !important; font-weight: 800; }
+.calendar-day.is-between { border-color: transparent !important; background: rgba(24,119,242,.16) !important; color: var(--txt) !important; }
+.calendar-day.is-today:not(.is-selected) { border-color: var(--c-brand) !important; color: var(--c-brand) !important; }
+.calendar-day--blank { cursor: default; }
+.calendar-day--blank:hover { border-color: transparent !important; background: transparent !important; }
+.calendar-popover__label {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bd);
+  color: var(--mut);
+  font-size: 11px;
+  text-align: center;
+}
+
+/* Keep the full schedule calendar equally legible. */
+body[data-page="schedule"] .schedule-calendar__grid > div {
+  min-height: 88px !important;
+  background: var(--card) !important;
+  color: var(--txt);
+}
+body[data-page="schedule"] .schedule-calendar__grid > div > b { color: var(--txt); opacity: .8 !important; }
+body[data-page="schedule"] .schedule-calendar__grid > small { color: var(--mut); }
+
+/* Draft modal group picker: keep the list in the document flow so it does not
+   cover Load/Delete/Close or escape the modal on smaller screens. */
+#draftModal {
+  z-index: 1200 !important;
+  box-sizing: border-box;
+  overscroll-behavior: contain;
+}
+#draftModal .draft-modal-box {
+  width: min(1400px, 100%) !important;
+  max-width: 1400px !important;
+  max-height: calc(100dvh - 24px) !important;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+#draftModal .draft-modal-header,
+#draftModal .draft-modal-content,
+#draftModal .draft-modal-footer {
+  min-width: 0;
+}
+#draftModal .draft-modal-header > b {
+  min-width: 0;
+}
+#draftModal #dmTitle {
+  min-width: 0;
+  max-width: 100%;
+}
+#draftModal .draft-modal-content > div {
+  min-width: 0;
+}
+#draftModal .draft-modal-footer {
+  padding-bottom: 1px;
+}
+
+#draftModal #dmGroupsWrap { position: relative; }
+#draftModal #dmAddBox {
+  position: static !important;
+  width: 100% !important;
+  max-width: 380px;
+  max-height: 220px !important;
+  margin-top: 8px;
+  overflow-y: auto;
+  background: var(--card) !important;
+  color: var(--txt);
+  border: 1px solid var(--bd) !important;
+  box-shadow: 0 10px 26px rgba(0,0,0,.16) !important;
+}
+#draftModal #dmAddBox label { min-height: 40px; border-bottom-color: var(--bd) !important; }
+#draftModal #dmAddBox label:hover { background: rgba(24,119,242,.08); }
+#draftModal #dmGroups { min-height: 34px; max-height: 110px !important; padding: 2px 0; }
+#draftModal #dmGroupsWrap > div > b { display: inline-flex; align-items: center; gap: 5px; }
+
+/* Draft modal account picker: match the Marketplace account selector while
+   keeping the native select available as the single value source. */
+#draftModal .draft-account-picker {
+  position: relative;
+  z-index: 70;
+  margin: 8px 0 14px;
+}
+#draftModal .draft-account-button {
+  width: 100%;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid rgba(128,128,128,.4);
+  border-radius: 12px;
+  background: rgba(128,128,128,.06);
+  color: inherit;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s;
+}
+#draftModal .draft-account-button:hover:not(:disabled),
+#draftModal .draft-account-button:focus-visible {
+  border-color: #1877f2;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(24,119,242,.18);
+}
+#draftModal .draft-account-button > [data-icon="chevronDown"] {
+  flex: 0 0 auto;
+  opacity: .6;
+}
+#draftModal .draft-account-label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+#draftModal .draft-account-label > span {
+  min-width: 0;
+}
+#draftModal .draft-account-label b,
+#draftModal .draft-account-option b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#draftModal .draft-account-label small,
+#draftModal .draft-account-option small {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 400;
+  opacity: .68;
+}
+#draftModal .draft-account-menu {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 4px;
+  background: var(--card, #2a2a2a);
+  color: var(--txt, #eee);
+  border: 1px solid var(--bd, rgba(128,128,128,.35));
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.35);
+  animation: draftAccountDdIn .15s ease;
+}
+#draftModal .draft-account-picker.is-open .draft-account-menu { display: block; }
+#draftModal .draft-account-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font-size: 15px;
+  cursor: pointer;
+}
+#draftModal .draft-account-option:hover,
+#draftModal .draft-account-option:focus-visible {
+  background: rgba(24,119,242,.14);
+  outline: none;
+}
+#draftModal .draft-account-option.active {
+  background: #1877f2;
+  color: #fff;
+}
+#draftModal .draft-account-option.active small { opacity: .82; }
+#draftModal .draft-account-option > span:first-child { flex: 1; min-width: 0; }
+#draftModal .draft-account-empty {
+  padding: 14px 12px;
+  opacity: .65;
+  font-size: 14px;
+}
+#draftModal .draft-account-native {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+@keyframes draftAccountDdIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 640px) {
+  #draftModal { padding: 8px; }
+  #draftModal .draft-modal-box {
+    max-height: calc(100dvh - 16px) !important;
+    padding: 18px !important;
+    border-radius: 14px;
+  }
+  #draftModal .draft-modal-content {
+    flex-direction: column;
+    gap: 16px !important;
+  }
+  #draftModal .draft-modal-content > div {
+    flex: 1 1 auto !important;
+    width: 100%;
+  }
+  #draftModal .draft-modal-footer {
+    align-items: stretch !important;
+  }
+  #draftModal .draft-modal-footer > button {
+    flex: 1 1 auto;
+  }
+  .calendar-grid { gap: 2px; }
+  .calendar-day { min-height: 30px; font-size: 11px; }
+}

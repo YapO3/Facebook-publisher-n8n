@@ -1,0 +1,166 @@
+/* ===== Global fixed sidebar and independent page scrolling ===== */
+html { min-height: 100%; }
+body { min-width: 0; overflow-x: hidden; overflow-y: auto; }
+
+/* The sidebar is removed from document flow so long pages cannot push it down. */
+.app-shell,
+.history-page .app-layout {
+  display: block;
+  min-height: 100dvh;
+}
+
+/* The fixed sidebar no longer needs a layout-sized placeholder. */
+#slot-sidebar {
+  width: 0;
+  height: 0;
+  min-height: 0 !important;
+  overflow: visible;
+}
+
+.sidebar {
+  position: fixed !important;
+  inset: 0 auto auto 0;
+  z-index: 500;
+  width: 240px;
+  height: calc(100dvh * var(--zoomInv, 1));
+  min-height: calc(100dvh * var(--zoomInv, 1));
+  max-height: calc(100dvh * var(--zoomInv, 1));
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior: contain;
+  flex: none;
+}
+
+.sidebar::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+/* Prevent a saved rail page from painting expanded first during navigation. */
+@media (min-width: 801px) {
+  html.rail-preload .sidebar { width: 70px; }
+  html.rail-preload .side-logo { font-size: 0; padding: 14px 0; text-align: center; }
+  html.rail-preload .side-logo .txt,
+  html.rail-preload .side-menu-label,
+  html.rail-preload .side-nav button .txt { display: none; }
+  html.rail-preload .side-nav button { justify-content: center; padding: 12px 0; font-size: 20px; }
+}
+
+body[data-page] .main-area,
+.main-area {
+  width: 100%;
+  min-width: 0;
+  min-height: calc(100dvh * var(--zoomInv, 1));
+  margin-left: 0;
+}
+
+/* [RULE: ui.navigation-ia] The active web shell has no sidebar or rail. */
+#slot-sidebar { display: none !important; }
+body[data-page] .main-area,
+body.rail[data-page] .main-area,
+body.rail .main-area,
+.main-area { width: 100%; max-width: none !important; margin-left: 0; margin-right: 0; }
+
+/* [RULE: ui.sidebar-rail] */
+body.rail[data-page] .main-area,
+body.rail .main-area {
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* Page-specific shells keep their normal reading width when expanded, but
+   must release that limit when the sidebar is collapsed. */
+body.rail.publisher-page .main-top,
+body.rail.publisher-page #publisherProgress {
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.history-page .main-content {
+  width: calc(100% - 240px);
+  min-width: 0;
+  min-height: calc(100dvh * var(--zoomInv, 1));
+  margin-left: 240px;
+}
+
+body.history-page.rail .main-content {
+  width: calc(100% - 70px);
+  max-width: none !important;
+  margin-left: 70px;
+  margin-right: 0;
+}
+
+body.rail.publisher-page #stickyActionBar {
+  left: 70px;
+  padding-right: max(18px, 2vw);
+  padding-left: max(18px, 2vw);
+}
+
+/* Apply the same rail geometry before theme.js adds body.rail after navigation. */
+@media (min-width: 801px) {
+  html.rail-preload body[data-page] .main-area,
+  html.rail-preload .main-area {
+    width: calc(100% - 70px);
+    max-width: none !important;
+    margin-left: 70px;
+    margin-right: 0;
+  }
+  html.rail-preload body.history-page .main-content {
+    width: calc(100% - 70px);
+    max-width: none !important;
+    margin-left: 70px;
+    margin-right: 0;
+  }
+  html.rail-preload body[data-page="post"] .main-top,
+  html.rail-preload body[data-page="market"] .main-top,
+  html.rail-preload body[data-page="post"] #publisherProgress,
+  html.rail-preload body[data-page="market"] #publisherProgress {
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  html.rail-preload body[data-page="post"] #stickyActionBar,
+  html.rail-preload body[data-page="market"] #stickyActionBar {
+    left: 70px;
+    padding-right: max(18px, 2vw);
+    padding-left: max(18px, 2vw);
+  }
+}
+
+/* Keep a usable fixed top navigation on narrow screens. */
+@media (max-width: 800px) {
+  .sidebar {
+    inset: 0 0 auto 0;
+    width: 100%;
+    height: 64px;
+    min-height: 64px;
+    max-height: 64px;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+  }
+  body.rail aside.sidebar { width: 100%; }
+  .side-logo { flex: 0 0 auto; margin: 0; font-size: 14px; }
+  .side-menu-label { display: none; }
+  .side-nav { flex: 0 0 auto; flex-direction: row; gap: 4px; }
+  .side-nav button { min-height: 42px; padding: 8px 10px; }
+  .side-foot { flex: 0 0 auto; margin: 0; }
+  .side-ver { display: none; }
+  .main-area,
+  body[data-page] .main-area,
+  body.rail[data-page] .main-area,
+  body.rail .main-area,
+  .history-page .main-content,
+  body.history-page.rail .main-content {
+    width: 100%;
+    margin-left: 0;
+    padding-top: 0;
+  }
+  body.publisher-page #stickyActionBar,
+  body.rail.publisher-page #stickyActionBar { left: 0; }
+}

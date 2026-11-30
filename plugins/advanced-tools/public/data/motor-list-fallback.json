@@ -1,0 +1,842 @@
+{
+  "success": true,
+  "source": "Google Sheets fallback cache",
+  "stale": true,
+  "fetchedAt": "2026-08-19T10:35:31.103Z",
+  "columns": [
+    {
+      "label": "ID",
+      "key": "id"
+    },
+    {
+      "label": "Brand",
+      "key": "brand"
+    },
+    {
+      "label": "Model",
+      "key": "model"
+    },
+    {
+      "label": "Price",
+      "key": "price"
+    }
+  ],
+  "rows": [
+    {
+      "id": "1",
+      "brand": "ARIIC",
+      "model": "318GT",
+      "price": "4xx"
+    },
+    {
+      "id": "2",
+      "brand": "ARIIC",
+      "model": "GOBI 250",
+      "price": "3xx"
+    },
+    {
+      "id": "3",
+      "brand": "ARIIC",
+      "model": "TOUCH 250",
+      "price": "3xx"
+    },
+    {
+      "id": "4",
+      "brand": "AVETA",
+      "model": "NOVA 125",
+      "price": "1xx"
+    },
+    {
+      "id": "5",
+      "brand": "AVETA",
+      "model": "BELLAGIO125",
+      "price": "2xx"
+    },
+    {
+      "id": "6",
+      "brand": "AVETA",
+      "model": "AVETA V13R (V2)",
+      "price": "1xx"
+    },
+    {
+      "id": "7",
+      "brand": "AVETA",
+      "model": "NOVA 200",
+      "price": "3xx"
+    },
+    {
+      "id": "8",
+      "brand": "AVETA",
+      "model": "VIPER180",
+      "price": "2xx"
+    },
+    {
+      "id": "9",
+      "brand": "AVETA",
+      "model": "NOVA 250",
+      "price": "3xx"
+    },
+    {
+      "id": "10",
+      "brand": "AVETA",
+      "model": "VANGUARD V2",
+      "price": "3xx"
+    },
+    {
+      "id": "11",
+      "brand": "BENDA",
+      "model": "DARK FLAG 500",
+      "price": "6xx"
+    },
+    {
+      "id": "12",
+      "brand": "BENDA",
+      "model": "NAPOLEON 500",
+      "price": "4xx"
+    },
+    {
+      "id": "13",
+      "brand": "BENDA",
+      "model": "CHINCHILLA SOO",
+      "price": "4xx"
+    },
+    {
+      "id": "14",
+      "brand": "BENDA",
+      "model": "LFC 700",
+      "price": "8xx"
+    },
+    {
+      "id": "15",
+      "brand": "BENDA",
+      "model": "NAPOLEON 250",
+      "price": "3xx"
+    },
+    {
+      "id": "16",
+      "brand": "BENELLI",
+      "model": "PANAREA 125 (NEW COLOR)",
+      "price": "2xx"
+    },
+    {
+      "id": "17",
+      "brand": "CFMOTO",
+      "model": "250CLX",
+      "price": "3xx"
+    },
+    {
+      "id": "18",
+      "brand": "CFMOTO",
+      "model": "450 MTX (N1)",
+      "price": "6xx"
+    },
+    {
+      "id": "19",
+      "brand": "CFMOTO",
+      "model": "650 GT",
+      "price": "5xx"
+    },
+    {
+      "id": "20",
+      "brand": "CFMOTO",
+      "model": "650 MT",
+      "price": "5xx"
+    },
+    {
+      "id": "21",
+      "brand": "CFMOTO",
+      "model": "1800 MT",
+      "price": "9xx"
+    },
+    {
+      "id": "22",
+      "brand": "CFMOTO",
+      "model": "800 MT",
+      "price": "9xx"
+    },
+    {
+      "id": "23",
+      "brand": "CFMOTO",
+      "model": "800MT EXPLORE",
+      "price": "9xx"
+    },
+    {
+      "id": "24",
+      "brand": "CFMOTO",
+      "model": "800NK",
+      "price": "6xx"
+    },
+    {
+      "id": "25",
+      "brand": "CFMOTO",
+      "model": "250NK LITE",
+      "price": "2xx"
+    },
+    {
+      "id": "26",
+      "brand": "CFMOTO",
+      "model": "250 SR LITE",
+      "price": "2xx"
+    },
+    {
+      "id": "27",
+      "brand": "CFMOTO",
+      "model": "450 SR",
+      "price": "6xx"
+    },
+    {
+      "id": "28",
+      "brand": "CFMOTO",
+      "model": "4505R (N2)",
+      "price": "5xx"
+    },
+    {
+      "id": "29",
+      "brand": "CFMOTO",
+      "model": "MT450 Mtx (3 box)",
+      "price": "6xx"
+    },
+    {
+      "id": "30",
+      "brand": "CFMOTO",
+      "model": "ΡΑΡΙΟ ΧΟ",
+      "price": "2xx"
+    },
+    {
+      "id": "31",
+      "brand": "CFMOTO",
+      "model": "450 CL-C",
+      "price": "5xx"
+    },
+    {
+      "id": "32",
+      "brand": "CFMOTO",
+      "model": "675NK",
+      "price": "6xx"
+    },
+    {
+      "id": "33",
+      "brand": "CFMOTO",
+      "model": "675SR-R",
+      "price": "7xx"
+    },
+    {
+      "id": "34",
+      "brand": "CFMOTO",
+      "model": "DUAL 250",
+      "price": "2xx"
+    },
+    {
+      "id": "35",
+      "brand": "HONDA",
+      "model": "HONDA WAVE ALPHA SPORT RIM-FI",
+      "price": "1xx"
+    },
+    {
+      "id": "36",
+      "brand": "HONDA",
+      "model": "HONDA BEAT 110",
+      "price": "1xx"
+    },
+    {
+      "id": "37",
+      "brand": "HONDA",
+      "model": "HONDA DASH 125 (SELF/2DISC/CAST)",
+      "price": "2xx"
+    },
+    {
+      "id": "38",
+      "brand": "HONDA",
+      "model": "HONDA VARIO 125",
+      "price": "2xx"
+    },
+    {
+      "id": "39",
+      "brand": "HONDA",
+      "model": "HONDA VARIO 125 STREET",
+      "price": "2xx"
+    },
+    {
+      "id": "40",
+      "brand": "HONDA",
+      "model": "RS150R V3",
+      "price": "2xx"
+    },
+    {
+      "id": "41",
+      "brand": "HONDA",
+      "model": "HONDA RSX WINNER",
+      "price": "2xx"
+    },
+    {
+      "id": "42",
+      "brand": "HONDA",
+      "model": "HONDA VARIO 160",
+      "price": "2xx"
+    },
+    {
+      "id": "43",
+      "brand": "HONDA",
+      "model": "HONDA VARIO 160 (SE)",
+      "price": "3xx"
+    },
+    {
+      "id": "44",
+      "brand": "HONDA",
+      "model": "HONDA ADV 160",
+      "price": "3xx"
+    },
+    {
+      "id": "45",
+      "brand": "HONDA",
+      "model": "HONDA ADV 160 SE",
+      "price": "3xx"
+    },
+    {
+      "id": "46",
+      "brand": "HONDA",
+      "model": "HONDA ADV160 ROADSYNC",
+      "price": "3xx"
+    },
+    {
+      "id": "47",
+      "brand": "HONDA",
+      "model": "FORZA 250",
+      "price": "5xx"
+    },
+    {
+      "id": "48",
+      "brand": "HONDA",
+      "model": "CBR 250",
+      "price": "5xx"
+    },
+    {
+      "id": "49",
+      "brand": "HONDA",
+      "model": "ADV350",
+      "price": "6xx"
+    },
+    {
+      "id": "50",
+      "brand": "KEEWAY",
+      "model": "CAFE RACER 152",
+      "price": "2xx"
+    },
+    {
+      "id": "51",
+      "brand": "KEEWAY",
+      "model": "XDV 180 EVO",
+      "price": "2xx"
+    },
+    {
+      "id": "52",
+      "brand": "KEEWAY",
+      "model": "K-LIGHT 202",
+      "price": "2xx"
+    },
+    {
+      "id": "53",
+      "brand": "KEEWAY",
+      "model": "BX200I",
+      "price": "2xx"
+    },
+    {
+      "id": "54",
+      "brand": "KEEWAY",
+      "model": "BX200I SE",
+      "price": "2xx"
+    },
+    {
+      "id": "55",
+      "brand": "KEEWAY",
+      "model": "SIXTIES 250",
+      "price": "3xx"
+    },
+    {
+      "id": "56",
+      "brand": "KEEWAY",
+      "model": "RKR150",
+      "price": "3xx"
+    },
+    {
+      "id": "57",
+      "brand": "KTNS",
+      "model": "TT CLASSIC 150",
+      "price": "2xx"
+    },
+    {
+      "id": "58",
+      "brand": "MBP",
+      "model": "SC200SR",
+      "price": "2xx"
+    },
+    {
+      "id": "59",
+      "brand": "MBP",
+      "model": "VIZZY 125",
+      "price": "1xx"
+    },
+    {
+      "id": "60",
+      "brand": "MBP",
+      "model": "F252",
+      "price": "3xx"
+    },
+    {
+      "id": "61",
+      "brand": "MBP",
+      "model": "T252X",
+      "price": "4xx"
+    },
+    {
+      "id": "62",
+      "brand": "MODENAS",
+      "model": "KRISS MR3 DISC FI (EURO 4)",
+      "price": "1xx"
+    },
+    {
+      "id": "63",
+      "brand": "MODENAS",
+      "model": "Z15 GT",
+      "price": "2xx"
+    },
+    {
+      "id": "64",
+      "brand": "QJMOTOR",
+      "model": "LTR150(N1)",
+      "price": "2xx"
+    },
+    {
+      "id": "65",
+      "brand": "QJMOTOR",
+      "model": "E-LTR",
+      "price": "2xx"
+    },
+    {
+      "id": "66",
+      "brand": "QJMOTOR",
+      "model": "AX200S",
+      "price": "2xx"
+    },
+    {
+      "id": "67",
+      "brand": "QJMOTOR",
+      "model": "SRF 15",
+      "price": "2xx"
+    },
+    {
+      "id": "68",
+      "brand": "QJMOTOR",
+      "model": "SRK 250 (NAKED)",
+      "price": "2xx"
+    },
+    {
+      "id": "69",
+      "brand": "QJMOTOR",
+      "model": "SRK 250 S",
+      "price": "2xx"
+    },
+    {
+      "id": "70",
+      "brand": "QJMOTOR",
+      "model": "SRK 250 R",
+      "price": "2xx"
+    },
+    {
+      "id": "71",
+      "brand": "QJMOTOR",
+      "model": "SRK 250 RR (2 CYLINDER)",
+      "price": "3xx"
+    },
+    {
+      "id": "72",
+      "brand": "QJMOTOR",
+      "model": "SRK 250 RD (4 CYLINDER)",
+      "price": "4xx"
+    },
+    {
+      "id": "73",
+      "brand": "QJMOTOR",
+      "model": "SRV 250 AMT",
+      "price": "3xx"
+    },
+    {
+      "id": "74",
+      "brand": "QJMOTOR",
+      "model": "ATX250",
+      "price": "2xx"
+    },
+    {
+      "id": "75",
+      "brand": "QJMOTOR",
+      "model": "ATX250 X (WITH BOX & ALLOY RIM)",
+      "price": "2xx"
+    },
+    {
+      "id": "76",
+      "brand": "QJMOTOR",
+      "model": "FORT 350",
+      "price": "4xx"
+    },
+    {
+      "id": "77",
+      "brand": "QJMOTOR",
+      "model": "SRK 450 RD (4 CYLINDER)",
+      "price": "5xx"
+    },
+    {
+      "id": "78",
+      "brand": "QJMOTOR",
+      "model": "SRK 600",
+      "price": "6xx"
+    },
+    {
+      "id": "79",
+      "brand": "QJMOTOR",
+      "model": "SRK 600 RC",
+      "price": "7xx"
+    },
+    {
+      "id": "80",
+      "brand": "QJMOTOR",
+      "model": "SVT 650X",
+      "price": "6xx"
+    },
+    {
+      "id": "81",
+      "brand": "QJMOTOR",
+      "model": "SRV 700",
+      "price": "5xx"
+    },
+    {
+      "id": "82",
+      "brand": "QJMOTOR",
+      "model": "SRT 800",
+      "price": "7xx"
+    },
+    {
+      "id": "83",
+      "brand": "QJMOTOR",
+      "model": "SRT 800 X",
+      "price": "7xx"
+    },
+    {
+      "id": "84",
+      "brand": "SM SPORT",
+      "model": "SM SPORT 110R (N3)",
+      "price": "1xx"
+    },
+    {
+      "id": "85",
+      "brand": "SM SPORT",
+      "model": "SM SPORT 110 E N2",
+      "price": "1xx"
+    },
+    {
+      "id": "86",
+      "brand": "SYM",
+      "model": "VFE 185I",
+      "price": "2xx"
+    },
+    {
+      "id": "87",
+      "brand": "SYM",
+      "model": "HUSKY 150",
+      "price": "3xx"
+    },
+    {
+      "id": "88",
+      "brand": "SYM",
+      "model": "SYM HUSKY SE",
+      "price": "2xx"
+    },
+    {
+      "id": "89",
+      "brand": "SYM",
+      "model": "SYM HUSKY 200CC",
+      "price": "3xx"
+    },
+    {
+      "id": "90",
+      "brand": "SYM",
+      "model": "HUSKY 300",
+      "price": "6xx"
+    },
+    {
+      "id": "91",
+      "brand": "SYM",
+      "model": "TUSCANY 150",
+      "price": "2xx"
+    },
+    {
+      "id": "92",
+      "brand": "SYM",
+      "model": "ADXTG 400",
+      "price": "5xx"
+    },
+    {
+      "id": "93",
+      "brand": "SYM",
+      "model": "TUSCANY 150 (COLORS)",
+      "price": "2xx"
+    },
+    {
+      "id": "94",
+      "brand": "SYM",
+      "model": "CRUISYM 400i",
+      "price": "5xx"
+    },
+    {
+      "id": "95",
+      "brand": "SYM",
+      "model": "NAGA 155",
+      "price": "2xx"
+    },
+    {
+      "id": "96",
+      "brand": "VOGE",
+      "model": "CU525",
+      "price": "7xx"
+    },
+    {
+      "id": "97",
+      "brand": "VOGE",
+      "model": "VOGE FR150",
+      "price": "2xx"
+    },
+    {
+      "id": "98",
+      "brand": "VOGE",
+      "model": "DS900X",
+      "price": "9xx"
+    },
+    {
+      "id": "99",
+      "brand": "VOGE",
+      "model": "SR3",
+      "price": "3xx"
+    },
+    {
+      "id": "100",
+      "brand": "VOGE",
+      "model": "SR 450 X",
+      "price": "5xx"
+    },
+    {
+      "id": "101",
+      "brand": "WMOTO",
+      "model": "BOBBIE VII",
+      "price": "6xx"
+    },
+    {
+      "id": "102",
+      "brand": "WMOTO",
+      "model": "SM 125i",
+      "price": "1xx"
+    },
+    {
+      "id": "103",
+      "brand": "WMOTO",
+      "model": "BOBBIE VII 3 WHEELER",
+      "price": "8xx"
+    },
+    {
+      "id": "104",
+      "brand": "WMOTO",
+      "model": "CRUISER AMT 125",
+      "price": "1xx"
+    },
+    {
+      "id": "105",
+      "brand": "WMOTO",
+      "model": "EZ125i",
+      "price": "1xx"
+    },
+    {
+      "id": "106",
+      "brand": "WMOTO",
+      "model": "NEXY+180",
+      "price": "2xx"
+    },
+    {
+      "id": "107",
+      "brand": "WMOTO",
+      "model": "NEXY+180 PRO",
+      "price": "2xx"
+    },
+    {
+      "id": "108",
+      "brand": "WMOTO",
+      "model": "BOBBIE 450S",
+      "price": "3xx"
+    },
+    {
+      "id": "109",
+      "brand": "WMOTO",
+      "model": "ISLAND 150",
+      "price": "2xx"
+    },
+    {
+      "id": "110",
+      "brand": "WMOTO",
+      "model": "NX150S",
+      "price": "2xx"
+    },
+    {
+      "id": "111",
+      "brand": "WMOTO",
+      "model": "HAWK 200",
+      "price": "2xx"
+    },
+    {
+      "id": "112",
+      "brand": "WMOTO",
+      "model": "RT2S",
+      "price": "2xx"
+    },
+    {
+      "id": "113",
+      "brand": "WMOTO",
+      "model": "RT5",
+      "price": "3xx"
+    },
+    {
+      "id": "114",
+      "brand": "WMOTO",
+      "model": "GRIFFIN 205",
+      "price": "2xx"
+    },
+    {
+      "id": "115",
+      "brand": "YADEA",
+      "model": "YADEA E8SPRO",
+      "price": "1xx"
+    },
+    {
+      "id": "116",
+      "brand": "YADEA",
+      "model": "GT20",
+      "price": "1xx"
+    },
+    {
+      "id": "117",
+      "brand": "YADEA",
+      "model": "VELAX",
+      "price": "1xx"
+    },
+    {
+      "id": "118",
+      "brand": "YAMAHA",
+      "model": "YAMAHA EZ 115",
+      "price": "1xx"
+    },
+    {
+      "id": "119",
+      "brand": "YAMAHA",
+      "model": "YAMAHA EGO GEAR 125 PRO",
+      "price": "2xx"
+    },
+    {
+      "id": "120",
+      "brand": "YAMAHA",
+      "model": "YAMAHA EGO AVANTIZ 125",
+      "price": "2xx"
+    },
+    {
+      "id": "121",
+      "brand": "YAMAHA",
+      "model": "YAMAHA Y15ZR V4",
+      "price": "2xx"
+    },
+    {
+      "id": "122",
+      "brand": "YAMAHA",
+      "model": "YAMAHA Y16ZR ABS",
+      "price": "3xx"
+    },
+    {
+      "id": "123",
+      "brand": "YAMAHA",
+      "model": "YAMAHA Y15 SE",
+      "price": "2xx"
+    },
+    {
+      "id": "124",
+      "brand": "YAMAHA",
+      "model": "YAMAHA R15 M",
+      "price": "4xx"
+    },
+    {
+      "id": "125",
+      "brand": "YAMAHA",
+      "model": "YAMAHA R25",
+      "price": "4xx"
+    },
+    {
+      "id": "126",
+      "brand": "YAMAHA",
+      "model": "YAMAHA NVX 155 STD (V2)",
+      "price": "3xx"
+    },
+    {
+      "id": "127",
+      "brand": "YAMAHA",
+      "model": "YAMAHA NVX 155 ABS (V3)",
+      "price": "4xx"
+    },
+    {
+      "id": "128",
+      "brand": "YAMAHA",
+      "model": "YAMAHA NVX 155 ABS (SP)",
+      "price": "4xx"
+    },
+    {
+      "id": "129",
+      "brand": "YAMAHA",
+      "model": "YAMAHA N-MAX 155 ABS",
+      "price": "3xx"
+    },
+    {
+      "id": "130",
+      "brand": "YAMAHA",
+      "model": "YAMAHA MT-15",
+      "price": "3xx"
+    },
+    {
+      "id": "131",
+      "brand": "YAMAHA",
+      "model": "YAMAHA MT-25",
+      "price": "4xx"
+    },
+    {
+      "id": "132",
+      "brand": "YAMAHA",
+      "model": "YAMAHA LC135 FI V8/V9",
+      "price": "2xx"
+    },
+    {
+      "id": "133",
+      "brand": "YAMAHA",
+      "model": "YAMAHA PG-1",
+      "price": "2xx"
+    },
+    {
+      "id": "134",
+      "brand": "YAMAHA",
+      "model": "YAMAHA ХМАХ 250CC V3",
+      "price": "5xx"
+    },
+    {
+      "id": "135",
+      "brand": "ZEEHO",
+      "model": "AE4",
+      "price": "1xx"
+    },
+    {
+      "id": "136",
+      "brand": "ZEEHO",
+      "model": "AE8S+",
+      "price": "4xx"
+    }
+  ]
+}

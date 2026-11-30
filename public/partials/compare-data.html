@@ -1,0 +1,43 @@
+<div class="compare-data-shell">
+  <section class="compare-data-hero">
+    <div>
+      <div class="report-kicker">Insights · Saved snapshots</div>
+      <h1>Compare Data</h1>
+      <p>Fetch Facebook Post data only when requested. Reopening this page uses the saved values and last update time.</p>
+    </div>
+    <div class="compare-data-hero-actions">
+      <a class="btn-secondary" href="history.html"><span data-icon="clock"></span><span>Back to History</span></a>
+      <button id="compareDataFetchBtn" type="button" class="btn-secondary"><span data-icon="refresh"></span><span>Fetch Latest Data</span></button>
+      <button id="compareDataSaveBtn" type="button" class="btn-primary"><span data-icon="save"></span><span>Save Data</span></button>
+    </div>
+  </section>
+
+  <div id="compareDataState" class="report-state" role="status">Loading saved Compare Data…</div>
+
+  <section class="card compare-data-selection-card">
+    <div class="report-card-heading">
+      <div><h2>Selected History</h2><p id="compareDataSelectionMeta">No History records selected.</p></div>
+      <span id="compareDataUpdatedAt" class="report-updated">Not fetched yet</span>
+    </div>
+    <div id="compareDataRecordChips" class="compare-data-record-chips"></div>
+  </section>
+
+  <section class="compare-data-stat-grid" aria-label="Compare Data summary">
+    <article class="card report-stat-card report-stat-card--blue"><span>History records</span><strong id="compareDataRecordCount">0</strong><small>Selected records</small></article>
+    <article class="card report-stat-card report-stat-card--green"><span>Post rows</span><strong id="compareDataRowCount">0</strong><small>Account / Group rows</small></article>
+    <article class="card report-stat-card report-stat-card--gold"><span>Fetched rows</span><strong id="compareDataFetchedCount">0</strong><small>Saved Facebook readings</small></article>
+    <article class="card report-stat-card report-stat-card--red"><span>Total interactions</span><strong id="compareDataInteractionTotal">—</strong><small>Reactions + comments + shares</small></article>
+  </section>
+
+  <section class="card compare-data-table-card">
+    <div class="report-card-heading">
+      <div><h2>Saved comparison data</h2><p>Rows without a Post URL or configured Account Window remain unavailable and are never treated as zero.</p></div>
+    </div>
+    <div class="compare-data-table-wrap">
+      <table class="compare-data-table">
+        <thead><tr><th>History</th><th>Account</th><th>Group</th><th>Facebook Post URL</th><th>Reactions</th><th>Comments</th><th>Shares</th><th>Views</th><th>Total</th><th>Status</th><th>Last fetched</th></tr></thead>
+        <tbody id="compareDataTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>

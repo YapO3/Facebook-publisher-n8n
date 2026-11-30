@@ -1,0 +1,35 @@
+<div class="card publisher-section post-only section-message" id="messageCard" data-step="2">
+      <div class="section-heading">
+        <span class="section-step">2</span>
+        <div><b><span data-icon="scroll"></span> Post Message</b><small>Write the content that will be published to your selected groups.</small></div>
+      </div>
+      <div style="position:relative">
+        <div id="toolbar">
+          <button onmousedown="event.preventDefault()" onclick="fmt('bold')" title="Bold"><b>B</b></button>
+          <button onmousedown="event.preventDefault()" onclick="fmt('italic')" title="Italic"><i>I</i></button>
+          <span class="tb-sep"></span>
+          <button id="moreFormatBtn" type="button" onclick="toggleMoreFormatting()" title="More formatting" aria-expanded="false" data-icon="chevronDown">More</button>
+          <span id="advancedFormat" class="advanced-format" hidden>
+            <button onmousedown="event.preventDefault()" onclick="fmt('formatBlock','H1')" title="Heading 1">H1</button>
+            <button onmousedown="event.preventDefault()" onclick="fmt('formatBlock','H2')" title="Heading 2">H2</button>
+            <button onmousedown="event.preventDefault()" onclick="fmt('formatBlock','BLOCKQUOTE')" title="Quote">❝</button>
+          </span>
+          <span class="tb-sep"></span>
+          <button onmousedown="event.preventDefault()" onclick="fmt('insertUnorderedList')" title="Bullet list">•≡</button>
+          <button onmousedown="event.preventDefault()" onclick="fmt('insertOrderedList')" title="Numbered list">1≡</button>
+          <button id="expandBtn" onclick="toggleExpand()" title="Limit height" style="margin-left:auto">⤡</button>
+        </div>
+        <div id="editor" contenteditable="true" data-placeholder="Write your post message here... You can add product details, price, location and contact information."></div>
+        <button id="emojiBtn" onclick="toggleEmoji(event)" title="Insert emoji"
+          style="position:absolute;right:12px;bottom:12px;background:#444;border:none;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer;padding:0">😊</button>
+        <div id="emojiPicker">
+          <input id="emojiSearch" type="text" placeholder="🔍 Search emoji">
+          <div id="emojiGrid"></div>
+          <div id="emojiCats"></div>
+        </div>
+      </div>
+      <div class="editor-footer"><span id="messageCount">0 characters</span><div><button id="clearEditorBtn" type="button" class="text-btn" onclick="clearPostMessage()" title="Clear message">Clear</button><span class="editor-footer-hint">Insert emoji from the toolbar</span></div></div>
+    </div>
+
+
+

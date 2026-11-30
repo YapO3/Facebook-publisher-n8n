@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Auto Register</title>
+  <script src="../../js/theme-preload.js"></script>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/design-v2-shell.css">
+  <link rel="stylesheet" href="auto-register.css">
+  <link rel="icon" type="image/png" href="../../favicon.png">
+</head>
+<body data-page="auto-register">
+  <div class="app-shell">
+    <div id="slot-sidebar"></div>
+    <main class="main-area">
+      <div id="slot-top"></div>
+      <div id="slot-cards">
+        <section class="card auto-register-card" aria-labelledby="autoRegisterHeading">
+          <div class="auto-register-heading">
+            <div>
+              <p class="auto-register-kicker">Advanced Tools</p>
+              <h1 id="autoRegisterHeading">Auto Register</h1>
+              <p class="auto-register-muted">Generate fictional account data for local or test workflows only.</p>
+            </div>
+            <span class="auto-register-badge">TEST ONLY</span>
+          </div>
+
+          <div class="auto-register-warning" role="note">
+            <strong>Safety boundary</strong>
+            <span>This page generates fictional test data only. It does not create real accounts, handle real credentials, or bypass verification; only the separate window opens Facebook.</span>
+          </div>
+
+          <section class="auto-register-generator" aria-labelledby="autoRegisterGeneratorHeading">
+            <div class="auto-register-section-heading">
+              <div>
+                <h2 id="autoRegisterGeneratorHeading">Generate account data</h2>
+                <p class="auto-register-muted">The exported <code>gmail</code> field uses the requested <code>@outlook.com</code> suffix.</p>
+              </div>
+              <span id="autoRegisterCountLabel" class="auto-register-count-label">0 rows</span>
+            </div>
+
+            <form id="autoRegisterGeneratorForm" class="auto-register-generator-form" novalidate>
+              <label class="auto-register-field auto-register-count-field" for="autoRegisterCount">
+                <span>Number of accounts</span>
+                <input id="autoRegisterCount" name="count" type="number" min="1" max="500" value="10" inputmode="numeric" required>
+                <small>Generate 1–500 fictional test rows per batch.</small>
+              </label>
+              <div class="auto-register-actions">
+                <button id="autoRegisterGenerate" class="auto-register-primary" type="submit">Generate account data</button>
+                <button id="autoRegisterExport" type="button" disabled>Export CSV</button>
+                <button id="autoRegisterClear" type="button" disabled>Clear</button>
+              </div>
+            </form>
+
+            <div id="autoRegisterTableWrap" class="auto-register-table-wrap" aria-live="polite">
+              <div class="auto-register-empty">No generated data yet.</div>
+            </div>
+          <div id="autoRegisterStatus" class="auto-register-status" role="status" aria-live="polite">
+            Generate account data to create fictional test rows.
+          </div>
+          </section>
+
+          <section class="auto-register-content-section" aria-labelledby="autoRegisterContentHeading">
+            <div class="auto-register-section-heading">
+              <div>
+                <h2 id="autoRegisterContentHeading">Page content configuration</h2>
+                <p class="auto-register-muted">Map page elements to fixed values or columns from an imported CSV.</p>
+              </div>
+              <span class="auto-register-window-badge">CONFIG</span>
+            </div>
+
+            <form id="autoRegisterElementForm" class="auto-register-element-form" novalidate>
+              <label class="auto-register-field" for="autoRegisterElementName">
+                <span>Element name</span>
+                <input id="autoRegisterElementName" type="text" placeholder="First name field" required>
+              </label>
+              <label class="auto-register-field" for="autoRegisterLocatorType">
+                <span>Locator type</span>
+                <select id="autoRegisterLocatorType">
+                  <option value="css">CSS selector</option>
+                  <option value="xpath">XPath</option>
+                  <option value="id">ID</option>
+                  <option value="name">Name</option>
+                  <option value="text">Text</option>
+                </select>
+              </label>
+              <label class="auto-register-field auto-register-field-wide" for="autoRegisterLocatorValue">
+                <span>Locator value</span>
+                <input id="autoRegisterLocatorValue" type="text" placeholder="#first-name" required>
+              </label>
+              <label class="auto-register-field" for="autoRegisterAction">
+                <span>Action</span>
+                <select id="autoRegisterAction">
+                  <option value="input">Input text</option>
+                  <option value="select">Select option</option>
+                  <option value="click">Click</option>
+                  <option value="check">Check</option>
+                  <option value="radio">Choose radio</option>
+                  <option value="wait">Wait</option>
+                  <option value="upload">Upload</option>
+                </select>
+              </label>
+              <label class="auto-register-field" for="autoRegisterValueType">
+                <span>Value source</span>
+                <select id="autoRegisterValueType">
+                  <option value="fixed">Fixed value</option>
+                  <option value="variable">CSV column</option>
+                </select>
+              </label>
+              <label id="autoRegisterFixedValueField" class="auto-register-field auto-register-field-wide" for="autoRegisterFixedValue">
+                <span>Fixed value</span>
+                <input id="autoRegisterFixedValue" type="text" placeholder="Value entered into the element">
+              </label>
+              <label id="autoRegisterSourceColumnField" class="auto-register-field" for="autoRegisterSourceColumn" hidden>
+                <span>CSV column</span>
+                <select id="autoRegisterSourceColumn"><option value="">Load a CSV first</option></select>
+              </label>
+              <label id="autoRegisterFallbackField" class="auto-register-field" for="autoRegisterFallback" hidden>
+                <span>Fallback</span>
+                <input id="autoRegisterFallback" type="text" placeholder="Optional fallback value">
+              </label>
+              <label class="auto-register-field" for="autoRegisterDelay">
+                <span>Delay (ms)</span>
+                <input id="autoRegisterDelay" type="number" min="0" max="60000" value="0" inputmode="numeric">
+              </label>
+              <label class="auto-register-field" for="autoRegisterTimeout">
+                <span>Timeout (ms)</span>
+                <input id="autoRegisterTimeout" type="number" min="100" max="120000" value="5000" inputmode="numeric">
+              </label>
+              <div class="auto-register-actions auto-register-element-actions">
+                <button class="auto-register-primary" type="submit">Add element mapping</button>
+              </div>
+            </form>
+
+            <div id="autoRegisterElementsTableWrap" class="auto-register-table-wrap">
+              <div class="auto-register-empty">No element mappings yet.</div>
+            </div>
+            <div class="auto-register-actions auto-register-config-actions">
+              <button id="autoRegisterSaveConfig" type="button">Save configuration</button>
+              <button id="autoRegisterLoadConfig" type="button">Load saved configuration</button>
+              <button id="autoRegisterExportConfig" type="button" disabled>Export JSON</button>
+              <button id="autoRegisterClearElements" type="button" disabled>Clear mappings</button>
+            </div>
+            <div class="auto-register-fill-row">
+              <label class="auto-register-field" for="autoRegisterFillRow">
+                <span>Data row</span>
+                <input id="autoRegisterFillRow" type="number" min="1" value="1" inputmode="numeric">
+              </label>
+              <button id="autoRegisterFillRowButton" class="auto-register-primary" type="button" disabled>Fill current row</button>
+              <small>Open the isolated window first. Only input/select/check/radio mappings are executed.</small>
+            </div>
+          </section>
+
+          <section class="auto-register-data-section" aria-labelledby="autoRegisterDataHeading">
+            <div class="auto-register-section-heading">
+              <div>
+                <h2 id="autoRegisterDataHeading">Data source</h2>
+                <p class="auto-register-muted">Import a CSV file to make its columns available for variable bindings.</p>
+              </div>
+              <span id="autoRegisterDataCountLabel" class="auto-register-count-label">0 rows</span>
+            </div>
+            <div class="auto-register-data-actions">
+              <label class="auto-register-file-picker" for="autoRegisterDataFile">
+                <span>Import CSV</span>
+                <input id="autoRegisterDataFile" type="file" accept=".csv,text/csv">
+              </label>
+              <button id="autoRegisterClearData" type="button" disabled>Clear data source</button>
+            </div>
+            <div id="autoRegisterDataTableWrap" class="auto-register-table-wrap">
+              <div class="auto-register-empty">No data source loaded.</div>
+            </div>
+            <div id="autoRegisterContentStatus" class="auto-register-content-status" role="status" aria-live="polite">Configuration changes are kept in this page until saved.</div>
+          </section>
+
+          <section class="auto-register-window-section" aria-labelledby="autoRegisterWindowHeading">
+            <div class="auto-register-section-heading">
+              <div>
+                <h2 id="autoRegisterWindowHeading">Auto Register Window</h2>
+                <p class="auto-register-muted">A separate browser window with its own persistent profile.</p>
+              </div>
+              <span class="auto-register-window-badge">ISOLATED</span>
+            </div>
+
+            <div id="autoRegisterWindowStatus" class="auto-register-window-status" role="status" aria-live="polite">Checking window status…</div>
+            <div class="auto-register-actions auto-register-window-actions">
+              <button id="autoRegisterWindowOpen" class="auto-register-primary" type="button">Open Window</button>
+              <button id="autoRegisterWindowFocus" type="button" disabled>Focus Window</button>
+              <button id="autoRegisterWindowClose" type="button" disabled>Close Window</button>
+            </div>
+            <label class="auto-register-field auto-register-window-url-field" for="autoRegisterWindowUrl">
+              <span>Target webpage URL</span>
+              <input id="autoRegisterWindowUrl" name="windowUrl" type="url" value="https://www.fakebook.com/" autocomplete="url" required>
+              <small>The window opens this page using the Auto Keyin profile. Input and submit actions remain manual.</small>
+            </label>
+            <small class="auto-register-window-note">Profile: <code>profiles/auto-register-window</code>. The selected page opens automatically; registration fields are never filled or submitted by this tool.</small>
+          </section>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script src="auto-register.js"></script>
+</body>
+</html>

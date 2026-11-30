@@ -1,0 +1,238 @@
+.account-windows-page{max-width:1180px;margin:0 auto;padding:24px}.account-windows-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}.account-windows-heading h1{margin:0 0 6px}.account-windows-heading p{margin:0;color:var(--muted,#667085)}.account-windows-notice{margin:18px 0;padding:14px 16px;border:1px solid rgba(59,130,246,.28);border-radius:12px;background:rgba(59,130,246,.08);line-height:1.5}.account-windows-list{display:grid;gap:12px}.account-window-card{display:grid;grid-template-columns:minmax(180px,1.1fr) minmax(180px,1fr) minmax(180px,1fr) auto;align-items:center;gap:16px;padding:16px;border:1px solid rgba(127,141,160,.28);border-radius:14px;background:var(--card-bg,#fff)}.account-window-card h3{margin:0 0 5px;font-size:16px}.account-window-card p,.account-window-card small{display:block;margin:3px 0;color:var(--muted,#667085);word-break:break-word}.account-window-status{font-weight:600}.account-window-status.is-open{color:#087f5b}.account-window-status.is-error{color:#b42318}.account-window-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}.account-window-actions button{white-space:nowrap}.account-windows-error{padding:14px;border:1px solid rgba(180,35,24,.35);border-radius:12px;color:#b42318;background:rgba(180,35,24,.07)}.account-window-modal{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.55)}.account-window-modal[hidden]{display:none}.account-window-dialog{width:min(520px,100%);padding:22px;border-radius:16px;background:var(--card-bg,#fff);box-shadow:0 18px 60px rgba(0,0,0,.25)}.account-window-dialog-heading{display:flex;justify-content:space-between;gap:12px}.account-window-dialog h2{margin:0 0 5px}.account-window-dialog p{margin:0 0 18px;color:var(--muted,#667085)}.account-window-dialog label{display:block;margin:14px 0 5px;font-weight:600}.account-window-dialog input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid #c8d0da;border-radius:8px;background:transparent;color:inherit}.account-window-dialog small{display:block;color:var(--muted,#667085);line-height:1.45}.account-window-close{border:0;background:transparent;font-size:26px;cursor:pointer;color:inherit}.account-window-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}@media(max-width:900px){.account-window-card{grid-template-columns:1fr 1fr}.account-window-actions{grid-column:1/-1;justify-content:flex-start}}@media(max-width:560px){.account-windows-page{padding:14px}.account-window-card{grid-template-columns:1fr}}
+
+/* ===== Design v2: independent Account Window surfaces ===== */
+body[data-page="account-windows"] {
+  --windows-surface: var(--shell-surface, #fff);
+  --windows-surface-2: var(--shell-surface-2, #f2f4f7);
+  --windows-border: var(--shell-border, #e6e8ec);
+  --windows-text: var(--shell-text, #0f172a);
+  --windows-muted: var(--shell-muted, #64748b);
+  --windows-brand: var(--shell-brand, #2563eb);
+  --windows-success: var(--shell-success, #16a34a);
+  --windows-danger: var(--shell-danger, #dc2626);
+}
+
+body[data-page="account-windows"] .account-windows-page {
+  max-width: 1180px;
+  padding: 4px 0 28px;
+}
+
+body[data-page="account-windows"] .account-windows-heading h1 {
+  color: var(--windows-text);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+body[data-page="account-windows"] .account-windows-heading p,
+body[data-page="account-windows"] .account-window-card p,
+body[data-page="account-windows"] .account-window-card small {
+  color: var(--windows-muted);
+}
+
+body[data-page="account-windows"] .account-windows-notice {
+  margin: 20px 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(14, 165, 233, .22);
+  border-radius: 10px;
+  background: rgba(14, 165, 233, .07);
+  color: var(--windows-muted);
+  font-size: 12px;
+}
+
+body[data-page="account-windows"] .account-windows-notice b {
+  color: var(--windows-text);
+}
+
+body[data-page="account-windows"] .account-windows-list {
+  gap: 8px;
+}
+
+body[data-page="account-windows"] .account-window-card {
+  grid-template-columns: minmax(210px, 1.15fr) minmax(170px, .9fr) minmax(230px, 1fr) auto;
+  min-width: 0;
+  min-height: 78px;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--windows-border);
+  border-radius: 10px;
+  background: var(--windows-surface);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+  transition: border-color 120ms cubic-bezier(.2, .8, .2, 1), background 120ms cubic-bezier(.2, .8, .2, 1);
+}
+
+body[data-page="account-windows"] .account-window-card:hover {
+  border-color: #cbd5e1;
+}
+
+body[data-page="account-windows"] .account-window-card > div {
+  min-width: 0;
+}
+
+body[data-page="account-windows"] .account-window-card > div:nth-child(2),
+body[data-page="account-windows"] .account-window-card > div:nth-child(3) {
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: var(--windows-surface-2);
+}
+
+body[data-page="account-windows"] .account-window-card:has(.account-window-status.is-open) > div:nth-child(3) {
+  border: 1px solid rgba(22, 163, 74, .18);
+  background: rgba(22, 163, 74, .10);
+}
+
+body[data-page="account-windows"] .account-window-card:has(.account-window-status.is-error) > div:nth-child(3) {
+  border: 1px solid rgba(220, 38, 38, .18);
+  background: rgba(220, 38, 38, .07);
+}
+
+body[data-page="account-windows"] .account-window-card h3 {
+  overflow: hidden;
+  margin: 0 0 4px;
+  color: var(--windows-text);
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-page="account-windows"] .account-window-card p,
+body[data-page="account-windows"] .account-window-card small {
+  overflow: hidden;
+  margin: 3px 0 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-page="account-windows"] .account-window-card > div:nth-child(2) b,
+body[data-page="account-windows"] .account-window-card > div:nth-child(3) b {
+  color: var(--windows-text);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+body[data-page="account-windows"] .account-window-status {
+  display: block;
+  color: var(--windows-muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+body[data-page="account-windows"] .account-window-status.is-open { color: var(--windows-success); }
+body[data-page="account-windows"] .account-window-status.is-error { color: var(--windows-danger); }
+
+body[data-page="account-windows"] .account-window-actions {
+  align-items: center;
+  gap: 6px;
+}
+
+body[data-page="account-windows"] .account-window-actions button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--windows-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--windows-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+body[data-page="account-windows"] .account-window-actions button:hover:not(:disabled) {
+  border-color: #cbd5e1;
+  background: var(--windows-surface-2);
+  color: var(--windows-text);
+}
+
+body[data-page="account-windows"] .account-window-actions button[data-window-action="open"] {
+  border-color: var(--windows-brand);
+  background: var(--windows-brand);
+  color: #fff;
+}
+
+body[data-page="account-windows"] .account-window-actions button[data-window-action="open"]:hover:not(:disabled) {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+  color: #fff;
+}
+
+body[data-page="account-windows"] .account-window-actions button[data-window-action="close"] {
+  width: 32px;
+  padding: 0;
+  border-color: rgba(220, 38, 38, .22);
+  color: var(--windows-danger);
+}
+
+body[data-page="account-windows"] .account-window-actions button[data-window-action="close"]:hover:not(:disabled) {
+  border-color: rgba(220, 38, 38, .35);
+  background: rgba(220, 38, 38, .08);
+  color: var(--windows-danger);
+}
+
+body[data-page="account-windows"] .account-windows-error {
+  border-left: 4px solid var(--windows-danger);
+  border-radius: 8px;
+  background: rgba(220, 38, 38, .07);
+  color: var(--windows-danger);
+  font-size: 12px;
+}
+
+body[data-page="account-windows"] .account-window-modal {
+  background: rgba(15, 23, 42, .52);
+  backdrop-filter: blur(4px);
+}
+
+/* Keep the account-window dialog above the sticky sidebar and lock the page while open. */
+body[data-page="account-windows"] .account-window-modal { z-index: 3000; }
+
+body[data-page="account-windows"] .account-window-dialog {
+  border: 1px solid var(--windows-border);
+  border-radius: 14px;
+  background: var(--windows-surface);
+  color: var(--windows-text);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, .14);
+}
+
+body[data-page="account-windows"] .account-window-dialog h2 { font-size: 18px; font-weight: 600; }
+body[data-page="account-windows"] .account-window-dialog p,
+body[data-page="account-windows"] .account-window-dialog small { color: var(--windows-muted); }
+
+body[data-page="account-windows"] .account-window-dialog label {
+  color: var(--windows-text);
+  font-size: 12px;
+}
+
+body[data-page="account-windows"] .account-window-dialog input {
+  min-height: 36px;
+  padding: 0 10px;
+  border-color: var(--windows-border);
+  border-radius: 8px;
+  background: var(--windows-surface);
+  color: var(--windows-text);
+}
+
+body[data-page="account-windows"] .account-window-dialog input:focus {
+  border-color: var(--windows-brand);
+  outline: 0;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, .16);
+}
+
+@media (max-width: 900px) {
+  body[data-page="account-windows"] .account-windows-page { padding: 4px 0 24px; }
+  body[data-page="account-windows"] .account-window-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  body[data-page="account-windows"] .account-window-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 560px) {
+  body[data-page="account-windows"] .account-window-card { grid-template-columns: 1fr; }
+  body[data-page="account-windows"] .account-window-actions { grid-column: auto; }
+  body[data-page="account-windows"] .account-window-card p,
+  body[data-page="account-windows"] .account-window-card small { white-space: normal; }
+}

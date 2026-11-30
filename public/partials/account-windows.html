@@ -1,0 +1,15 @@
+<section class="account-windows-page">
+  <div class="account-windows-heading"><div><h1>Profile Windows</h1><p>Assign one independent Browser Window and persistent Profile to each saved account.</p></div><button class="mini-btn" id="accountWindowsRefresh" type="button">Refresh</button></div>
+  <div class="account-windows-notice"><b>Safety boundary:</b> each account uses its own Profile. A task never switches another account's Window.</div>
+  <div id="accountWindowsError" class="account-windows-error" hidden></div>
+  <div id="accountWindowsList" class="account-windows-list">Loading account windows…</div>
+</section>
+<div id="accountWindowModal" class="account-window-modal" hidden>
+  <div class="account-window-dialog" role="dialog" aria-modal="true" aria-labelledby="accountWindowModalTitle">
+    <div class="account-window-dialog-heading"><div><h2 id="accountWindowModalTitle">Configure Account Window</h2><p id="accountWindowAccountLabel"></p></div><button type="button" class="account-window-close" id="accountWindowCancel" aria-label="Close">×</button></div>
+    <label>Profile name <input id="accountWindowProfilePath" type="text" placeholder="account-name" autocomplete="off"></label>
+    <small>Enter a name only. It will be saved automatically under <code>profiles/</code>. Do not use <code>fb-profile</code> or the same name for another account.</small>
+    <label>Window label <input id="accountWindowLabel" type="text" placeholder="Account Window" autocomplete="off"></label>
+    <div class="account-window-dialog-actions"><button type="button" class="secondary-btn" id="accountWindowCancel2">Cancel</button><button type="button" class="btn-primary" id="accountWindowSave">Save assignment</button></div>
+  </div>
+</div>

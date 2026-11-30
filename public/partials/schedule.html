@@ -1,0 +1,140 @@
+<!-- [RULE: schedule.live-log] -->
+
+<div class="card schedule-panel schedule-panel--tasks">
+  <div class="schedule-header">
+    <div class="schedule-title-block">
+      <b class="schedule-title" data-icon="clock" data-size="18">Scheduled Posts <span id="schedCount" class="schedule-title-count">0</span></b>
+      <span id="scheduleSummaryLine" class="schedule-subtitle">Manage upcoming posts and monitor their status.</span>
+    </div>
+    <div class="schedule-header-actions">
+      <button class="schedule-create-btn" data-icon="plus" onclick="createScheduledPost()">Create Scheduled Post</button>
+      <button id="taskPauseAllBtn" class="mini-btn" data-icon="pause" title="Pause all running and queued tasks" onclick="toggleAllTasksPause()">Pause all</button>
+      <button class="mini-btn btn-secondary" data-icon="sparkles" title="Remove scheduled tasks whose draft was deleted" onclick="cleanOrphanSchedules()">Clean Invalid Tasks</button>
+    </div>
+  </div>
+  <section class="schedule-calendar-panel" aria-label="Schedule calendar">
+    <div class="schedule-calendar__head">
+      <button class="sf-btn schedule-calendar__nav" onclick="changeScheduleCalendarMonth(-1)" aria-label="Previous month">‹</button>
+      <button class="sf-btn schedule-calendar__today" onclick="selectScheduleToday()">Today</button>
+      <b id="scheduleCalendarTitle">Loading calendar…</b>
+      <button class="sf-btn schedule-calendar__nav" onclick="changeScheduleCalendarMonth(1)" aria-label="Next month">›</button>
+    </div>
+    <div id="scheduleCalendarGrid" class="schedule-calendar__grid" aria-label="Scheduled posts calendar"></div>
+    <div class="schedule-calendar__legend">
+      <span><i class="schedule-calendar-dot schedule-calendar-dot--pending"></i>Pending</span>
+      <span><i class="schedule-calendar-dot schedule-calendar-dot--finished"></i>Finished</span>
+      <span><i class="schedule-calendar-dot schedule-calendar-dot--failed"></i>Failed / Stopped</span>
+      <span id="scheduleCalendarSelection">Click a date to view that day's tasks.</span>
+    </div>
+    <div class="schedule-calendar__selection"><b id="scheduleSelectedDayTitle">Selected day</b><span id="scheduleSelectedDayMeta">Choose a date to view its schedules.</span></div>
+  </section>
+<div id="schedList"></div>
+</div>
+
+<div id="socialAddScheduleModal" class="social-detail-modal" role="dialog" aria-modal="true" aria-labelledby="socialAddScheduleTitle" hidden onclick="if(event.target===this)closeSocialAddSchedule()">
+  <div class="social-detail-modal__box">
+    <div class="social-detail-modal__head">
+      <div style="flex:1;min-width:0"><h2 id="socialAddScheduleTitle">Add Social Post schedule</h2><p id="socialAddScheduleHint" class="social-detail-modal__meta">Select the TikTok content to publish on this day. The fixed daily time is used automatically.</p></div>
+      <button type="button" class="social-detail-modal__close" onclick="closeSocialAddSchedule()" aria-label="Close">×</button>
+    </div>
+    <div class="social-detail-modal__content">
+      <section class="social-detail-modal__media-panel">
+        <h3 id="socialAddScheduleMediaTitle" class="social-detail-modal__section-title">CONTENT PREVIEW</h3>
+        <div id="socialAddScheduleMedia" class="social-detail-modal__media-list is-single"><div class="social-day-empty">Select content to preview.</div></div>
+      </section>
+      <section class="social-detail-modal__info-panel">
+        <div class="social-detail-modal__info-section"><h3 class="social-detail-modal__section-title">SELECT CONTENT</h3><select id="socialScheduleDraftSelect" class="social-add-schedule__select" onchange="renderSocialAddSchedulePreview()"><option value="">Loading social drafts…</option></select><p id="socialAddScheduleSelection" class="social-add-schedule__selected">No content selected</p></div>
+        <div class="social-detail-modal__info-section"><h3 class="social-detail-modal__section-title">MESSAGE</h3><textarea id="socialAddScheduleMessage" class="social-detail-modal__info-value social-detail-modal__message social-add-schedule__message" maxlength="2200" rows="1" placeholder="Write a message for this schedule…" oninput="resizeSocialScheduleMessage()"></textarea></div>
+        <div class="social-detail-modal__info-section"><h3 class="social-detail-modal__section-title">SCHEDULE</h3><div id="socialAddScheduleSchedule" class="social-detail-modal__info-value">The fixed daily publish time is used automatically.</div></div>
+      </section>
+    </div>
+    <div class="social-detail-modal__footer"><button type="button" class="social-button secondary" onclick="closeSocialAddSchedule()">Cancel</button><button type="button" class="social-button primary" onclick="createSocialSchedules()">Add schedule</button></div>
+  </div>
+</div>
+
+<div id="scheduleRetryChoiceModal" class="schedule-retry-choice-modal" role="dialog" aria-modal="true" aria-labelledby="scheduleRetryChoiceTitle" style="display:none" onclick="if(event.target===this)closeRetryChoiceModal()">
+  <div class="schedule-retry-choice-box">
+    <div class="schedule-retry-choice-header">
+      <div>
+        <b id="scheduleRetryChoiceTitle">Retry scheduled post</b>
+        <small id="scheduleRetryChoiceName"></small>
+      </div>
+      <button type="button" class="schedule-clear-close" onclick="closeRetryChoiceModal()" aria-label="Close">×</button>
+    </div>
+    <div class="schedule-retry-choice-actions">
+      <button type="button" class="mini-btn" onclick="chooseRetryAtTime()">Set retry time</button>
+      <button type="button" id="scheduleRetryNowBtn" class="mini-btn" onclick="retryScheduleNow()">Post now</button>
+    </div>
+  </div>
+</div>
+
+<div id="scheduleClearModal" class="schedule-clear-modal" role="dialog" aria-modal="true" aria-labelledby="scheduleClearTitle" style="display:none" onclick="if(event.target===this)closeScheduleClearModal()">
+  <div class="schedule-clear-box">
+    <div class="schedule-clear-header">
+      <div>
+        <b id="scheduleClearTitle">Clear schedules</b>
+        <small id="scheduleClearSubtitle">Only terminal schedules in this section will be removed.</small>
+      </div>
+      <button type="button" class="schedule-clear-close" onclick="closeScheduleClearModal()" aria-label="Close">×</button>
+    </div>
+    <div class="schedule-clear-options" role="radiogroup" aria-label="Clear date range">
+      <label class="schedule-clear-option">
+        <input type="radio" name="schedule-clear-scope" value="all" onchange="syncScheduleClearFields()">
+        <span><b>All</b><small>Remove all</small></span>
+      </label>
+      <label class="schedule-clear-option">
+        <input type="radio" name="schedule-clear-scope" value="except-today" checked onchange="syncScheduleClearFields()">
+        <span><b>All except today</b><small>Keep today's schedule</small></span>
+      </label>
+      <label class="schedule-clear-option">
+        <input type="radio" name="schedule-clear-scope" value="day" onchange="syncScheduleClearFields()">
+        <span><b>One day</b><small>Selected date</small></span>
+        <input type="date" id="scheduleClearDay" aria-label="Clear one day" onchange="updateScheduleClearPreview()">
+      </label>
+      <label class="schedule-clear-option">
+        <input type="radio" name="schedule-clear-scope" value="range" onchange="syncScheduleClearFields()">
+        <span><b>Date range</b><small>Selected range</small></span>
+        <span class="schedule-clear-range-fields">
+          <input type="date" id="scheduleClearFrom" aria-label="Clear from date" onchange="updateScheduleClearPreview()">
+          <span aria-hidden="true">→</span>
+          <input type="date" id="scheduleClearTo" aria-label="Clear to date" onchange="updateScheduleClearPreview()">
+        </span>
+      </label>
+    </div>
+    <div id="scheduleClearPreview" class="schedule-clear-preview" aria-live="polite"></div>
+    <div class="schedule-clear-actions">
+      <button type="button" class="mini-btn" onclick="closeScheduleClearModal()">Cancel</button>
+      <button type="button" id="scheduleClearSubmit" class="mini-btn del" data-icon="trash" onclick="confirmScheduleClear()">Clear</button>
+    </div>
+  </div>
+</div>
+
+
+<style>
+  .sf-btn{padding:8px 16px;border-radius:999px;border:1px solid rgba(128,128,128,.35);background:rgba(128,128,128,.12);color:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+  .sf-btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.2)}
+  .sf-btn.on{background:linear-gradient(135deg,#1877f2,#0e5fc7);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(24,119,242,.45)}
+  .sf-pop{background:rgba(128,128,128,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(128,128,128,.35);box-shadow:0 14px 44px rgba(0,0,0,.35)}
+  .btn-secondary{background:transparent !important;color:inherit !important;border:1px solid rgba(128,128,128,.4) !important}
+  .btn-secondary:hover{background:rgba(128,128,128,.12) !important}
+  .mini-btn.del{background:transparent !important;color:#d9534f !important;border:1px solid #d9534f !important}
+  .mini-btn.del:hover{background:rgba(217,83,79,.12) !important}
+  .btn-view{background:transparent !important;color:#17a2b8 !important;border:1px solid #17a2b8 !important;flex:1}
+  .btn-view:hover{background:#17a2b8 !important;color:#fff !important}
+  @keyframes skelPulse{0%,100%{opacity:.45}50%{opacity:.9}}
+  .skel{border-radius:12px;background:rgba(128,128,128,.18);animation:skelPulse 1.2s infinite}
+  .tl-wrap{position:relative}
+  .tl-wrap::before,.tl-wrap::after{content:'';position:absolute;top:0;bottom:10px;width:44px;pointer-events:none;z-index:2}
+  .tl-wrap::before{left:0;background:linear-gradient(90deg,rgba(255,255,255,.92),transparent)}
+  .tl-wrap::after{right:0;background:linear-gradient(-90deg,rgba(255,255,255,.92),transparent)}
+  body.dark .tl-wrap::before{background:linear-gradient(90deg,rgba(30,32,36,.92),transparent)}
+  body.dark .tl-wrap::after{background:linear-gradient(-90deg,rgba(30,32,36,.92),transparent)}
+  .tl-arrow{position:absolute;top:45%;transform:translateY(-50%);z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(128,128,128,.35);background:rgba(128,128,128,.15);backdrop-filter:blur(6px);color:inherit;font-size:18px;cursor:pointer}
+  .tl-arrow:hover{background:#1877f2;color:#fff}
+  .switch{position:relative;display:inline-block;width:40px;height:22px;flex:0 0 auto}
+  .switch input{opacity:0;width:0;height:0}
+  .switch i{position:absolute;inset:0;border-radius:999px;background:rgba(128,128,128,.35);transition:.2s}
+  .switch i::before{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+  .switch input:checked + i{background:#1877f2}
+  .switch input:checked + i::before{transform:translateX(18px)}
+</style>

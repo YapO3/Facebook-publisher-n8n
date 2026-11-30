@@ -1,0 +1,142 @@
+<div id="accountSetupSurface">
+<section class="account-setup-page" aria-labelledby="accountSetupTitle">
+  <div id="accountSetupAddModal" class="account-setup-modal account-setup-add-modal" role="dialog" aria-modal="true" aria-labelledby="accountSetupTitle" hidden onclick="if(event.target===this)closeAccountSetupModal()">
+    <div class="account-setup-dialog account-setup-add-dialog">
+      <section class="account-setup-module" aria-labelledby="accountSetupTitle">
+        <div class="account-setup-module-header">
+          <div>
+            <span class="account-setup-eyebrow">ACCOUNT MANAGEMENT</span>
+            <h1 id="accountSetupTitle">Account Setup</h1>
+            <p>Add Facebook accounts and manage their isolated Account Windows.</p>
+          </div>
+          <div class="account-setup-module-actions">
+            <button type="button" class="account-setup-collapse" id="accountSetupCollapse" aria-expanded="true" aria-controls="accountSetupBody" onclick="toggleAccountSetupCard()">
+              <span id="accountSetupCollapseLabel">Collapse</span><span data-icon="chevronUp" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="account-setup-dialog-close account-setup-add-close" id="accountSetupAddClose" aria-label="Close Add account" onclick="closeAccountSetupModal()"><span data-icon="x"></span></button>
+          </div>
+        </div>
+
+        <div id="accountSetupBody" class="account-setup-body">
+          <div class="account-setup-tabs" role="tablist" aria-label="Account setup mode">
+            <button type="button" class="account-setup-tab is-active" id="accountSetupTabSingle" role="tab" aria-selected="true" aria-controls="accountSetupSingle" onclick="setAccountSetupMode('single')">Account Login</button>
+            <button type="button" class="account-setup-tab" id="accountSetupTabMultiple" role="tab" aria-selected="false" aria-controls="accountSetupMultiple" onclick="setAccountSetupMode('multiple')">Multi-Account Login</button>
+          </div>
+
+          <div id="accountSetupSingle" class="account-setup-panel" role="tabpanel" aria-labelledby="accountSetupTabSingle">
+            <form id="accountSetupSingleForm" class="account-login-form" onsubmit="submitAccountSetup(event)">
+              <div class="account-setup-form-heading">
+                <div><h2 id="accountSetupSingleTitle">Account Login</h2><p>Use the Facebook account email or phone number and password.</p></div>
+                <span class="account-setup-required">* Required</span>
+              </div>
+              <div class="account-setup-form-grid account-setup-form-grid--single">
+                <label class="account-setup-field account-setup-field--wide">FB Account <span>*</span><input id="accountSetupUsername" name="username" type="text" autocomplete="username" placeholder="Email or phone number" required></label>
+                <label class="account-setup-field account-setup-field--wide">FB Password <span>*</span><input id="accountSetupPassword" name="password" type="password" autocomplete="new-password" placeholder="Password" required></label>
+              </div>
+              <button type="button" class="account-setup-advanced-toggle" id="accountSetupAdvancedToggle" aria-expanded="false" aria-controls="accountSetupAdvanced" onclick="toggleAccountSetupAdvanced()">Advanced <span data-icon="chevronDown" aria-hidden="true"></span></button>
+              <div id="accountSetupAdvanced" class="account-setup-advanced" hidden>
+                <label class="account-setup-field">Note<input id="accountSetupNotes" name="notes" type="text" placeholder="Optional note"></label>
+                <label class="account-setup-field">2FA Secret<input id="accountSetupTwoFA" name="twoFA" type="password" autocomplete="off" placeholder="Optional"></label>
+                <label class="account-setup-field account-setup-field--wide">Cookie<input id="accountSetupCookie" name="cookie" type="password" autocomplete="off" placeholder="Optional saved Facebook cookie"></label>
+                <label class="account-setup-field">Proxy<input id="accountSetupProxy" name="proxy" type="text" placeholder="Optional proxy URL"></label>
+                <label class="account-setup-field">User Agent<input id="accountSetupUserAgent" name="userAgent" type="text" placeholder="Optional user agent"></label>
+              </div>
+              <div class="account-setup-form-footer">
+                <div class="account-setup-privacy"><span data-icon="lock" aria-hidden="true"></span><span>Credentials stay in the local account store and are not shown in the account list.</span></div>
+                <button type="submit" class="account-setup-primary" id="accountSetupSubmit"><span data-icon="check" aria-hidden="true"></span><span>Log in</span></button>
+              </div>
+            </form>
+          </div>
+
+          <div id="accountSetupMultiple" class="account-setup-panel" role="tabpanel" aria-labelledby="accountSetupTabMultiple" hidden>
+            <div class="account-setup-form-heading">
+              <div><h2>Multi-Account Login <small>(up to 5 accounts)</small></h2><p>Every row requires both an FB Account and an FB Password.</p></div>
+              <span class="account-setup-required">5 rows maximum</span>
+            </div>
+            <form id="accountSetupMultipleForm" onsubmit="submitMultipleAccountSetup(event)">
+              <div class="account-setup-table-wrap">
+                <table class="multi-account-table">
+                  <thead><tr><th>#</th><th>FB Account <span>*</span></th><th>FB Password <span>*</span></th><th>Note</th><th>2FA Secret</th><th>Cookie</th><th>Proxy</th></tr></thead>
+                  <tbody id="accountSetupMultipleRows"></tbody>
+                </table>
+              </div>
+              <div class="account-setup-form-footer">
+                <div class="account-setup-privacy"><span data-icon="lock" aria-hidden="true"></span><span>Both FB Account and FB Password are required for every used row.</span></div>
+                <button type="submit" class="account-setup-primary" id="accountSetupMultipleSubmit"><span data-icon="check" aria-hidden="true"></span><span>Log in accounts</span></button>
+              </div>
+            </form>
+          </div>
+          <div id="accountSetupFeedback" class="account-setup-feedback" role="status" aria-live="polite" hidden></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="account-list-module" aria-labelledby="accountListTitle">
+    <div class="account-list-toolbar">
+      <div><span class="account-setup-eyebrow">SAVED ACCOUNTS</span><h2 id="accountListTitle">Account List</h2></div>
+      <div class="account-list-controls">
+        <button type="button" class="account-setup-primary account-setup-add-button" id="accountSetupAddAccount" onclick="openAccountSetupModal()"><span data-icon="plus" aria-hidden="true"></span><span>Add account</span></button>
+        <label class="account-list-page-size">Show<select id="accountSetupPageSize" aria-label="Accounts per page" onchange="changeAccountSetupPageSize(this.value)"><option value="10">10</option><option value="50">50</option><option value="100">100</option><option value="all">All</option></select>results</label>
+        <label class="account-list-search"><span data-icon="search" aria-hidden="true"></span><input id="accountSetupSearch" type="search" placeholder="Search accounts..." aria-label="Search accounts" oninput="renderAccountSetupList()"></label>
+        <button type="button" class="account-setup-secondary" onclick="loadAccountSetupData()"><span data-icon="refresh" aria-hidden="true"></span><span>Refresh</span></button>
+      </div>
+    </div>
+    <div class="account-list-table-wrap">
+      <table class="account-list-table">
+        <thead><tr><th>#</th><th>Account ID</th><th>Account Name</th><th>Note</th><th>Groups</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="accountSetupList"><tr><td colspan="7" class="account-list-state">Loading accounts...</td></tr></tbody>
+      </table>
+    </div>
+    <div class="account-list-footer"><span id="accountSetupResultCount">Loading...</span><div class="account-list-pagination" id="accountSetupPagination"></div></div>
+  </section>
+</section>
+
+<div id="accountSetupGroupModal" class="account-setup-modal" role="dialog" aria-modal="true" aria-labelledby="accountSetupGroupTitle" hidden onclick="if(event.target===this)closeAccountSetupGroupModal()">
+  <div class="account-setup-dialog account-setup-group-dialog">
+    <div class="account-setup-dialog-header"><div><span class="account-setup-eyebrow">GROUP PREVIEW</span><h2 id="accountSetupGroupTitle">Account Groups</h2><p id="accountSetupGroupSummary">Currently linked groups</p></div><button type="button" class="account-setup-dialog-close" aria-label="Close group preview" onclick="closeAccountSetupGroupModal()"><span data-icon="x"></span></button></div>
+    <div class="account-setup-dialog-toolbar"><span>Linked groups</span><input id="accountSetupGroupSearch" type="search" placeholder="Search groups..." aria-label="Search groups" oninput="renderAccountSetupGroupRows()"></div>
+    <div class="account-group-list-wrap"><table class="account-group-list"><thead><tr><th>#</th><th>Group Name</th><th>Status</th><th>URL</th></tr></thead><tbody id="accountSetupGroupRows"></tbody></table></div>
+    <div class="account-setup-dialog-footer"><button type="button" class="account-setup-primary" onclick="closeAccountSetupGroupModal()">Close</button></div>
+  </div>
+</div>
+<div id="accountSetupTaskModal" class="account-setup-modal" data-persistent-task-widget role="dialog" aria-modal="true" aria-labelledby="accountSetupTaskTitle" hidden>
+  <div class="account-setup-dialog account-setup-task-dialog">
+    <div class="account-setup-dialog-header"><div><span class="account-setup-eyebrow">ACCOUNT TASK</span><h2 id="accountSetupTaskTitle">Re-importing account and groups</h2><p id="accountSetupTaskAccount">Please wait while account data is checked.</p></div><div class="account-setup-task-header-actions"><button type="button" class="account-check-minimize" onclick="toggleAccountSetupTaskMinimized()" aria-label="Minimise task" title="Minimise task">−</button><span id="accountSetupTaskBadge" class="account-setup-task-badge">In progress</span></div></div>
+    <div class="account-setup-progress"><span id="accountSetupTaskProgressBar"></span></div><div class="account-setup-progress-meta"><span id="accountSetupTaskProgressText">Starting...</span><b id="accountSetupTaskPercent">0%</b></div>
+    <div id="accountSetupTaskDetails" class="account-setup-task-details" aria-live="polite"></div>
+    <div class="account-setup-dialog-footer"><button type="button" class="account-setup-primary" id="accountSetupTaskResume" hidden>Done</button><button type="button" class="account-setup-secondary" id="accountSetupTaskClose" onclick="closeAccountSetupTask()">Close</button></div>
+  </div>
+</div>
+<div id="accountSetupTaskMinimised" class="account-check-minimised" data-persistent-task-widget hidden>
+  <div id="accountSetupTaskMinimisedList" class="account-check-minimised-list"></div>
+</div>
+
+<div id="accountSetupEditModal" class="account-setup-modal" role="dialog" aria-modal="true" aria-labelledby="accountSetupEditTitle" hidden onclick="if(event.target===this)closeAccountSetupEditModal()">
+  <div class="account-setup-dialog account-setup-edit-dialog">
+    <div class="account-setup-dialog-header">
+      <div><span class="account-setup-eyebrow">ACCOUNT DETAILS</span><h2 id="accountSetupEditTitle">Edit Account</h2><p>Update the saved account details.</p></div>
+      <button type="button" class="account-setup-dialog-close" aria-label="Close edit account" onclick="closeAccountSetupEditModal()"><span data-icon="x"></span></button>
+    </div>
+    <form id="accountSetupEditForm" class="account-setup-edit-form" onsubmit="submitAccountSetupEdit(event)">
+      <label class="account-setup-field">FB Account <span>*</span><input id="accountSetupEditUsername" type="text" autocomplete="username" required></label>
+      <label class="account-setup-field">FB Password<input id="accountSetupEditPassword" type="password" autocomplete="new-password" placeholder="Enter a new password only when changing it"></label>
+      <label class="account-setup-field">Note<input id="accountSetupEditNotes" type="text" placeholder="Optional note"></label>
+      <label class="account-setup-field">2FA Secret<input id="accountSetupEditTwoFA" type="password" autocomplete="off" placeholder="Optional"></label>
+      <label class="account-setup-field">Cookie<input id="accountSetupEditCookie" type="password" autocomplete="off" placeholder="Optional saved Facebook cookie"></label>
+      <button type="button" class="account-setup-advanced-toggle account-setup-edit-advanced-toggle" id="accountSetupEditAdvancedToggle" aria-expanded="false" aria-controls="accountSetupEditAdvanced" onclick="toggleAccountSetupEditAdvanced()">Advanced <span data-icon="chevronDown" aria-hidden="true"></span></button>
+      <div id="accountSetupEditAdvanced" class="account-setup-edit-advanced" hidden>
+        <label class="account-setup-field">Proxy<input id="accountSetupEditProxy" type="text" placeholder="Optional proxy URL"></label>
+        <label class="account-setup-field">User Agent<input id="accountSetupEditUserAgent" type="text" placeholder="Optional user agent"></label>
+      </div>
+      <div class="account-setup-edit-note"><span data-icon="lock" aria-hidden="true"></span><span>The saved password and sensitive fields are never loaded into the account list. Leave the password blank to keep the saved password.</span></div>
+      <div class="account-setup-dialog-footer account-setup-edit-footer">
+        <button type="button" class="account-setup-secondary" onclick="clearAccountSetupEditCookie()">Clear Cookie</button>
+        <button type="button" class="account-setup-secondary" onclick="copyAccountSetupSafeData()">Copy Data</button>
+        <button type="submit" class="account-setup-primary" id="accountSetupEditSave">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+<!-- Account Setup surface wrapper keeps the same markup reusable inside TikTok Facebook settings. -->
+</div>

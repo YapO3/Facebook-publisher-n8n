@@ -1,0 +1,11 @@
+/* ===== Emoji 选择器样式 ===== */
+#emojiPicker{position:absolute;right:0;top:calc(100% + 6px);width:340px;background:#2a2a2a;border:1px solid #555;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:500;display:none;flex-direction:column;overflow:hidden}
+#emojiPicker.open{display:flex}
+#emojiSearch{margin:10px 10px 6px;background:#333;color:#eee;border:1px solid #555;border-radius:16px;padding:7px 14px;font-family:inherit;outline:none}
+#emojiGrid{height:210px;overflow-y:auto;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:0 8px}
+#emojiGrid button{background:none;border:none;font-size:20px;cursor:pointer;border-radius:6px;padding:4px 0;line-height:1.4}
+#emojiGrid button:hover{background:#444}
+#emojiCats{display:flex;border-top:1px solid #3a3a3a;padding:6px 4px;justify-content:space-around}
+#emojiCats button{background:none;border:none;font-size:16px;cursor:pointer;padding:4px 7px;border-radius:6px;opacity:.6}
+#emojiCats button.active{opacity:1;background:#444}
+.emoji-sec{grid-column:1/-1;color:#999;font-size:12px;padding:8px 2px 2px}

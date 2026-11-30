@@ -1,0 +1,606 @@
+{
+  "name": "FB Publisher External Schedule Orchestrator",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kuala_Lumpur",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  },
+  "versionId": "fb-publisher-external-schedule-v1",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+                "secondsInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: { base_url: 'http://127.0.0.1:3011', due_limit: 20, poll_interval_seconds: 5, max_poll_attempts: 1 } }];"
+      },
+      "id": "configuration",
+      "name": "Configuration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.base_url + '/scheduler/due?limit=' + $('Configuration').first().json.due_limit }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json",
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "get-due-schedules",
+      "name": "Get Due Schedules",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        0
+      ],
+      "credentials": null
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const response = $input.first().json;\nconst statusCode = Number(response.statusCode || 200);\nconst body = response.body && typeof response.body === 'object' ? response.body : response;\nif (statusCode === 401 || statusCode === 403) return [{ json: { kind: 'error', action: 'auth_error', statusCode, error: body.error || 'Scheduler authentication failed.' } }];\nif (statusCode >= 500) return [{ json: { kind: 'error', action: 'server_error', statusCode, error: body.error || 'Scheduler server error.' } }];\nif (statusCode !== 200 || body.success === false) return [{ json: { kind: 'error', action: 'request_error', statusCode, error: body.error || 'Due Schedule request failed.' } }];\nconst schedules = Array.isArray(body.schedules) ? body.schedules : [];\nif (!schedules.length) return [{ json: { kind: 'empty', action: 'none', statusCode } }];\nreturn schedules.map((schedule) => ({ json: { kind: 'schedule', scheduleId: schedule.id, runAt: schedule.runAt, status: schedule.status } }));"
+      },
+      "id": "normalize-due-schedules",
+      "name": "Normalize Due Schedules",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "schedule-item",
+              "leftValue": "={{ $json.kind }}",
+              "rightValue": "schedule",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "has-due-schedules",
+      "name": "Has Due Schedules",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        920,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "loop-schedules",
+      "name": "Loop Schedules",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1140,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuration').first().json.base_url + '/scheduler/dispatch' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ scheduleId: $json.scheduleId }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json",
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "dispatch-schedule",
+      "name": "Dispatch Schedule",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1360,
+        -80
+      ],
+      "credentials": null
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const response = $input.first().json;\nconst statusCode = Number(response.statusCode || 200);\nconst body = response.body && typeof response.body === 'object' ? response.body : response;\nconst scheduleId = body.scheduleId || $('Loop Schedules').item.json.scheduleId;\nif (statusCode === 200 && body.taskId) return [{ json: { action: 'poll', scheduleId, taskId: body.taskId, attempts: 0 } }];\nif (statusCode === 200 && ['done', 'failed', 'stopped'].includes(String(body.status || '').toLowerCase())) return [{ json: { action: 'terminal', scheduleId, taskId: body.taskId || null, scheduleStatus: body.status, error: body.error || '' } }];\nreturn [{ json: { action: 'skip', scheduleId, statusCode, code: body.code || 'dispatch_rejected', error: body.error || 'Schedule was not dispatched; no automatic retry was performed.' } }];"
+      },
+      "id": "normalize-dispatch",
+      "name": "Normalize Dispatch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1580,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "poll-task",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "poll",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "dispatch-action-gate",
+      "name": "Dispatch Action Gate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1800,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.base_url + '/scheduler/status/' + $('Normalize Dispatch').item.json.scheduleId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json",
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "poll-status",
+      "name": "Poll Schedule Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2020,
+        -180
+      ],
+      "credentials": null
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const response = $input.first().json;\nconst statusCode = Number(response.statusCode || 200);\nconst body = response.body && typeof response.body === 'object' ? response.body : response;\nconst prior = $('Normalize Dispatch').item.json;\nconst maxPollAttempts = Math.max(1, Number($('Configuration').first().json.max_poll_attempts || 1));\nconst base = { scheduleId: prior.scheduleId, taskId: body.taskId || prior.taskId || null, attempts: Number(prior.attempts || 0) + 1, statusCode };\nif (statusCode === 401 || statusCode === 403) return [{ json: { ...base, action: 'terminal', result: 'auth_error', error: body.error || 'Scheduler authentication failed.' } }];\nif (statusCode === 404) return [{ json: { ...base, action: 'terminal', result: 'not_found', error: body.error || 'Schedule not found.' } }];\nif (statusCode >= 500) return [{ json: { ...base, action: base.attempts >= maxPollAttempts ? 'unknown' : 'wait', result: 'server_error', error: body.error || 'Scheduler server error.' } }];\nif (body.recoveryState) return [{ json: { ...base, action: 'terminal', result: 'recovery_required', scheduleStatus: body.status, recoveryState: body.recoveryState, error: 'Schedule is frozen and requires explicit Resume.' } }];\nif (body.terminal || ['done', 'failed', 'stopped'].includes(String(body.status || '').toLowerCase())) return [{ json: { ...base, action: 'terminal', result: 'terminal', scheduleStatus: body.status, taskStatus: body.task?.status || null, error: body.task?.error || '' } }];\nif (base.attempts >= maxPollAttempts) return [{ json: { ...base, action: 'unknown', result: 'status_unknown', scheduleStatus: body.status, taskStatus: body.task?.status || null, error: 'Polling limit reached; no automatic retry was performed.' } }];\nreturn [{ json: { ...base, action: 'wait', result: 'running', scheduleStatus: body.status, taskStatus: body.task?.status || null, error: body.task?.error || '' } }];"
+      },
+      "id": "normalize-poll",
+      "name": "Normalize Poll Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "terminal-poll",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "terminal",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "poll-terminal-gate",
+      "name": "Terminal State?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2460,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const value = $input.first().json; return [{ json: { scheduleId: value.scheduleId, taskId: value.taskId || null, result: value.result || 'terminal', scheduleStatus: value.scheduleStatus || null, taskStatus: value.taskStatus || null, recoveryState: value.recoveryState || '', error: value.error || '' } }];"
+      },
+      "id": "record-terminal-result",
+      "name": "Record Terminal Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2680,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "wait-poll",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "wait",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "poll-wait-gate",
+      "name": "Poll Again?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2680,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "amount": "={{ $('Configuration').first().json.poll_interval_seconds }}",
+        "unit": "seconds"
+      },
+      "id": "wait-before-poll",
+      "name": "Wait Before Poll",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2900,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const value = $input.first().json; return [{ json: { scheduleId: value.scheduleId, taskId: value.taskId || null, result: value.result || 'status_unknown', scheduleStatus: value.scheduleStatus || null, taskStatus: value.taskStatus || null, recoveryState: value.recoveryState || '', error: value.error || 'No terminal state was observed.' } }];"
+      },
+      "id": "record-unknown-result",
+      "name": "Record Unknown Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2900,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const value = $input.first().json; return [{ json: { scheduleId: value.scheduleId, result: value.action || 'dispatch_rejected', statusCode: value.statusCode || null, code: value.code || '', error: value.error || 'Schedule was not dispatched; no automatic retry was performed.' } }];"
+      },
+      "id": "record-dispatch-outcome",
+      "name": "Record Dispatch Outcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2020,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const value = $input.first().json; return [{ json: { result: value.kind === 'empty' ? 'no_due_schedules' : 'due_request_failed', statusCode: value.statusCode || null, error: value.error || '', observedAt: new Date().toISOString() } }];"
+      },
+      "id": "record-no-due",
+      "name": "No Due Schedules",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1140,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuration": {
+      "main": [
+        [
+          {
+            "node": "Get Due Schedules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Due Schedules": {
+      "main": [
+        [
+          {
+            "node": "Normalize Due Schedules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Due Schedules": {
+      "main": [
+        [
+          {
+            "node": "Has Due Schedules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Due Schedules": {
+      "main": [
+        [
+          {
+            "node": "Loop Schedules",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Due Schedules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Schedules": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Dispatch Schedule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dispatch Schedule": {
+      "main": [
+        [
+          {
+            "node": "Normalize Dispatch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Dispatch": {
+      "main": [
+        [
+          {
+            "node": "Dispatch Action Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dispatch Action Gate": {
+      "main": [
+        [
+          {
+            "node": "Poll Schedule Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Dispatch Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Schedule Status": {
+      "main": [
+        [
+          {
+            "node": "Normalize Poll Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Poll Result": {
+      "main": [
+        [
+          {
+            "node": "Terminal State?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Terminal State?": {
+      "main": [
+        [
+          {
+            "node": "Record Terminal Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Poll Again?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Again?": {
+      "main": [
+        [
+          {
+            "node": "Wait Before Poll",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Unknown Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Before Poll": {
+      "main": [
+        [
+          {
+            "node": "Poll Schedule Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Terminal Result": {
+      "main": [
+        [
+          {
+            "node": "Loop Schedules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Unknown Result": {
+      "main": [
+        [
+          {
+            "node": "Loop Schedules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Dispatch Outcome": {
+      "main": [
+        [
+          {
+            "node": "Loop Schedules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

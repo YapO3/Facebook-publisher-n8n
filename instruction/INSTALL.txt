@@ -1,0 +1,109 @@
+==================================================
+ FB GROUP PUBLISHER - DOWNLOAD & INSTALL GUIDE
+ FB 群发布器 - 下载与安装指南
+==================================================
+
+[EN] REQUIREMENTS
+- Windows 10 / 11 (64-bit)
+- ~1 GB free disk space
+- Internet connection (for Facebook login & posting)
+- Nothing else to install - fully portable.
+
+[中] 系统要求
+- Windows 10 / 11（64 位）
+- 约 1GB 剩余磁盘空间
+- 能上网（登录 Facebook 和发帖）
+- 无需安装任何其他软件，纯绿色免安装。
+
+--------------------------------------------------
+STEP 1 - DOWNLOAD / 下载
+--------------------------------------------------
+[EN]
+1. Open the link provided by your sender
+   (Google Drive / OneDrive / WeTransfer etc.).
+2. Download the zip: FB-Publisher.zip (~500MB).
+3. Wait until the download finishes completely.
+
+[中]
+1. 打开发送者提供的链接（网盘等）。
+2. 下载压缩包：FB-Publisher.zip（约 500MB）。
+3. 等下载完全结束。
+
+--------------------------------------------------
+STEP 2 - UNZIP / 解压
+--------------------------------------------------
+[EN]
+1. Right-click the zip -> Properties -> tick "Unblock"
+   -> OK. (Skips Windows security warnings later.)
+2. Right-click -> "Extract All..." (or use 7-Zip).
+3. Extract to a simple path, e.g. C:\FB-Publisher
+   (Avoid Desktop, Downloads, Program Files.)
+4. You should see: start-hidden.vbs, start.bat,
+   server.js, node\, browsers\ ...
+
+[中]
+1. 右键压缩包 → 属性 → 勾选"解除锁定" → 确定
+   （避免之后一堆安全警告）。
+2. 右键 → "全部解压"（或用 7-Zip）。
+3. 解压到简单路径，如 C:\FB-Publisher
+   （不要放桌面/下载/Program Files）。
+4. 能看到 start-hidden.vbs、start.bat、server.js、
+   node\、browsers\ 等文件。
+
+--------------------------------------------------
+STEP 3 - FIRST RUN / 首次运行
+--------------------------------------------------
+[EN]
+1. Double-click "start-hidden.vbs".
+   (If a warning appears: click "More info" ->
+   "Run anyway".)
+2. Wait ~10 seconds. A Chrome window opens by itself.
+3. FIRST tab: Facebook login page -> log in with YOUR OWN
+   Facebook account. (One time only.)
+4. SECOND tab: "FB Group Publisher" = control panel.
+5. Done! Daily use: see README.txt.
+
+[中]
+1. 双击 "start-hidden.vbs"。
+   （如弹警告：点"更多信息" → "仍要运行"。）
+2. 等约 10 秒，Chrome 自动弹出。
+3. 第一个标签页：用【自己的】Facebook 账号登录
+   （只需一次）。
+4. 第二个标签页："FB Group Publisher" = 控制台。
+5. 完成！日常使用见 README.txt。
+
+--------------------------------------------------
+TROUBLESHOOTING / 常见问题
+--------------------------------------------------
+[EN]
+- Antivirus blocks it? This tool automates a browser, so
+  some antivirus may flag it. Add the folder to your
+  antivirus whitelist.
+- Nothing opens? Wait 10s; if still nothing: Task Manager
+  (Ctrl+Shift+Esc) -> end all "node.exe" -> try again.
+- "Port in use / EADDRINUSE": started twice. Kill node.exe,
+  start only once.
+- Can I move the folder later? Yes - move the WHOLE folder.
+  Your Facebook login is saved inside it.
+
+[中]
+- 杀毒拦截？本工具自动化浏览器，可能被误报，
+  把文件夹加入杀毒白名单。
+- 双击没反应？等 10 秒；仍无反应就任务管理器结束所有
+  node.exe 再试。
+- 端口占用/EADDRINUSE：启动了两次，结束 node.exe，
+  只启动一次。
+- 以后能移动文件夹吗？可以，整个文件夹一起移动，
+  登录状态保存在里面。
+
+--------------------------------------------------
+UNINSTALL / 卸载
+--------------------------------------------------
+[EN] Just delete the folder. Nothing was installed
+on your system.
+
+[中] 直接删除文件夹即可，没有安装任何东西到系统。
+==================================================
+
+
+

@@ -1,0 +1,142 @@
+{
+  "name": "AI Social Caption - RH Malaysian Malay",
+  "id": "CmIFpN6Ro1rE8SNo",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "ai-social-caption", "responseMode": "responseNode", "options": {} },
+      "id": "ai-caption-webhook",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [ -1120, 0 ],
+      "webhookId": "ai-social-caption"
+    },
+    {
+      "parameters": {
+        "jsCode": "// [RULE: ai-caption.templates]\nconst input = $input.first()?.json || {};\nconst body = input.body || input;\nconst expected = String($env.N8N_CAPTION_WEBHOOK_SECRET || '');\nconst headers = input.headers && typeof input.headers === 'object' ? input.headers : {};\nconst supplied = String(headers['x-caption-webhook-secret'] || headers['X-Caption-Webhook-Secret'] || '');\nif (expected && supplied !== expected) throw new Error('Invalid caption webhook secret');\nconst media = Array.isArray(body.media) ? body.media : [];\nif (media.length !== 1) throw new Error('AI Social Content requires exactly one video');\nconst item = media[0];\nif (String(item.kind || '').toLowerCase() !== 'video') throw new Error('AI Social Content accepts video files only');\nconst template = body.template && typeof body.template === 'object' ? body.template : null;\nif (!template || !template.id || !template.body) throw new Error('Caption template is required');\nconst captionProfile = body.captionProfile && typeof body.captionProfile === 'object' ? body.captionProfile : {};\nreturn [{ json: { media: [item], captionProfile, platforms: Array.isArray(body.platforms) ? body.platforms : [], style: captionProfile.style || body.style || 'rh-malaysian-malay', template: { id: String(template.id), name: String(template.name || template.id), description: String(template.description || ''), fixedTags: Array.isArray(template.fixedTags) ? template.fixedTags.map(tag => String(tag).trim()).filter(Boolean) : [], tagDictionary: Array.isArray(template.tagDictionary) ? [...new Set(template.tagDictionary.map(tag => String(tag).trim()).filter(Boolean))] : [], body: String(template.body) } } }];"
+      },
+      "id": "ai-caption-validate",
+      "name": "Validate Video",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [ -900, 0 ]
+    },
+    {
+      "parameters": { "fieldToSplitOut": "media", "include": "allOtherFields", "options": {} },
+      "id": "ai-caption-split",
+      "name": "Split Media",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [ -680, 0 ]
+    },
+    {
+      "parameters": { "url": "={{$json.media.url}}", "options": { "response": { "response": { "responseFormat": "file", "outputPropertyName": "media" } } } },
+      "id": "ai-caption-download",
+      "name": "Download Binary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [ -460, 0 ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst safeId = String($execution.id || Date.now()).replace(/[^A-Za-z0-9_-]/g, '_');\nconst n8nRoot = String($env.N8N_PROJECT_ROOT || '').trim();\nif (!n8nRoot) throw new Error('N8N_PROJECT_ROOT is not configured. Start n8n with start-n8n.ps1.');\nconst tempDirectory = n8nRoot.replace(/[\\\\/]+$/, '') + '\\\\temp\\\\local-subtitles';\nreturn [{ json: { ...item.json, localVideoPath: `${tempDirectory}\\\\ai-social-input-${safeId}.mp4`, transcriptionOutputDirectory: tempDirectory }, binary: item.binary }];"
+      },
+      "id": "ai-caption-local-path",
+      "name": "Prepare Local Video Path",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [ -240, 0 ]
+    },
+    {
+      "parameters": { "fileName": "={{$json.localVideoPath}}", "dataPropertyName": "media", "options": {} },
+      "id": "ai-caption-write-video",
+      "name": "Write Video To Temp",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [ -20, 0 ]
+    },
+    {
+      "parameters": {
+        "executeOnce": true,
+        "command": "={{'powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"' + $env.N8N_PROJECT_ROOT + '\\\\scripts\\\\local-transcribe-script.ps1\" -InputVideoPath \"' + $json.localVideoPath + '\" -OutputDirectory \"' + $json.transcriptionOutputDirectory + '\" -ModelPath \"' + ($json.captionProfile?.localWhisperModelPath || $env['WHISPER_MODEL_' + String($json.captionProfile?.localWhisperModel || 'small').toUpperCase().replace(/[^A-Z0-9-]/g, '_') + '_PATH'] || $env.WHISPER_MODEL_PATH || '') + '\" -FFmpegPath \"' + ($json.captionProfile?.localFfmpegPath || $env.FFMPEG_PATH || '') + '\" -Language \"' + ($json.captionProfile?.localAsrLanguage || 'auto') + '\" -QueueSeconds ' + Number($json.captionProfile?.whisperQueueSeconds || 30)}}"
+      },
+      "id": "ai-caption-execute-local",
+      "name": "Execute Local Transcription",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [ 200, 0 ]
+    },
+    {
+      "parameters": {
+        "jsCode":  "// [RULE: ai-caption.templates]\nfunction parseOutput(value) {\n  const text = String(value || '').replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/g, '').trim();\n  if (!text) throw new Error('Local transcription returned no output.');\n  try { return JSON.parse(text); } catch (_) { throw new Error('Local transcription returned invalid JSON.'); }\n}\nfunction formatScript(value) {\n  return String(value || '').replace(/\\r/g, '').split(/\\n{2,}/).map(line => line.replace(/\\n/g, ' ').replace(/\\s+/g, ' ').trim()).filter(Boolean).join('\\n\\n');\n}\nconst parsed = parseOutput($json.stdout);\nif (parsed.status !== 'success' || !parsed.script) throw new Error('Local transcription did not return a script.');\nconst spokenScript = formatScript(parsed.script);\nconst subtitleScript = formatScript(parsed.subtitleScript || '');\nconst candidateLines = [...new Set(subtitleScript.split(/\\n{2,}/).map(line => line.trim()).filter(line => /\\b(?:SM\\s*SPORT|VOGE|CFMOTO|Q(?:J|O)\\s*MOTOR|YAMAHA|HONDA|AVETA|BENELLI|MFORCE|MODENAS|SYM)\\b/i.test(line) || /\\b[A-Z]{2,}[ -]?\\d{2,}[A-Z0-9-]*\\b/.test(line) || /\\b\\d{2,}\\b/.test(line)))].slice(0, 8);\nconst visualProductEvidence = candidateLines.join('\\n');\nconst script = [spokenScript, visualProductEvidence ? 'Visible product text (OCR):\\n' + visualProductEvidence : ''].filter(Boolean).join('\\n\\n');\nconst template = $json.template || $('Validate Video').first().json.template;\nif (!template?.id || !template?.body) throw new Error('Caption template is required.');\nconst variableNames = [...new Set([...String(template.body).matchAll(/\\{\\{([A-Za-z0-9_]+)\\}\\}/g)].map(match => match[1]).filter(name => name !== 'tags'))];\nconst tagDictionary = Array.isArray(template.tagDictionary) ? [...new Set(template.tagDictionary.map(tag => String(tag).trim()).filter(Boolean))] : [];\nconst captionTypes = ['product_feature', 'audience_use_case', 'budget_finance', 'comparison', 'social_proof', 'store_trust', 'comment_question', 'shock_humor'];\nconst extractionPrompt = [\n  'Generate only the dynamic opening for a RH Motor Malaysian Malay caption.',\n  'Choose exactly one caption type from: ' + captionTypes.join(', ') + '.',\n  'Return JSON only in this shape: {\\\"type\\\":\\\"product_feature\\\",\\\"opening\\\":[\\\"hook\\\",\\\"context\\\",\\\"value_or_teaser\\\"],\\\"openingAnalysis\\\":[{\\\"text\\\":\\\"...\\\",\\\"relation\\\":\\\"direct\\\",\\\"evidence\\\":\\\"...\\\"}],\\\"variables\\\":{},\\\"tags\\\":[],\\\"evidence\\\":[],\\\"confidence\\\":0.0}.',\n  'Opening must contain exactly 3 short paragraphs in Malaysian Malay: attention hook, audience problem/goal/model context, then a video-supported selling point/use case/teaser. Keep the three paragraphs separate array items; do not return one sentence only.',\n  'If the visible product text contains a plausible motorcycle brand or model, the second paragraph must name it. Do not output only a generic explanation when a model is supported by visual evidence.',\n  'Use only facts explicitly supported by the transcript or visible product text. Do not copy the first transcript line as the hook without rewriting it naturally. Never invent price, monthly payment, stock, model year, mileage, warranty, loan approval, promotion, performance, delivery promise, contact, phone number or address.',\n  'Visible OCR can contain character errors. Prefer a product candidate repeated across frames or supported by the spoken transcript; do not invent a corrected model that is not supported by evidence.',\n  'For each opening paragraph set relation to direct, inferred, or generic_hook. Use direct/inferred only when evidence is present; otherwise use generic_hook and leave evidence empty. Lower confidence when evidence is insufficient.',\n  'Choose every applicable tag from this approved dictionary that is directly supported by the transcript/OCR text. There is no maximum tag count; include all relevant approved tags and return an empty tags array only when none are supported. ' + JSON.stringify(tagDictionary) + '. Return an empty tags array when no dictionary tag is supported by the transcript/OCR text; do not invent tags.',\n  'The AI receives text only. It does not receive the original video binary.',\n  'Template variable names: ' + JSON.stringify(variableNames) + '.',\n  'Spoken transcript:\\n' + spokenScript,\n  ...(visualProductEvidence ? ['Visual product text candidates from hard subtitles:\\n' + visualProductEvidence] : []),\n  ...(subtitleScript ? ['Full hard-subtitle OCR evidence (may contain OCR errors):\\n' + subtitleScript] : []),\n].join('\\n');\nreturn [{ json: { ...$json, success: true, script, spokenScript, subtitleScript, visualProductEvidence, template, templateId: template.id, variableNames, tagDictionary, extractionPrompt } }];"
+      },
+      "id": "ai-caption-format-local",
+      "name": "Format Local Script and Caption",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [ 420, 0 ]
+    },
+    {
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": "={{$json.captionProfile?.captionModel || 'agnes-2.5-flash'}}",
+        "messages": { "values": [ { "content": "={{($json.captionProfile?.captionPrompt ? String($json.captionProfile.captionPrompt) + '\\n' : '') + $json.extractionPrompt}}" } ] },
+        "options": { "responseFormat": "json_object" }
+      },
+      "id": "ai-caption-extract-variables",
+      "name": "Extract Caption Variables",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [ 640, 0 ],
+      "continueOnFail": true,
+      "credentials": { "openAiApi": { "id": "34ApR09IuxXbaCK9", "name": "OpenAI account" } }
+    },
+    {
+      "parameters": {
+        "jsCode":  "// [RULE: ai-caption.templates]\nconst source = $('Format Local Script and Caption').first().json;\nconst normalizeTag = value => String(value || '').trim().replace(/^#+/, '').replace(/[^\\p{L}\\p{N}_-]+/gu, '');\nconst tagDictionary = Array.isArray(source.tagDictionary) ? source.tagDictionary.map(normalizeTag).filter(Boolean) : [];\nconst allowedTags = new Set(tagDictionary.map(value => value.toLowerCase()));\nconst captionTypes = new Set(['product_feature', 'audience_use_case', 'budget_finance', 'comparison', 'social_proof', 'store_trust', 'comment_question', 'shock_humor']);\nconst relations = new Set(['direct', 'inferred', 'generic_hook']);\nconst fallbackOpening = Array.isArray(source.captionProfile?.fallbackOpening) && source.captionProfile.fallbackOpening.length === 3 ? source.captionProfile.fallbackOpening.map(value => String(value).trim()).filter(Boolean) : ['Ada yang sedang cari motor yang sesuai untuk kegunaan harian?', 'Jom tengok video ini untuk faham apa yang sedang dikongsikan.', 'Tonton sampai habis dan PM kami untuk maklumat lanjut.'];\nconst fallbackAnalysis = fallbackOpening.map(text => ({ text, relation: 'generic_hook', evidence: '' }));\nfunction stripFence(value) { return String(value || '').trim().replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim(); }\nfunction parseJsonCandidate(value) {\n  const text = stripFence(value);\n  const start = text.indexOf('{');\n  const end = text.lastIndexOf('}');\n  const candidates = [text];\n  if (start >= 0 && end > start) candidates.push(text.slice(start, end + 1));\n  for (const candidate of candidates) {\n    for (const repaired of [candidate, candidate.replace(/,\\s*[^\\x00-\\x7F]+(?=\\s*[{[])/g, ',').replace(/,\\s*[-+]?\\d+(?:\\.\\d+)?\\s*(?=[}\\]])/g, '')]) {\n      try { return JSON.parse(repaired); } catch (_) {}\n    }\n  }\n  return null;\n}\nfunction findResult(value, depth = 0) {\n  if (depth > 6 || value == null) return null;\n  if (typeof value === 'string') { const parsed = parseJsonCandidate(value); return parsed ? findResult(parsed, depth + 1) : null; }\n  if (typeof value !== 'object') return null;\n  if (value.opening || value.variables || value.type || value.captionType || value.tags) return value;\n  for (const key of ['output', 'text', 'content', 'message', 'response', 'result', 'data', 'json']) { const result = findResult(value[key], depth + 1); if (result) return result; }\n  for (const child of Object.values(value)) { const result = findResult(child, depth + 1); if (result) return result; }\n  return null;\n}\nfunction cleanParagraphs(value) {\n  const values = Array.isArray(value) ? value : String(value || '').split(/\\r?\\n{2,}/);\n  return values.map(item => String(item || '').replace(/\\r/g, '').replace(/\\n/g, ' ').replace(/\\s+/g, ' ').trim()).filter(Boolean);\n}\nconst extracted = findResult($json) || {};\nconst candidateOpening = extracted.opening || extracted.variables?.opening;\nconst generatedOpening = cleanParagraphs(candidateOpening);\nconst fallbackUsed = generatedOpening.length !== 3;\nconst opening = fallbackUsed ? fallbackOpening : generatedOpening;\nconst rawAnalysis = Array.isArray(extracted.openingAnalysis) ? extracted.openingAnalysis : [];\nconst openingAnalysis = fallbackUsed ? fallbackAnalysis : opening.map((text, index) => {\n  const item = rawAnalysis[index] || {};\n  const relation = relations.has(String(item.relation || '').trim()) ? String(item.relation).trim() : 'generic_hook';\n  const evidence = relation === 'generic_hook' ? '' : String(item.evidence || '').trim();\n  return { text, relation: evidence ? relation : 'generic_hook', evidence };\n});\nconst typeValue = String(extracted.type || extracted.captionType || '').trim();\nconst type = captionTypes.has(typeValue) ? typeValue : 'audience_use_case';\nconst confidenceValue = Number(extracted.confidence);\nconst confidence = fallbackUsed ? 0.2 : Number.isFinite(confidenceValue) ? Math.min(1, Math.max(0, confidenceValue)) : 0.5;\nconst evidenceText = String(source.script || '').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, '');\nconst supportedTag = value => { const rawTag = String(value || '').replace(/^#+/, '').trim(); const compact = rawTag.toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ''); const words = rawTag.replace(/([a-z])([A-Z])/g, '$1 $2').split(/[^\\p{L}\\p{N}]+/u).map(word => word.toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, '')).filter(word => word.length > 1); return Boolean(compact && (evidenceText.includes(compact) || words.every(word => evidenceText.includes(word)))); };\nconst evidenceTags = tagDictionary.filter(supportedTag).map(value => '#' + value);\nconst rawTags = Array.isArray(extracted.tags) && extracted.tags.length ? extracted.tags : evidenceTags;\nconst tags = [...new Set(rawTags.filter(value => allowedTags.has(normalizeTag(value).toLowerCase()) && supportedTag(value)).map(normalizeTag).filter(Boolean).map(value => '#' + value))];\nconst variables = { opening };\nconst normalized = { type, opening, openingAnalysis, variables, tags, evidence: Array.isArray(extracted.evidence) ? extracted.evidence : [], confidence, fallbackUsed };\nreturn [{ json: { ...normalized, output: JSON.stringify(normalized) } }];"
+      },
+      "id": "ai-caption-normalize-extraction",
+      "name": "Normalize Caption Variables",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [ 820, 0 ]
+    },
+    {
+      "parameters": {
+        "jsCode":  "// [RULE: ai-caption.templates]\nconst source = $('Format Local Script and Caption').first().json;\nconst fallbackOpening = Array.isArray(source.captionProfile?.fallbackOpening) && source.captionProfile.fallbackOpening.length === 3 ? source.captionProfile.fallbackOpening.map(value => String(value).trim()).filter(Boolean) : ['Ada yang sedang cari motor yang sesuai untuk kegunaan harian?', 'Jom tengok video ini untuk faham apa yang sedang dikongsikan.', 'Tonton sampai habis dan PM kami untuk maklumat lanjut.'];\nconst incoming = $json && typeof $json === 'object' ? $json : {};\nconst opening = Array.isArray(incoming.opening) && incoming.opening.length === 3 ? incoming.opening.map(value => String(value).trim()).filter(Boolean) : fallbackOpening;\nconst evidenceText = String(source.script || '').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, '');\nconst supportedTag = value => { const rawTag = String(value || '').replace(/^#+/, '').trim(); const compact = rawTag.toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ''); const words = rawTag.replace(/([a-z])([A-Z])/g, '$1 $2').split(/[^\\p{L}\\p{N}]+/u).map(word => word.toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, '')).filter(word => word.length > 1); return Boolean(compact && (evidenceText.includes(compact) || words.every(word => evidenceText.includes(word)))); };\nconst normalizeTag = value => String(value || '').trim().replace(/^#+/, '').replace(/[^\\p{L}\\p{N}_-]+/gu, '');\nconst tagDictionary = new Set((Array.isArray(source.template.tagDictionary) ? source.template.tagDictionary : []).map(normalizeTag).filter(Boolean).map(value => value.toLowerCase()));\nconst fixedTags = (Array.isArray(source.template.fixedTags) ? source.template.fixedTags : []).filter(value => tagDictionary.has(normalizeTag(value).toLowerCase()));\nconst videoTags = Array.isArray(incoming.tags) ? incoming.tags.filter(value => tagDictionary.has(normalizeTag(value).toLowerCase()) && supportedTag(value)) : [];\nconst tags = [...new Set([...fixedTags, ...videoTags].map(normalizeTag).filter(Boolean).map(value => '#' + value))];\nlet body = String(source.template.body).replace(/\\r/g, '');\nbody = body.replace(/(^|\\n)[ \\t]*\\{\\{([A-Za-z0-9_]+)\\}\\}[ \\t]*(?=\\n|$)/g, (match, prefix, name) => prefix + (name === 'opening' || name === 'tags' ? `{{${name}}}` : ''));\nconst replacements = { opening: opening.join('\\n\\n'), tags: tags.join(' ') };\nconst caption = body.replace(/\\{\\{([A-Za-z0-9_]+)\\}\\}/g, (_, name) => Object.prototype.hasOwnProperty.call(replacements, name) ? replacements[name] : '').replace(/\\n{3,}/g, '\\n\\n').trim();\nconst analysis = Array.isArray(incoming.openingAnalysis) ? incoming.openingAnalysis : opening.map(text => ({ text, relation: 'generic_hook', evidence: '' }));\nreturn [{ json: { success: true, title: String(source.template.name || 'AI Social Content'), script: source.script, caption, templateId: source.templateId, tags, type: String(incoming.type || 'audience_use_case'), opening, openingAnalysis: analysis, confidence: Number.isFinite(Number(incoming.confidence)) ? Number(incoming.confidence) : 0.2, fallbackUsed: Boolean(incoming.fallbackUsed) } }];"
+      },
+      "id": "ai-caption-render-template",
+      "name": "Render Caption Template",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [ 860, 0 ]
+    },
+    {
+      "parameters": { "respondWith": "json", "responseBody": "={{$json}}", "options": {} },
+      "id": "ai-caption-respond",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [ 1080, 0 ]
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [ [ { "node": "Validate Video", "type": "main", "index": 0 } ] ] },
+    "Validate Video": { "main": [ [ { "node": "Split Media", "type": "main", "index": 0 } ] ] },
+    "Split Media": { "main": [ [ { "node": "Download Binary", "type": "main", "index": 0 } ] ] },
+    "Download Binary": { "main": [ [ { "node": "Prepare Local Video Path", "type": "main", "index": 0 } ] ] },
+    "Prepare Local Video Path": { "main": [ [ { "node": "Write Video To Temp", "type": "main", "index": 0 } ] ] },
+    "Write Video To Temp": { "main": [ [ { "node": "Execute Local Transcription", "type": "main", "index": 0 } ] ] },
+    "Execute Local Transcription": { "main": [ [ { "node": "Format Local Script and Caption", "type": "main", "index": 0 } ] ] },
+    "Format Local Script and Caption": { "main": [ [ { "node": "Extract Caption Variables", "type": "main", "index": 0 } ] ] },
+    "Extract Caption Variables": { "main": [ [ { "node": "Normalize Caption Variables", "type": "main", "index": 0 } ] ] },
+    "Normalize Caption Variables": { "main": [ [ { "node": "Render Caption Template", "type": "main", "index": 0 } ] ] },
+    "Render Caption Template": { "main": [ [ { "node": "Respond to Webhook", "type": "main", "index": 0 } ] ] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "versionId": "ai-social-caption-local-v1",
+  "meta": { "templateCredsSetupCompleted": false },
+  "tags": []
+}
