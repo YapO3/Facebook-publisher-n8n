@@ -3,6 +3,8 @@ const test = require('node:test');
 const {
   clickFirstAvailableButton,
   clickGetWhatsAppMessagesBeforeVideoUpload,
+  waitForFacebookPostCreateExit,
+  waitForFacebookVideoUploadCompletion,
   clickKeepEditingIfLeavePageDialog,
   containsVideoMedia,
   clickPostAfterCaptionCheck,
@@ -104,6 +106,74 @@ test('Post button fallback ignores hidden candidates', async () => {
   ]);
 
   assert.equal(tag, 'visible');
+});
+
+test('Facebook video upload completion waits until the visible Uploading indicator disappears', async () => {
+  let uploadingVisible = true;
+  let polls = 0;
+  const uploadingIndicator = {
+    first() { return this; },
+    async count() { return 1; },
+    async isVisible() { return uploadingVisible; },
+  };
+  const dialog = {
+    getByText() { return uploadingIndicator; },
+    locator() { return uploadingIndicator; },
+  };
+  const page = {
+    async waitForTimeout() {
+      polls += 1;
+      uploadingVisible = false;
+    },
+  };
+
+  const result = await waitForFacebookVideoUploadCompletion(dialog, page, {}, { timeoutMs: 100, pollMs: 10 });
+
+  assert.deepEqual(result, { completed: true, waited: true });
+  assert.equal(polls, 1);
+});
+
+test('Facebook video upload completion fails closed when Uploading remains visible', async () => {
+  const uploadingIndicator = {
+    first() { return this; },
+    async count() { return 1; },
+    async isVisible() { return true; },
+  };
+  const dialog = { getByText() { return uploadingIndicator; } };
+  const page = { async waitForTimeout() {} };
+
+  await assert.rejects(
+    () => waitForFacebookVideoUploadCompletion(dialog, page, {}, { timeoutMs: 0 }),
+    /still in progress.*refusing to click Post/i,
+  );
+});
+
+test('Facebook Post completion waits until the post/create page is left', async () => {
+  let currentUrl = 'https://www.facebook.com/post/create';
+  let polls = 0;
+  const page = {
+    url() { return currentUrl; },
+    async waitForTimeout() {
+      polls += 1;
+      currentUrl = 'https://www.facebook.com/';
+    },
+  };
+
+  const result = await waitForFacebookPostCreateExit(page, {}, { timeoutMs: 100, pollMs: 10 });
+
+  assert.deepEqual(result, { completed: true, waited: true });
+  assert.equal(polls, 1);
+});
+
+test('Facebook Post completion fails closed when post/create remains open', async () => {
+  const page = {
+    url() { return 'https://www.facebook.com/post/create'; },
+  };
+
+  await assert.rejects(
+    () => waitForFacebookPostCreateExit(page, {}, { timeoutMs: 0 }),
+    /did not leave \/post\/create.*refusing to report success/i,
+  );
 });
 
 test('missing Get WhatsApp messages control is skipped before video upload', async () => {
@@ -254,6 +324,8 @@ test('Facebook caption editor falls back to What\'s on your mind when the reel e
 test('Facebook video upload flow continues through caption and Post', async () => {
   const events = [];
   const waits = [];
+  let uploadingVisible = true;
+  let currentUrl = 'https://www.facebook.com/post/create';
   const editor = {
     value: '',
     async count() { return 1; },
@@ -278,7 +350,20 @@ test('Facebook video upload flow continues through caption and Post', async () =
   const postButton = {
     async count() { return 1; },
     async isVisible() { return true; },
-    async click() { events.push('post-click'); },
+    async click() {
+      assert.equal(uploadingVisible, false);
+      currentUrl = 'https://www.facebook.com/';
+      events.push('post-click');
+    },
+  };
+  const uploadingIndicator = {
+    first() { return this; },
+    async count() { return 1; },
+    async isVisible() { return uploadingVisible; },
+  };
+  const missingUploadingLocator = {
+    first() { return this; },
+    async count() { return 0; },
   };
   const dialog = {
     getByRole(_role, { name }) {
@@ -295,7 +380,9 @@ test('Facebook video upload flow continues through caption and Post', async () =
         },
       };
     },
+    getByText() { return uploadingIndicator; },
     locator(selector) {
+      if (selector.startsWith('text=')) return missingUploadingLocator;
       if (selector === 'input[type="file"]') return { last() { return fileInput; } };
       return {
         first() { return editor; },
@@ -311,7 +398,7 @@ test('Facebook video upload flow continues through caption and Post', async () =
     async click() { events.push('post-text-click'); },
   };
   const page = {
-    url() { return 'https://www.facebook.com/post/create'; },
+    url() { return currentUrl; },
     locator(selector) {
       if (selector === 'body') return dialog;
       if (selector.includes('button:visible') || selector.includes('has-text')) return postText;
@@ -325,7 +412,10 @@ test('Facebook video upload flow continues through caption and Post', async () =
       async up(key) { editor.value += key === 'A' ? 'A' : ''; },
       async type() {},
     },
-    async waitForTimeout(ms) { if (ms) waits.push(ms); },
+    async waitForTimeout(ms) {
+      if (ms) waits.push(ms);
+      if (ms === 250) uploadingVisible = false;
+    },
   };
 
   const result = await require('../src/group-post').runFacebookPostSequence({
@@ -352,7 +442,7 @@ test('Facebook video upload flow continues through caption and Post', async () =
   assert.equal(events.includes('caption-editor-click'), true);
   assert.equal(events.includes('caption-fill'), true);
   assert.equal(events.includes('post-click'), true);
-  assert.deepEqual(waits, [1000, 1000, 1000, 1000, 1000, 1000]);
+  assert.deepEqual(waits, [1000, 1000, 1000, 1000, 1000, 250, 1000]);
 
 });
 

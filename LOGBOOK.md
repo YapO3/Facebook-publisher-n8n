@@ -7904,6 +7904,25 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Rollback steps: Remove the local `.git` directory only if the user explicitly requests undoing this initialization; restore `LOGBOOK.md` from `backups/LB-20261130-020-before/` if needed. Do not remove project files or data.
 - Related entries / follow-up: `LB-20261130-019`; reconcile the unrelated `README.md` remote baseline and decide whether to create a safe initial commit for the project files. Do not force push.
 
+## LB-20261130-021 — Wait for Facebook video completion before reporting Post success
+
+- Date/time: 2026-11-30 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: 用户要求 Facebook 在点击最终 `Post` 前等待视频上传界面中的 `Uploading` 状态消失，并要求 personal `/post/create` 页面离开后才算发布成功。
+- Feature ID / rule IDs: `publish.group`; `publish.group.upload-sequence`; `publish.group.video-upload-completion`; `publish.group.post-completion`; `project.logbook`
+- Baseline / rollback point: Git `a8e62c6` (`HEAD` and `origin/main`) after the formal source baseline was established; local pre-edit snapshot remains under ignored `backups/LB-20261130-021-before/`.
+- Changed files/directories: `src/group-post.js`, `tests/group-post-button.test.js`, `CODE_RULES.md`, this Logbook and `backups/LB-20261130-021-before/`.
+- Added or changed: Added bounded polling of the current Facebook composer for a visible `Uploading` indicator before a live video `Post` click, with cancellation/pause checks and fail-closed timeout behavior. After a personal `Post` click, the active flow now waits until the page leaves `/post/create` before returning `posted`; remaining on that URL fails closed. Added regression coverage and updated the rule index.
+- Removed: None.
+- Keep: Current Account Window page, WhatsApp step, media input, caption read-back, Test Mode behavior, Post safety gate and existing Facebook cooldowns.
+- Remove candidates and conditions: None.
+- Data, database, API, compatibility, security and user impact: No database/API/schema change; no credentials, uploads or browser profile changes. Live video posts may wait longer before the final Facebook click, and personal posts are not reported successful until navigation leaves `/post/create`.
+- Validation performed: `node --check src/group-post.js`; focused `node --test tests/group-post-button.test.js` passed 18/18; full `node --test tests/*.test.js` passed 160/160. Tests cover visible `Uploading` wait, upload timeout failure, `/post/create` exit wait, post-completion timeout failure and Post-click ordering.
+- Not verified / Needs confirmation: Live Facebook DOM timing and authorized live publishing remain unverified.
+- Rollback steps: Restore the four changed tracked files from Git commit `a8e62c6` with `git restore --source=a8e62c6 -- CODE_RULES.md LOGBOOK.md src/group-post.js tests/group-post-button.test.js`; restart the worker if runtime JavaScript is restored. No database rollback is expected.
+- Related entries / follow-up: `LB-20261130-018`; live Facebook verification remains a separate authorized manual check.
+
 ## LB-20261130-022 — Prepare formal source baseline for GitHub
 
 - Date/time: 2026-11-30 Asia/Kuala_Lumpur
