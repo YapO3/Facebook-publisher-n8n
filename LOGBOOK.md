@@ -8112,3 +8112,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: A separate mobile viewport check was not performed; no real Facebook or external publish action was planned.
 - Rollback steps: Restore the listed files from Git commit `396c05a97879dd43a133615f90f30ac352addc2e` or revert the final checkpoint commit; no data rollback is expected.
 - Related entries / follow-up: `LB-20261123-009`, `LB-20261201-003`.
+
+## LB-20261201-005 — Build beginner UI playbook in Lark Docs
+
+- Date/time: 2026-12-01 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: 用户要求基于当前最新系统，对每个生产页面采集整体截图，使用箭头等清晰标注按钮，并以列式、适合新手的步骤说明能做什么、不能做什么及操作方法，最终写入 Lark Docs。
+- Feature ID / rule IDs: `docs.lark-project-sync`; `ui.navigation-ia`; `project.logbook`
+- Baseline / rollback point: Git commit `9d4ed43` on `main`; `origin` is configured.
+- Changed files/directories: `docs/playbook-draft.xml`, `docs/playbook-assets/*.png` (45 referenced images including overall screenshots and single-focus arrow images), and this Logbook; existing Lark user manual `T4h1dpdaMoiRraxYNNVjOLIWpwb` received the new playbook section.
+- Added or changed: Added a 10-section beginner playbook appendix covering system boundaries, shared shell buttons, page inventory, core posting pages, TikTok/analytics pages, advanced tools, aliases/reference pages, the end-to-end beginner route, stop conditions and evidence/privacy notes. Uploaded the XML content to the existing Lark manual as revision `19` with `45` image blocks and no service warnings.
+- Removed: Temporary page metadata JSON files and the unused duplicate `settings.png` screenshot were removed after document verification. Redacted live-data areas in local screenshots before upload.
+- Keep: All application source, routes, APIs, database data, browser profiles, uploads, existing manual sections and current runtime behavior.
+- Remove candidates and conditions: Temporary or duplicate screenshot assets may be removed only after confirming the Lark document contains the uploaded copies; no application data may be removed.
+- Data, database, API, compatibility, security and user impact: Documentation-only; no publish, schedule mutation, account change, upload, database write or secret transmission was performed. Live account/group/history areas were redacted in the uploaded images; no `.env`, credential, token, cookie or browser-profile content was included.
+- Validation performed: Confirmed local runtime HTTP 200 on port `3011`; inspected current production/auxiliary HTML inventory and visible button labels; captured page screenshots through the browser; `lark-cli docs +script --command parse` passed with `status=passed`; Lark `docs +update --command append` returned `ok=true`, `result=success`, `warnings=[]`, revision `19`, and `45` image blocks; outline and keyword fetches confirmed sections 11–20 and image resources; all `45` XML image paths exist locally; temporary metadata JSON files are absent; `git diff --check` passed.
+- Not verified / Needs confirmation: Full modal-by-modal flows, login-gated Facebook/TikTok pages, responsive breakpoints, live external scheduler behavior and real Facebook/TikTok publishing were not executed. `poster-generator`, `auto-register` and some complex pages use a visible-viewport fallback rather than a full-page capture and are labeled accordingly.
+- Rollback steps: Use Lark document history to restore the previous revision if the appendix needs to be removed; remove the committed `docs/playbook-assets/` and `docs/playbook-draft.xml` paths only through a later explicit checkpoint. No application or database rollback is expected.
+- Related entries / follow-up: `LB-20261201-004`; Lark manual URL: `https://sjpuh3sxr622.jp.larksuite.com/docx/T4h1dpdaMoiRraxYNNVjOLIWpwb`.
