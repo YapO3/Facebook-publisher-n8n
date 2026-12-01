@@ -3964,17 +3964,17 @@ Verify both publisher modes mount the same remaining controls, the three timing 
 
 ### 功能用途
 
-Provide the shared page-level module tabs for the static control-panel pages. The active shell has no sidebar.
+Provide the shared sidebar and page-level module tabs for the static control-panel pages.
 
 ### 必须保留
 
 - Preserve every existing page URL, page-specific script, API call, task queue, History semantics, Account Window routing and security guard.
-- Keep only `Schedule` as the visible shared top-level entry. The shared navigation controller must keep an explicit policy registry with `schedule-post.html` marked `visible` and every other page, including the retired `settings.html` and legacy `index.html` Overview entries, marked `unused` for future maintenance.
+- Keep the explicit policy registry synchronized with the visible shared Sidebar. The visible entries are `schedule-post.html`, `accounts_setup.html`, `content-library.html`, `publisher.html`, `social-publisher.html`, `schedule.html`, `history.html`, `report.html` and `auto-join-groups.html`; legacy `settings.html` and `index.html` Overview remain `unused` compatibility routes.
 - Opening the project root or the legacy `index.html` must land on `schedule-post.html`; the legacy index remains a redirect alias and must not render the former Overview page.
 - The retired global `settings.html` URL must land on `schedule-post.html` and must not render the former Settings page. Keep `tiktok-settings.html`, the Schedule-internal settings surface, Settings APIs and persisted settings data because they serve the Schedule configuration flow.
 - Pages marked `unused` must remain directly accessible through their existing URLs and shell routes until a separate feature-removal request completes dependency review and receives explicit approval. Their page-specific scripts, APIs, task queues, History semantics, Account Window routing, security guards and data must not be deleted or disabled by this navigation change.
 - Keep legacy pages usable directly; tab state may be represented by the `tab` query parameter and must survive refresh and browser navigation.
-- Expose `aria-selected` and keyboard focus on internal Tabs. Do not render a Sidebar, sidebar rail, sidebar collapse action or sidebar-specific page search action.
+- Expose `aria-selected` and keyboard focus on internal Tabs. Render the shared Sidebar with active-state highlighting, keyboard-accessible page buttons and the existing 70px desktop rail collapse behavior.
 - Existing Settings API and storage semantics must not change. The former global Settings tabs and partial remain retained as inactive implementation files until a separate feature-removal review explicitly removes their underlying controls.
 
 ### 修改限制
@@ -3989,18 +3989,18 @@ Provide the shared page-level module tabs for the static control-panel pages. Th
 
 ### 修改后检查
 
-- Run syntax checks for `public/js/loader.js`, `public/js/navigation.js` and `public/js/shell-router.js`, then run the existing Node test suite. Verify `/`, `/index.html` and the retired `/settings.html` land on `schedule-post.html`; verify the shared topbar renders only Schedule and no Overview/Homepage content; verify `tiktok-settings.html` remains directly reachable for Schedule configuration.
-- Static-check the active/unused policy, all legacy mappings and tab attributes; manually inspect full-width desktop/mobile, light/dark, keyboard and refresh/back-forward behavior when a local server/browser is available.
+- Run syntax checks for `public/js/loader.js`, `public/js/navigation.js`, `public/js/theme.js`, `public/js/theme-preload.js` and `public/js/shell-router.js`, then run the existing Node test suite. Verify the shared Sidebar renders the 9 visible entries with `schedule-post.html` as the canonical Schedule Post entry; verify `/`, `/index.html` and the retired `/settings.html` still land on `schedule-post.html`; verify `tiktok-settings.html` remains directly reachable for Schedule configuration.
+- Static-check the active/unused policy, all legacy mappings and tab attributes; manually inspect full-width desktop/mobile, light/dark, keyboard, rail, active-state and refresh/back-forward behavior when a local server/browser is available.
 
 ## [RULE: ui.sidebar-addition-auto-join]
 
 ### 功能用途
 
-保留历史 `ADDITION` / `Auto Join Groups` 导航规则的可追溯说明；当前 Navigator 已按用户最新要求将该入口标记为 `unused`，不再显示。
+在共享 Sidebar 的 `Advanced Tools` 区域保留 `Auto Join Groups` 导航，并保留历史 `ADDITION` 规则的可追溯说明。
 
 ### 必须保留
 
-- 不在可见 Sidebar 中显示 `ADDITION` 或 `Auto Join Groups`。
+- 在可见 Sidebar 中显示 `Auto Join Groups`；不再使用旧的 `ADDITION` 文案作为分组标题。
 - `auto-join-groups.html`、`data-nav-tab="auto-join"` 和现有 `goPage`/shared shell 直接路由继续保留，除非未来另有明确的 feature-removal 请求。
 - Auto Join Groups 页面、插件资源、独立 `plugins/advanced-tools/data/auto-join-groups.db`、账号身份检查和安全暂停流程保持不变。
 - 保留直接 URL 访问、插件数据、active-state 机制、rail collapse 和移动布局。
@@ -4013,7 +4013,7 @@ Provide the shared page-level module tabs for the static control-panel pages. Th
 ### 依赖与检查
 
 - 依赖：`public/partials/sidebar.html`、`public/js/navigation.js`、`public/js/shell-router.js`、`plugins/advanced-tools/public/auto-join-groups.html` 和现有 Auto Join 插件资源。
-- 修改后运行 Sidebar 静态回归测试、`node --check public/js/navigation.js`、`node --check public/js/shell-router.js`，并在本地 HTTP 页面检查三项 active entry、展开/rail、active state 与 Auto Join 直接路由仍可加载。
+- 修改后运行 Sidebar 静态回归测试、`node --check public/js/navigation.js`、`node --check public/js/theme.js`、`node --check public/js/shell-router.js`，并在本地 HTTP 页面检查 9 项 active entry、展开/rail、active state 与 Auto Join 直接路由仍可加载。
 
 ## [RULE: auto-register.test-tool]
 

@@ -394,7 +394,7 @@ test('TikTok flow reloads a stale upload page before looking for media controls'
   }
 });
 
-test('Social Post stays directly routable while remaining unused in the visible Navigator', () => {
+test('Social Post stays directly routable and visible in the restored Sidebar', () => {
   const sidebar = fs.readFileSync(path.join(__dirname, '..', 'public', 'partials', 'sidebar.html'), 'utf8');
   const publish = fs.readFileSync(path.join(__dirname, '..', 'public', 'partials', 'publish.html'), 'utf8');
   const router = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'shell-router.js'), 'utf8');
@@ -402,7 +402,7 @@ test('Social Post stays directly routable while remaining unused in the visible 
   const page = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'social-publisher.js'), 'utf8');
   const pageShell = fs.readFileSync(path.join(__dirname, '..', 'public', 'social-publisher.html'), 'utf8');
   const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
-  assert.doesNotMatch(sidebar, /data-nav-url="social-publisher\.html"/);
+  assert.match(sidebar, /data-nav-url="social-publisher\.html"/);
   assert.match(publish, /goPage\('social-publisher\.html'\)/);
   assert.match(router, /social-publisher\.html/);
   assert.match(pageShell, /data-modals="partials\/modals\.html"/);

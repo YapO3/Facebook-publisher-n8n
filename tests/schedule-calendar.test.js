@@ -128,13 +128,14 @@ test('Schedule Post has a canonical route and preserves the legacy Schedule cont
   assert.match(page, /data-cards="partials\/schedule\.html"/);
   assert.match(page, /data-modals="partials\/modals\.html partials\/tiktok-post\.html(?: partials\/social-ai-modal\.html)?"/);
   assert.match(page, /js\/theme\.js js\/tiktok-post\.js/);
-  assert.doesNotMatch(sidebar, /data-nav-url/);
+  assert.match(sidebar, /data-nav-url="schedule-post\.html"/);
+  assert.doesNotMatch(sidebar, /data-nav-url="tiktok-post\.html"/);
   assert.match(navigation, /'schedule-post\.html': \{ module: 'queue', tab: 'schedule-post', title: 'Schedule Post' \}/);
   assert.match(navigation, /'tiktok-post\.html': \{ module: 'queue', tab: 'schedule-post', title: 'Schedule Post' \}/);
   assert.match(router, /'schedule\.html', 'schedule-post\.html', 'tiktok-post\.html'/);
   assert.match(router, /'tiktok-post\.html': \['setSchedulePageTitle', 'mountTikTokPost', 'loadTaskControl', 'loadSchedules', 'loadTimeline'\]/);
   assert.match(title, /function setSchedulePageTitle\(\)/);
-  assert.match(theme, /'Schedule', 'schedule-post\.html'/);
+  assert.match(theme, /'Schedule Post', 'schedule-post\.html'/);
   assert.match(settingsPartial, /id="tiktokSkipContentCheckLite"[^>]*onchange="syncTikTokPostSettingsForm\(this\.checked\)"/);
   assert.match(settingsPartial, /id="tiktokContentCheckWaitSec"/);
   assert.match(settingsPartial, /id="tiktokContentCheckTimeoutHelp"/);

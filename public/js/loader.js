@@ -55,6 +55,7 @@ window.goPage = window.goPage || function (url) {
   };
 
   await Promise.all([
+    fill('slot-sidebar', document.body.dataset.sidebar),
     fill('slot-top', document.body.dataset.top),
     fill('slot-cards', document.body.dataset.cards),
     fill('slot-modals', document.body.dataset.modals)

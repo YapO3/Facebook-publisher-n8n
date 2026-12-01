@@ -53,18 +53,16 @@ body[data-page] .main-area,
   margin-left: 0;
 }
 
-/* [RULE: ui.navigation-ia] The active web shell has no sidebar or rail. */
-#slot-sidebar { display: none !important; }
 body[data-page] .main-area,
 body.rail[data-page] .main-area,
 body.rail .main-area,
-.main-area { width: 100%; max-width: none !important; margin-left: 0; margin-right: 0; }
+.main-area { width: calc(100% - 240px); max-width: none !important; margin-left: 240px; margin-right: 0; }
 
 /* [RULE: ui.sidebar-rail] */
 body.rail[data-page] .main-area,
 body.rail .main-area {
-  width: 100%;
-  margin-left: 0;
+  width: calc(100% - 70px);
+  margin-left: 70px;
   margin-right: 0;
 }
 

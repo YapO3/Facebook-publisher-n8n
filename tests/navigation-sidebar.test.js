@@ -6,21 +6,30 @@ const assert = require('node:assert/strict');
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('shared Sidebar is retired from the active shell', () => {
+test('shared Sidebar restores the nine retained page entries', () => {
   const sidebar = read('public/partials/sidebar.html');
-  assert.doesNotMatch(sidebar, /data-nav-url|side-nav|toggleRail|aria-label="Application sidebar"/);
+  const entries = [...sidebar.matchAll(/data-nav-url="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(entries, [
+    'schedule-post.html', 'accounts_setup.html', 'content-library.html', 'publisher.html',
+    'social-publisher.html', 'schedule.html', 'history.html', 'report.html', 'auto-join-groups.html'
+  ]);
+  assert.match(sidebar, /onclick="toggleRail\(\)"/);
+  assert.match(sidebar, /aria-label="Application sidebar"/);
 });
 
-test('only Schedule is visible while legacy routes remain registered', () => {
+test('retained Sidebar pages are visible while legacy routes remain registered', () => {
   const navigation = read('public/js/navigation.js');
   const shellRouter = read('public/js/shell-router.js');
   const topbar = read('public/partials/topbar.html');
+  const visibleBlock = navigation.slice(navigation.indexOf('visible:'), navigation.indexOf('unused:'));
 
-  assert.match(navigation, /visible:\s*Object\.freeze\(\['schedule-post\.html'\]\)/);
+  for (const page of [
+    'schedule-post.html', 'accounts_setup.html', 'content-library.html', 'publisher.html',
+    'social-publisher.html', 'schedule.html', 'history.html', 'report.html', 'auto-join-groups.html'
+  ]) assert.match(visibleBlock, new RegExp(page.replace('.', '\\.' )));
   assert.match(navigation, /'settings\.html'/);
   assert.match(navigation, /'index\.html'/);
-  assert.match(navigation, /'auto-join-groups\.html'/);
-  assert.match(navigation, /Legacy ADDITION navigation is inactive/);
+  assert.match(navigation, /Auto Join remains a visible Advanced Tools entry/);
   assert.match(topbar, /data-primary-navigation/);
   assert.match(topbar, /data-nav-url="schedule-post\.html"/);
   assert.doesNotMatch(topbar, /data-nav-url="settings\.html"/);
@@ -32,8 +41,10 @@ test('only Schedule is visible while legacy routes remain registered', () => {
 test('global page search is limited to the active Navigator pages', () => {
   const theme = read('public/js/theme.js');
   const pagesBlock = theme.slice(theme.indexOf('const PAGES = ['), theme.indexOf('];', theme.indexOf('const PAGES = [')) + 2);
-  assert.match(pagesBlock, /Schedule.*schedule-post\.html/);
-  assert.doesNotMatch(pagesBlock, /Overview|Account Setup|TikTok Post|Content Library|Posting|Scheduled|History|Insights|Auto Join/);
+  for (const label of ['Schedule Post', 'Account Setup', 'Content Library', 'Posting', 'Social Post', 'Scheduled', 'History', 'Insights', 'Auto Join Groups']) {
+    assert.match(pagesBlock, new RegExp(label));
+  }
+  assert.doesNotMatch(pagesBlock, /Overview|TikTok Post/);
 });
 
 test('index is a Schedule compatibility redirect', () => {

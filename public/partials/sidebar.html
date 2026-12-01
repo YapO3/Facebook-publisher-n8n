@@ -1,1 +1,33 @@
-<!-- Sidebar navigation was retired. Keep this compatibility partial empty so legacy pages can still load safely. -->
+<link rel="stylesheet" href="css/design-v2-shell.css">
+<link rel="stylesheet" href="css/reference-ui.css">
+
+<!-- [RULE: ui.navigation-ia] Restore the shared navigation for the retained page surfaces. -->
+<aside class="sidebar design-v2-sidebar" aria-label="Application sidebar">
+  <div class="side-logo" aria-label="FB Publisher SnapPost Ver">
+    <span class="brand-mark" data-icon="monitor" data-size="24"></span>
+    <span class="txt">FB Publisher SnapPost Ver</span>
+  </div>
+
+  <nav class="side-nav" aria-label="Main navigation">
+    <div class="side-menu-label">Workspace</div>
+    <button type="button" class="side-nav-item" data-nav-url="schedule-post.html" aria-label="Schedule Post" onclick="goPage('schedule-post.html')"><span data-icon="calendar"></span><span class="txt">Schedule Post</span></button>
+    <button type="button" class="side-nav-item" data-nav-url="accounts_setup.html" data-nav-tab="accounts-setup" aria-label="Account Setup" onclick="goPage('accounts_setup.html')"><span data-icon="user"></span><span class="txt">Account Setup</span></button>
+    <button type="button" class="side-nav-item" data-nav-url="content-library.html" data-nav-module="content-library" aria-label="Content Library" onclick="goPage('content-library.html')"><span data-icon="folder"></span><span class="txt">Content Library</span></button>
+
+    <div class="side-menu-label">Publishing</div>
+    <button type="button" class="side-nav-item" data-nav-url="publisher.html" data-nav-module="create-post" aria-label="Posting" onclick="goPage('publisher.html')"><span data-icon="pencil"></span><span class="txt">Posting</span></button>
+    <button type="button" class="side-nav-item" data-nav-url="social-publisher.html" data-nav-module="social-publisher" aria-label="Social Post" onclick="goPage('social-publisher.html')"><span data-icon="globe"></span><span class="txt">Social Post</span></button>
+    <button type="button" class="side-nav-item" data-nav-url="schedule.html" data-nav-tab="scheduled" aria-label="Scheduled" onclick="goPage('schedule.html')"><span data-icon="calendar"></span><span class="txt">Scheduled</span></button>
+
+    <div class="side-menu-label">History</div>
+    <button type="button" class="side-nav-item" data-nav-url="history.html" data-nav-tab="history" aria-label="History" onclick="goPage('history.html')"><span data-icon="clock"></span><span class="txt">History</span></button>
+    <button type="button" class="side-nav-item" data-nav-url="report.html" data-nav-tab="insights" aria-label="Insights" onclick="goPage('report.html')"><span data-icon="board"></span><span class="txt">Insights</span></button>
+
+    <!-- [RULE: ui.sidebar-addition-auto-join] -->
+    <div class="side-menu-label">Advanced Tools</div>
+    <button type="button" class="side-nav-item" data-nav-url="auto-join-groups.html" data-nav-tab="auto-join" aria-label="Auto Join Groups" onclick="goPage('auto-join-groups.html')"><span data-icon="users"></span><span class="txt">Auto Join Groups</span></button>
+    <button type="button" class="side-nav-item side-nav-collapse" aria-label="Collapse sidebar" title="Collapse sidebar" onclick="toggleRail()"><span data-icon="chevronLeft"></span><span class="txt">Collapse</span></button>
+  </nav>
+
+  <div class="side-foot"><span class="side-ver">v2.0</span></div>
+</aside>

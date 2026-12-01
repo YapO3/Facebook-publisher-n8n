@@ -8093,3 +8093,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Separate browser measurements at the 960px and 560px responsive breakpoints were not run. No real TikTok/Facebook upload or publish was triggered.
 - Rollback steps: Restore the changed files from Git commit `96741b1b3663453ef11d0c6559c84662398e566d` or revert the final checkpoint commit; no data rollback is expected.
 - Related entries / follow-up: `LB-20261201-002`; checkpoint commit and push results will be reported in the final handoff.
+
+## LB-20261201-004 — Restore shared sidebar navigation
+
+- Date/time: 2026-12-01 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: 用户要求恢复 sidebar，并把保留的 9 个页面入口放回，其中包含当前正式入口 `schedule-post.html`。
+- Feature ID / rule IDs: `ui.navigation-ia`; `ui.sidebar-rail`; `ui.sidebar-addition-auto-join`; `project.logbook`
+- Baseline / rollback point: Git commit `396c05a97879dd43a133615f90f30ac352addc2e` on `main`; `origin` is configured.
+- Changed files/directories: Planned `public/partials/sidebar.html`, `public/js/loader.js`, `public/js/navigation.js`, `public/js/theme.js`, `public/js/theme-preload.js`, `public/css/sidebar.css`, `CODE_RULES.md`, `tests/navigation-sidebar.test.js`, `tests/schedule-calendar.test.js`, `tests/social-publishing.test.js` and this Logbook.
+- Added or changed: Restore the shared sidebar with 9 requested page entries, restore saved rail behavior and desktop/mobile layout offsets, and keep legacy URLs and page-specific controllers unchanged.
+- Removed: None.
+- Keep: `schedule-post.html` as the canonical Schedule Post entry, existing shell router, topbar Schedule link, direct legacy routes, page scripts, APIs, tasks, History, Account Window and Auto Join safety behavior.
+- Remove candidates and conditions: None.
+- Data, database, API, compatibility, security and user impact: Navigation and shell presentation only; no database, credentials, uploads, browser profiles, API contracts or publishing behavior should change.
+- Validation performed: `node --check public/js/loader.js`; `node --check public/js/navigation.js`; `node --check public/js/theme.js`; `node --check public/js/theme-preload.js`; `node --check public/js/shell-router.js`; focused navigation/schedule tests passed 12/12; full `node --test (Get-ChildItem tests\\*.test.js).FullName` passed 163/163; `git diff --check` passed. Read-only HTTP check returned `/partials/sidebar.html` HTTP 200 with all 9 entries. Browser-checked `schedule-post.html`: sidebar rendered all 9 entries, Schedule Post was active, rail collapsed to icon-only and expanded with labels, Content Library navigated through the shared shell, and Auto Join Groups loaded with its active state; no publish or Auto Join run was started.
+- Not verified / Needs confirmation: A separate mobile viewport check was not performed; no real Facebook or external publish action was planned.
+- Rollback steps: Restore the listed files from Git commit `396c05a97879dd43a133615f90f30ac352addc2e` or revert the final checkpoint commit; no data rollback is expected.
+- Related entries / follow-up: `LB-20261123-009`, `LB-20261201-003`.

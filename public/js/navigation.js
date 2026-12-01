@@ -4,15 +4,17 @@
   'use strict';
 
   // [RULE: ui.navigation-ia]
-  // Schedule Post is the single primary surface. Legacy pages remain directly
-  // routable for compatibility but are not exposed as active navigation.
+  // Keep the retained page surfaces visible in the shared sidebar. Legacy pages
+  // remain directly routable for compatibility but are not exposed as active navigation.
   const NAVIGATION_POLICY = Object.freeze({
-    visible: Object.freeze(['schedule-post.html']),
+    visible: Object.freeze([
+      'schedule-post.html', 'accounts_setup.html', 'content-library.html', 'publisher.html',
+      'social-publisher.html', 'schedule.html', 'history.html', 'report.html', 'auto-join-groups.html'
+    ]),
     unused: Object.freeze([
-      'index.html', 'publisher.html', 'marketplace.html', 'drafts.html', 'schedule.html', 'tiktok-post.html', 'tiktok-settings.html',
-      'history.html', 'report.html', 'marketplace-insights.html', 'compare-data.html', 'plan-publish-data.html',
-      'accounts.html', 'account-windows.html', 'groups.html', 'content-library.html', 'auto-join-groups.html',
-      'social-publisher.html', 'list.html', 'poster-store.html', 'poster-generator.html', 'settings.html'
+      'index.html', 'marketplace.html', 'drafts.html', 'tiktok-post.html', 'tiktok-settings.html',
+      'marketplace-insights.html', 'compare-data.html', 'plan-publish-data.html', 'accounts.html',
+      'account-windows.html', 'groups.html', 'list.html', 'poster-store.html', 'poster-generator.html', 'settings.html'
     ])
   });
 
@@ -23,7 +25,7 @@
   });
 
   // [RULE: ui.sidebar-addition-auto-join]
-  // Legacy ADDITION navigation is inactive; the Auto Join page remains direct-routable.
+  // Auto Join remains a visible Advanced Tools entry and direct-routable page.
 
   const TAB_CONFIG = {
     'create-post': [
@@ -65,6 +67,8 @@
     'accounts_setup.html': { module: 'account-setup', tab: 'accounts-setup', title: 'Account Setup' },
     'account-windows.html': { module: 'manage', tab: 'account-windows', title: 'Account Windows' },
     'groups.html': { module: 'manage', tab: 'groups', title: 'Group Management' },
+    'content-library.html': { module: 'content-library', tab: 'content-library', title: 'Content Library' },
+    'social-publisher.html': { module: 'social-publisher', tab: 'social-publisher', title: 'Social Post' },
     'auto-join-groups.html': { module: 'advanced-tools', tab: 'auto-join', title: 'Auto Join Groups' },
     'list.html': { module: 'advanced-tools', tab: 'motor-list', title: 'Motorcycle List' },
     'poster-store.html': { module: 'advanced-tools', tab: 'poster-store', title: 'Poster Store' },
@@ -128,7 +132,9 @@
     const info = PAGE_INFO[currentFile()];
     if (item.dataset.navModule) return item.dataset.navModule === info?.module;
     const target = String(item.dataset.navUrl || '').split('?')[0];
-    const samePage = target === currentFile() || (currentFile() === 'tiktok-settings.html' && target === 'tiktok-post.html');
+    const samePage = target === currentFile()
+      || (['tiktok-post.html', 'tiktok-settings.html'].includes(currentFile()) && target === 'schedule-post.html')
+      || (currentFile() === 'tiktok-settings.html' && target === 'tiktok-post.html');
     if (!samePage) return false;
     const itemTab = item.dataset.navTab;
     return !itemTab || itemTab === readTab();
