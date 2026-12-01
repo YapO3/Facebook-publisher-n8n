@@ -8169,3 +8169,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: The application pages and external publishing were not run because this request changes documentation scope only; local unused image files remain as recoverable historical assets and are not referenced by the revised playbook.
 - Rollback steps: Restore `docs/playbook-revision.xml` from baseline commit `03a95df7a1d07e216fbb8e29183b8eb0607bcc80` or revert the final checkpoint commit; restore the previous Lark appendix through document history (revision `40`) if needed. No application or database rollback is expected.
 - Related entries / follow-up: `LB-20261201-006`; final Git checkpoint commit and push are reported in the handoff.
+
+## LB-20261201-008 — Create a simpler beginner manual as a new Lark Doc
+
+- Date/time: 2026-12-01 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: 用户要求不要继续修改旧手册，重新创建一份新 Docs；内容只分为首次设置、开始使用和其余页面功能，并用截图帮助新手理解。
+- Feature ID / rule IDs: `docs.lark-project-sync`; `project.logbook`
+- Baseline / rollback point: Git commit `e07b30e78c68ff27456546309ff242f8d7f1e951` on `main`; `origin` is configured.
+- Changed files/directories: `draft_01a5da53_folder/draft.xml` was used as a temporary release candidate and moved to `C:\Users\User\AppData\Local\Temp\fb-publisher-new-manual-draft-20261201\draft_01a5da53_folder` after creation; this Logbook; and new Lark Doc `Iwo0dfV18osXIUxi9CmjBZrrppe`.
+- Added or changed: Created `FB Publisher n8n｜新手操作手册` as a separate Lark Doc with three beginner sections: first setup, how to start, and other page functions. Used three-column step tables, page-context screenshots, single-control step/checkpoint photos, and explicit can/cannot boundaries. Applied the evidence-quality knowledge rule that each screenshot must prove a specific UI point and that screenshots do not prove backend or final external success by themselves.
+- Removed: None from application source or existing Lark documents.
+- Keep: Existing canonical manual, all application behavior, routes, data, uploads and screenshot assets.
+- Remove candidates and conditions: The temporary draft workspace was moved to the recoverable Temp archive after creation; do not remove source screenshots.
+- Data/API/security/user impact: Documentation-only; no publishing, account mutation, schedule mutation or secret transmission intended.
+- Validation performed: `lark-cli docs +script --command parse` passed; release candidate contained 88 image references (83 unique), all local references existed; Lark creation returned `ok=true`, revision `12`, and 88 image blocks; full/outline/keyword fetches succeeded; outline contains the three requested sections, 21 page sections and a final checklist; excluded page keyword fetch returned empty; the temporary draft workspace was moved out of the project after verification.
+- Not verified / Needs confirmation: This task did not execute a real Facebook/TikTok publish, account login, schedule mutation or responsive visual review. Existing screenshots remain evidence of UI layout at capture time, not proof of current external account state.
+- Rollback steps: Use the new Lark document's history or delete only the new document if the user requests it; restore the prior local state from Git commit `e07b30e78c68ff27456546309ff242f8d7f1e951` if necessary. The recoverable draft archive is `C:\Users\User\AppData\Local\Temp\fb-publisher-new-manual-draft-20261201\draft_01a5da53_folder`. No application or database rollback is expected.
+- Related entries / follow-up: `LB-20261201-007`; `C:\Users\User\Documents\Obsidian\知识仓库\knowledge\截图证据与报告质量.md`; new Lark Doc URL: `https://sjpuh3sxr622.jp.larksuite.com/docx/Iwo0dfV18osXIUxi9CmjBZrrppe`.
