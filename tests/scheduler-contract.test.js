@@ -89,18 +89,18 @@ test('n8n copy defaults its npm start entrypoint to isolated external mode', () 
 });
 
 test('external workflow sends Loop Schedules loop output to Dispatch Schedule', () => {
-  const workflowPath = 'C:\\Users\\User\\Documents\\ChatGPT\\n8n\\workflows\\fb-publisher-schedule-external.json';
+  const workflowPath = path.join(__dirname, '..', 'n8n', 'workflows', 'fb-publisher-schedule-external.json');
   const workflow = JSON.parse(fs.readFileSync(workflowPath, 'utf8'));
   const outputs = workflow.connections['Loop Schedules'].main;
   assert.deepEqual(outputs[0], [], 'done output must not dispatch a schedule');
   assert.equal(outputs[1][0].node, 'Dispatch Schedule', 'loop output must dispatch each schedule');
 });
 
-test('external workflow checks due schedules without minute-scale trigger delay', () => {
-  const workflowPath = 'C:\\Users\\User\\Documents\\ChatGPT\\n8n\\workflows\\fb-publisher-schedule-external.json';
+test('external workflow checks due schedules with a bounded five-second trigger interval', () => {
+  const workflowPath = path.join(__dirname, '..', 'n8n', 'workflows', 'fb-publisher-schedule-external.json');
   const workflow = JSON.parse(fs.readFileSync(workflowPath, 'utf8'));
   const trigger = workflow.nodes.find(node => node.name === 'Schedule Trigger');
-  assert.deepEqual(trigger?.parameters?.rule?.interval, [{ field: 'seconds', secondsInterval: 1 }]);
+  assert.deepEqual(trigger?.parameters?.rule?.interval, [{ field: 'seconds', secondsInterval: 5 }]);
 });
 
 test('external scheduler does not hold the trigger on a long polling loop', () => {

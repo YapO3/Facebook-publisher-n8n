@@ -8036,3 +8036,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Live n8n provider output and live Facebook/TikTok publishing remain unverified.
 - Rollback steps: Restore the changed source/rules/tests from Git commit `8c16d33631ab188e24ac1e05fa9f82b8ddd97d0d` or revert the final checkpoint commit; no database rollback is expected.
 - Related entries / follow-up: `LB-20261130-026`; checkpoint commit and push results are recorded after final verification.
+
+## LB-20261201-001 — Reduce external scheduler trigger pressure
+
+- Date/time: 2026-12-01 09:26:15 +08:00 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: 用户报告 Schedule 到达 `runAt` 后仍停留在 `Pending · Waiting for scheduler`。现场证据显示外部 n8n scheduler 在 1 秒持久化触发模式下出现长时间 execution gap；需要降低触发压力并保留到期 Schedule 的及时 dispatch。
+- Feature ID / rule IDs: `schedule.external-dispatch`; `local-database.authority`; `project.logbook`
+- Baseline / rollback point: Git commit `462d257ec9df0ff0ecf29b9a37d661822e2f0a10` on `main`; `origin` is configured.
+- Changed files/directories: `n8n/workflows/fb-publisher-schedule-external.json`, `tests/scheduler-contract.test.js`, `CODE_RULES.md` and this Logbook. The active n8n workflow `XOW6EaT5WiPxdIc8` was also updated and published through its existing n8n UI.
+- Added or changed: Changed the source and active n8n Schedule Trigger from 1 second to 5 seconds, added a regression contract test, and synchronized the external-dispatch rule. The contract test now reads the authoritative workflow inside this checkout instead of a stale external copy. Node.js claim, task queue, Playwright publishing, retry and recovery behavior remain unchanged.
+- Removed: None.
+- Keep: MySQL `fb_publisher_n8n` authority, scheduler secret, due/dispatch/status route shapes, atomic claim, no-duplicate behavior, Account Window and Facebook Playwright publishing.
+- Remove candidates and conditions: None.
+- Data, database, API, compatibility, security and user impact: No schema, API, credential, browser-profile or user-content change. Due detection may take up to one 5-second trigger cycle, while reducing durable n8n scheduler task creation and recovery pressure.
+- Validation performed: Diagnosis used read-only runtime, n8n execution, n8n SQLite scheduler metadata and Schedule status checks. The regression test was first run red against the old 1-second source, then scheduler contract tests passed 13/13; workflow tests passed 2/2; `node --check server.js`; `node --check src/schedule-claim.js`; full `node --test tests/*.test.js` passed 162/162. The published live n8n workflow read back as active with trigger interval 5 seconds and scheduled job `intervalSeconds=5`. No new Facebook post was triggered.
+- Not verified / Needs confirmation: A new end-to-end Facebook publish after the scheduler change remains unverified because it would create external content. The diagnosis observed the two reported schedules eventually finish after the prior scheduler recovered; it does not prove a new post will always succeed under every Facebook/browser state.
+- Rollback steps: Restore the listed source/rule/test files from Git commit `462d257ec9df0ff0ecf29b9a37d661822e2f0a10`, then restore the active n8n trigger interval to 1 second through the n8n workflow editor if rollback is requested; no database rollback is expected.
+- Related entries / follow-up: `LB-20261130-027`; checkpoint commit and push results are reported in the final handoff.

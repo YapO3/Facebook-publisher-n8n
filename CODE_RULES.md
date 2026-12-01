@@ -2818,7 +2818,7 @@ Keep Schedule board cards in Small/compact mode. The former Schedule card-size s
 
 - `internal` 是默认模式，并保留现有 Node.js due-scan 行为。
 - `external` 必须关闭 Node.js due-scan timer，但不能关闭 Schedule API、task queue、Account Window、`runSchedule`、retry、stop、resume 或 recovery。
-  - External workflow 的 Schedule Trigger 使用 1 秒间隔检查到期任务，使到期 Schedule 通常在 3 秒内进入 Running；每次 n8n execution 只允许一次状态观察，Node.js 的原子 claim 仍是最终时序 authority。
+  - External workflow 的 Schedule Trigger 使用 5 秒间隔检查到期任务，使到期 Schedule 通常在一个触发周期内进入 Running；每次 n8n execution 只允许一次状态观察，Node.js 的原子 claim 仍是最终时序 authority。不要把该触发器降回 1 秒：n8n 使用持久化 scheduler 时，1 秒间隔会持续制造大量 durable scheduled tasks，并在本地恢复或负载波动时造成到期 dispatch gap。
 - Claim 只允许 `status='pending' AND runAt <= now`；重复请求不得创建第二个 scheduled task。
 - 带 `snapshot.extra.quickUploadNeedsManualTimeChange=true` 的 TikTok quick-upload 是人工改时间前的 Pending 例外：due 查询、external dispatch 和 internal due-scan 必须跳过它；`/schedules/reschedule` 设置未来时间时清除该标记。
 - `running` 且有 recovery marker 的 Schedule 必须继续等待显式 Resume，不得自动重播。
