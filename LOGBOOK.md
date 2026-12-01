@@ -8131,3 +8131,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Full modal-by-modal flows, login-gated Facebook/TikTok pages, responsive breakpoints, live external scheduler behavior and real Facebook/TikTok publishing were not executed. `poster-generator`, `auto-register` and some complex pages use a visible-viewport fallback rather than a full-page capture and are labeled accordingly.
 - Rollback steps: Use Lark document history to restore the previous revision if the appendix needs to be removed; remove the committed `docs/playbook-assets/` and `docs/playbook-draft.xml` paths only through a later explicit checkpoint. No application or database rollback is expected.
 - Related entries / follow-up: `LB-20261201-004`; Lark manual URL: `https://sjpuh3sxr622.jp.larksuite.com/docx/T4h1dpdaMoiRraxYNNVjOLIWpwb`.
+
+## LB-20261201-006 — Revise playbook to local step evidence
+
+- Date/time: 2026-12-01 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: 用户反馈长截图不需要完整页面，重点图不应使用遮挡内容的框，部分箭头没有对准，并要求每一个操作步骤与检查点都有对应照片。
+- Feature ID / rule IDs: `docs.lark-project-sync`; `ui.navigation-ia`; `project.logbook`
+- Baseline / rollback point: Git commit `c6c96852dda69dbcbf14ee706536ef12235424c9` on `main`; `origin` is configured.
+- Changed files/directories: `docs/playbook-revision.xml`, `docs/playbook-revision-assets/page-*.png` (26 page-local images), `docs/playbook-revision-assets/step-*.png` (68 step/checkpoint images) and this Logbook; existing Lark user manual `T4h1dpdaMoiRraxYNNVjOLIWpwb` was updated.
+- Added or changed: Re-cropped relevant UI regions, removed large privacy masks from teaching crops, aligned one arrow to one real control, and added photo evidence for each documented step/checkpoint. The corrected appendix replaced the previous screenshot appendix in Lark revision `40`.
+- Removed: Deleted the previous appendix blocks from Lark; moved 107 temporary raw/overall/tight capture files and the temporary capture script to `C:\Users\User\AppData\Local\Temp\fb-publisher-playbook-revision-intermediates-20261201` after verification; no application data removal.
+- Keep: Existing manual sections 1–10, application source, routes, APIs, database data, browser profiles, uploads and current runtime behavior.
+- Remove candidates and conditions: Old local screenshot assets may be replaced or removed only after the corrected Lark appendix is confirmed; do not remove app data or secrets.
+- Data/API/security/user impact: Documentation-only; no publish, schedule mutation, account change, upload, database write or secret transmission is intended. Screenshots must remain redacted without covering the UI control being taught.
+- Validation performed: `lark-cli docs +script --command parse` passed (`status=passed`, 100 image references before cleanup); Lark delete and append both returned `ok=true`, `result=success`, `warnings=[]`; final Lark revision `40` outline contains the revised sections 11–16 and keyword fetch confirmed the local-crop/arrow/step-photo instructions; final XML references `94` images and all exist locally (`26` page images + `68` step/checkpoint images); local runtime and page controls were captured from `localhost:3011`; temporary unreferenced sensitive focus image was moved to the temp archive.
+- Not verified / Needs confirmation: Full modal-by-modal flows, login-gated Facebook/TikTok actions, responsive breakpoints and real external publishing remain outside this documentation capture.
+- Rollback steps: Restore Lark document history to the pre-revision version; restore local assets/XML from the checkpoint commit `c6c96852dda69dbcbf14ee706536ef12235424c9` if necessary. No application or database rollback is expected.
+- Related entries / follow-up: `LB-20261201-005`; canonical Lark manual URL above.

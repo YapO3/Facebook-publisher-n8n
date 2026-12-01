@@ -1,0 +1,298 @@
+<title>FB Publisher n8n｜新手 UI Playbook 修订版</title>
+<p>检查日期：2026-12-01（Asia/Kuala_Lumpur）｜依据当前运行页面重新采集。阅读方式：页面图只保留与本节有关的区域；步骤图只标注一个控件；每个步骤和检查点后面都有对应照片。</p>
+<callout emoji="🧭" background-color="light-blue" border-color="blue"><p><b>这次修订的重点：</b>长页面不再整张塞进文档；不使用遮挡内容的大框；箭头只指向一个真实控件；照片不代表动作已经执行，仍要按照检查点判断结果。</p></callout>
+
+<h1 seq="auto">一、怎样使用这份 Playbook</h1>
+<table><thead><tr><th><p>图的类型</p></th><th><p>你会看到什么</p></th><th><p>新手应该怎样读</p></th></tr></thead><tbody>
+<tr><td><p>页面局部图</p></td><td><p>页面标题、导航和当前步骤需要的区域。</p></td><td><p>先确认自己是否在正确页面，不需要向下滚完整长页面。</p></td></tr>
+<tr><td><p>步骤照片</p></td><td><p>一个按钮或一个 tab，顶部有一条说明和一支箭头。</p></td><td><p>只做箭头指向的动作；不要把同一张图里的其他按钮当成当前步骤。</p></td></tr>
+<tr><td><p>检查点</p></td><td><p>表格中的“应该看到什么”。</p></td><td><p>看不到检查点就停止，不要连续重复点击或重新建立任务。</p></td></tr>
+</tbody></table>
+
+<h1 seq="auto">二、核心发布闭环</h1>
+
+<h2>Schedule Post｜查看排程与状态</h2>
+<img path="@./docs/playbook-revision-assets/page-schedule.png" width="760" caption="Schedule Post 相关区域：导航、Create Scheduled Post、暂停与清理入口"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>按钮/区域</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>Create Scheduled Post</p></td><td><p>需要建立新排程时进入向导。</p></td><td><p>进入内容/账号选择流程，而不是直接视为已发布。</p></td></tr>
+<tr><td><p>2</p></td><td><p>Add Facebook post</p></td><td><p>从当天排程区域快速新增 Facebook 任务。</p></td><td><p>新卡片应出现在 Pending 或对应日期区域。</p></td></tr>
+<tr><td><p>3</p></td><td><p>Today、月份箭头、状态卡片</p></td><td><p>切换日期并查看 Pending、Running、Finished、Failed/Stopped。</p></td><td><p>Pending 不是已发布；最终要到 History 核对。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>确认进入排程向导。</p><img path="@./docs/playbook-revision-assets/page-schedule.png" width="620" caption="步骤 1：Create Scheduled Post 位于页面顶部操作区"/>
+<p><b>步骤 2 照片：</b>点击 Add Facebook post。</p><img path="@./docs/playbook-revision-assets/step-schedule-add-facebook.png" width="620" caption="步骤 2：箭头只指向 Add Facebook post"/>
+<p><b>步骤 3 照片：</b>点击 Today 查看当天。</p><img path="@./docs/playbook-revision-assets/step-schedule-today.png" width="620" caption="步骤 3：箭头只指向 Today"/>
+
+<h2>Posting｜Facebook Group Post</h2>
+<img path="@./docs/playbook-revision-assets/page-posting.png" width="760" caption="Group Post 页面顶部：业务类型与三步向导"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>按钮/区域</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>1. Select Groups to Post</p></td><td><p>先选 Facebook account，再选择真正的群组。</p></td><td><p>账号和群组都显示正确；空选择不是全部群组。</p></td></tr>
+<tr><td><p>2</p></td><td><p>2. Select General Content</p></td><td><p>选择 Content Library 内容或填写文字/媒体。</p></td><td><p>标题、caption、媒体数量和顺序正确。</p></td></tr>
+<tr><td><p>3</p></td><td><p>3. Post Now / Save Schedule</p></td><td><p>选择立即进入队列或保存未来时间。</p></td><td><p>提交后回 Schedule 看状态，不只看 toast。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>先完成群组选择。</p><img path="@./docs/playbook-revision-assets/step-posting-step-groups.png" width="620" caption="步骤 1：箭头只指向 Select Groups to Post"/>
+<p><b>步骤 2 照片：</b>进入内容选择。</p><img path="@./docs/playbook-revision-assets/step-posting-step-content.png" width="620" caption="步骤 2：箭头只指向 Select General Content"/>
+<p><b>步骤 3 照片：</b>进入提交/排程。</p><img path="@./docs/playbook-revision-assets/step-posting-step-submit.png" width="620" caption="步骤 3：箭头只指向 Post Now / Save Schedule"/>
+
+<h2>Marketplace Post｜Facebook Marketplace listing</h2>
+<img path="@./docs/playbook-revision-assets/page-marketplace.png" width="760" caption="Marketplace Post 页面顶部：listing 三步向导"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>按钮/区域</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>1. Select Account and Groups</p></td><td><p>选择账号和需要的群组目标。</p></td><td><p>账号有可用 Profile Window，群组关系正确。</p></td></tr>
+<tr><td><p>2</p></td><td><p>2. Marketplace Listing</p></td><td><p>填写 location、车型、年份、价格、description 和 media。</p></td><td><p>价格、车型和图片在提交前逐项复核。</p></td></tr>
+<tr><td><p>3</p></td><td><p>3. Post Now / Save Schedule</p></td><td><p>选择立即进入队列或保存未来时间。</p></td><td><p>回 Schedule/History 查看真实状态。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>选择账号和群组。</p><img path="@./docs/playbook-revision-assets/step-marketplace-step-account.png" width="620" caption="步骤 1：箭头只指向 Select Account and Groups"/>
+<p><b>步骤 2 照片：</b>进入 listing 资料。</p><img path="@./docs/playbook-revision-assets/step-marketplace-step-listing.png" width="620" caption="步骤 2：箭头只指向 Marketplace Listing"/>
+<p><b>步骤 3 照片：</b>提交或保存排程。</p><img path="@./docs/playbook-revision-assets/step-marketplace-step-submit.png" width="620" caption="步骤 3：箭头只指向提交区域"/>
+
+<h2>Account Setup｜准备 Facebook account</h2>
+<img path="@./docs/playbook-revision-assets/page-account-setup.png" width="760" caption="Account Setup 相关区域：登录模式与账号表单"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>选择 Account Login；批量输入才使用 Multi-Account Login。</p></td><td><p>使用正确模式，密码不截图、不写进文档。</p></td></tr>
+<tr><td><p>2</p></td><td><p>填写账号资料并按页面的 Log in/保存按钮完成流程。</p></td><td><p>Facebook checkpoint/2FA 由用户在可见页面人工处理。</p></td></tr>
+<tr><td><p>3</p></td><td><p>点击 Refresh。</p></td><td><p>Saved Accounts 出现目标账号，再到 Account Windows 检查。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>选择登录模式。</p><img path="@./docs/playbook-revision-assets/step-account-setup-login-mode.png" width="620" caption="步骤 1：箭头只指向 Account Login"/>
+<p><b>步骤 2 照片：</b>需要额外字段时才展开 Advanced。</p><img path="@./docs/playbook-revision-assets/step-account-setup-advanced.png" width="620" caption="步骤 2：箭头只指向 Advanced"/>
+<p><b>步骤 3 照片：</b>保存后刷新结果。</p><img path="@./docs/playbook-revision-assets/step-account-setup-refresh.png" width="620" caption="步骤 3：箭头只指向 Refresh"/>
+
+<h2>Accounts｜检查账号状态</h2>
+<img path="@./docs/playbook-revision-assets/page-accounts.png" width="760" caption="Accounts 页面相关区域：搜索与 Add Account"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>Add Account</p></td><td><p>进入新增账号流程，不代表密码已保存或登录成功。</p></td></tr>
+<tr><td><p>2</p></td><td><p>Check</p></td><td><p>读取目标账号状态，记录异常再处理。</p></td></tr>
+<tr><td><p>3</p></td><td><p>Open Window</p></td><td><p>打开的是对应账号的 Profile Window。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>新增账号。</p><img path="@./docs/playbook-revision-assets/step-accounts-add.png" width="620" caption="步骤 1：箭头只指向 Add Account"/>
+<p><b>步骤 2 照片：</b>检查状态。</p><img path="@./docs/playbook-revision-assets/step-accounts-check.png" width="620" caption="步骤 2：箭头只指向 Check"/>
+<p><b>步骤 3 照片：</b>打开窗口。</p><img path="@./docs/playbook-revision-assets/step-accounts-open.png" width="620" caption="步骤 3：箭头只指向 Open Window"/>
+
+<h2>Account Windows｜账号专属浏览器窗口</h2>
+<img path="@./docs/playbook-revision-assets/page-account-windows.png" width="760" caption="Account Windows 页面顶部和操作列；账号内容不放入教学焦点图"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>Refresh</p></td><td><p>状态时间更新。</p></td></tr>
+<tr><td><p>2</p></td><td><p>Configure</p></td><td><p>每个账号保持自己的 profile，不混用。</p></td></tr>
+<tr><td><p>3</p></td><td><p>Open / Focus</p></td><td><p>窗口打开并带到前台；任务运行时不要随意关闭。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>刷新状态。</p><img path="@./docs/playbook-revision-assets/step-windows-refresh.png" width="620" caption="步骤 1：箭头只指向 Refresh"/>
+<p><b>步骤 2 照片：</b>配置窗口。</p><img path="@./docs/playbook-revision-assets/step-windows-configure.png" width="620" caption="步骤 2：箭头只指向 Configure"/>
+<p><b>步骤 3 照片：</b>打开并聚焦。</p><img path="@./docs/playbook-revision-assets/step-windows-open.png" width="620" caption="步骤 3：箭头只指向 Open"/><img path="@./docs/playbook-revision-assets/step-windows-focus.png" width="620" caption="检查点：Focus 只把对应窗口带到前台"/>
+
+<h2>Groups｜群组与 Account Links</h2>
+<img path="@./docs/playbook-revision-assets/page-groups.png" width="760" caption="Groups 页面相关区域：Groups、Account Links、Refresh、Add Group"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>先打开 Accounts，再进入 Groups。</p></td><td><p>确认账号与群组管理范围正确。</p></td></tr>
+<tr><td><p>2</p></td><td><p>Refresh 后用搜索确认目标群组。</p></td><td><p>群组名称/ID 存在且没有误选。</p></td></tr>
+<tr><td><p>3</p></td><td><p>需要绑定账号时打开 Account Links。</p></td><td><p>绑定关系完成后，发布向导才会显示可用群组。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>确认管理范围。</p><img path="@./docs/playbook-revision-assets/step-groups-accounts.png" width="620" caption="步骤 1：箭头只指向 Accounts"/>
+<p><b>步骤 2 照片：</b>刷新和新增群组。</p><img path="@./docs/playbook-revision-assets/step-groups-refresh.png" width="620" caption="步骤 2：箭头只指向 Refresh"/><img path="@./docs/playbook-revision-assets/step-groups-add.png" width="620" caption="步骤 2：需要新增时才点击 Add Group"/>
+<p><b>步骤 3 照片：</b>进入账号绑定。</p><img path="@./docs/playbook-revision-assets/step-groups-links.png" width="620" caption="步骤 3：箭头只指向 Account Links"/>
+
+<h2>Content Library｜保存可复用内容</h2>
+<img path="@./docs/playbook-revision-assets/page-content-library.png" width="760" caption="Content Library 相关区域：内容类型、AI Social 和 Add General Copy"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>选择 Group posts、Marketplace 或 AI Social。</p></td><td><p>内容类型与后续发布目标一致。</p></td></tr>
+<tr><td><p>2</p></td><td><p>Add General Copy，填写标题、文字和媒体。</p></td><td><p>保存后可搜索到内容；保存不等于已发布。</p></td></tr>
+<tr><td><p>3</p></td><td><p>需要 AI Social 时人工检查 script、caption、tags 和 actorMatch。</p></td><td><p>unknown/error 不当成已确认身份。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>选择 Group posts。</p><img path="@./docs/playbook-revision-assets/step-content-group.png" width="620" caption="步骤 1：箭头只指向 Group posts"/>
+<p><b>步骤 2 照片：</b>新增内容。</p><img path="@./docs/playbook-revision-assets/step-content-general.png" width="620" caption="步骤 2：箭头只指向 Add General Copy"/>
+<p><b>步骤 3 照片：</b>AI Social 入口位于同一内容类型区域；以页面局部图作为检查照片。</p><img path="@./docs/playbook-revision-assets/page-content-library.png" width="620" caption="步骤 3 检查点：确认 AI Social 卡片和内容类型"/>
+
+<h2>Drafts｜寻找已保存草稿</h2>
+<img path="@./docs/playbook-revision-assets/page-drafts.png" width="760" caption="Drafts 页面顶部：日期筛选、类型和多选入口"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>All 或 Range 筛选范围。</p></td><td><p>日期范围与任务目标一致。</p></td></tr>
+<tr><td><p>2</p></td><td><p>选择 Group Post 或 Marketplace 类型。</p></td><td><p>不要把 listing draft 当作普通群组文案。</p></td></tr>
+<tr><td><p>3</p></td><td><p>打开对应的 Schedule/Plan data。</p></td><td><p>确认目标 draft 后再建立排程。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>查看全部草稿。</p><img path="@./docs/playbook-revision-assets/step-drafts-all.png" width="620" caption="步骤 1：箭头只指向 All"/>
+<p><b>步骤 2 照片：</b>筛选 Group Post。</p><img path="@./docs/playbook-revision-assets/step-drafts-group.png" width="620" caption="步骤 2：箭头只指向 Group Post"/>
+<p><b>步骤 3 照片：</b>进入排程动作。</p><img path="@./docs/playbook-revision-assets/step-drafts-schedule.png" width="620" caption="步骤 3：箭头只指向 Schedule"/>
+
+<h1 seq="auto">三、TikTok、分析与结果检查</h1>
+
+<h2>Social Post｜TikTok Profile Window 发布</h2>
+<img path="@./docs/playbook-revision-assets/page-social-post.png" width="760" caption="Social Post 页面相关区域：Post/Schedule、Window 和执行入口"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>选择 Post 或 Schedule。</p></td><td><p>模式和期望时间一致。</p></td></tr>
+<tr><td><p>2</p></td><td><p>Open Window，确认 TikTok Profile Window。</p></td><td><p>需要登录/checkpoint 时人工完成。</p></td></tr>
+<tr><td><p>3</p></td><td><p>确认内容、caption、媒体后点击 Start TikTok Post Flow。</p></td><td><p>回 Scheduled/History 查看结果。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>选择 Post 或 Schedule。</p><img path="@./docs/playbook-revision-assets/step-social-post-mode.png" width="620" caption="步骤 1：选择 Post"/><img path="@./docs/playbook-revision-assets/step-social-schedule-mode.png" width="620" caption="步骤 1：或选择 Schedule"/>
+<p><b>步骤 2 照片：</b>打开 Window。</p><img path="@./docs/playbook-revision-assets/step-social-window.png" width="620" caption="步骤 2：箭头只指向 Open Window"/>
+<p><b>步骤 3 照片：</b>开始流程。</p><img path="@./docs/playbook-revision-assets/step-social-start.png" width="620" caption="步骤 3：箭头只指向 Start TikTok Post Flow"/>
+
+<h2>TikTok Post｜当前页面与 Schedule 兼容入口</h2>
+<img path="@./docs/playbook-revision-assets/page-tiktok-post.png" width="760" caption="TikTok Post 当前入口显示 Schedule 页面结构；请按当前页面的排程控件操作"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>在当前 Schedule 结构中建立 TikTok 排程。</p></td><td><p>确认平台标签是 TikTok。</p></td></tr>
+<tr><td><p>2</p></td><td><p>遇到无效任务时使用 Clean Invalid Tasks。</p></td><td><p>先确认任务没有有效 draft。</p></td></tr>
+<tr><td><p>3</p></td><td><p>需要整体暂停时才使用 Pause all。</p></td><td><p>暂停后检查外部 scheduler 状态。</p></td></tr>
+</tbody></table>
+<p><b>步骤照片：</b>此入口当前复用 Schedule 页面，使用当前页面局部图作为每一步的检查照片。</p><img path="@./docs/playbook-revision-assets/page-tiktok-post.png" width="620" caption="TikTok Post 检查照片：确认当前仍在 Schedule 页面"/>
+
+<h2>TikTok Settings｜发布、Prompt、Actors、Tags</h2>
+<img path="@./docs/playbook-revision-assets/page-tiktok-settings.png" width="760" caption="TikTok Settings 的 tab 区域"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>Publish settings：检查时间、Window 和发布选项。</p></td><td><p>保存后重新读取显示值。</p></td></tr>
+<tr><td><p>2</p></td><td><p>Prompt settings：维护 caption 规则。</p></td><td><p>不放密码、token、webhook secret。</p></td></tr>
+<tr><td><p>3</p></td><td><p>Actors、Tags、Test and preview 按需要检查。</p></td><td><p>AI 结果要人工复核；unknown/error 不算成功。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>发布设置。</p><img path="@./docs/playbook-revision-assets/step-settings-publish.png" width="620" caption="步骤 1：箭头只指向 Publish settings"/>
+<p><b>步骤 2 照片：</b>Prompt 设置。</p><img path="@./docs/playbook-revision-assets/step-settings-prompt.png" width="620" caption="步骤 2：箭头只指向 Prompt settings"/>
+<p><b>步骤 3 照片：</b>Actors、Tags 和测试。</p><img path="@./docs/playbook-revision-assets/step-settings-actors.png" width="620" caption="步骤 3：箭头只指向 Actors"/><img path="@./docs/playbook-revision-assets/step-settings-tags.png" width="620" caption="步骤 3：箭头只指向 Tags"/><img path="@./docs/playbook-revision-assets/step-settings-test.png" width="620" caption="步骤 3 检查点：Test and preview"/>
+
+<h2>History｜核对结果</h2>
+<img path="@./docs/playbook-revision-assets/page-history.png" width="760" caption="History 页面局部：筛选、Compare Data 和 Export CSV；不展示下方 live content"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>All 或 Range 筛选。</p></td><td><p>筛选范围与要核对的任务一致。</p></td></tr>
+<tr><td><p>2</p></td><td><p>Failed、Checkpoint、Stopped 先查看详情。</p></td><td><p>不要把 Uploaded - Not published 当作成功发布。</p></td></tr>
+<tr><td><p>3</p></td><td><p>需要时 Compare Data 或 Export CSV。</p></td><td><p>导出前确认范围与隐私。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>选择 All 或 Range。</p><img path="@./docs/playbook-revision-assets/step-history-all.png" width="620" caption="步骤 1：箭头只指向 All"/><img path="@./docs/playbook-revision-assets/step-history-range.png" width="620" caption="步骤 1：或箭头只指向 Range"/>
+<p><b>步骤 2 照片：</b>进入比较。</p><img path="@./docs/playbook-revision-assets/step-history-compare.png" width="620" caption="步骤 2：箭头只指向 Compare Data"/>
+<p><b>步骤 3 照片：</b>导出筛选结果。</p><img path="@./docs/playbook-revision-assets/step-history-export.png" width="620" caption="步骤 3：箭头只指向 Export CSV"/>
+
+<h2>Report｜账号发布汇总</h2>
+<img path="@./docs/playbook-revision-assets/page-report.png" width="760" caption="Report 页面局部：筛选和刷新区域，不把账号列表当成教学重点"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>先设 period/type，再点击 Refresh。</p></td><td><p>读取的是当前筛选条件下的汇总。</p></td></tr>
+<tr><td><p>2</p></td><td><p>需要追查单条记录时点击 Open History。</p></td><td><p>回到 History 看明细和状态。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>刷新汇总。</p><img path="@./docs/playbook-revision-assets/step-report-refresh.png" width="620" caption="步骤 1：箭头只指向 Refresh"/>
+<p><b>步骤 2 照片：</b>追查明细。</p><img path="@./docs/playbook-revision-assets/step-report-history.png" width="620" caption="步骤 2：箭头只指向 Open History"/>
+
+<h2>Compare Data｜读取并保存比较资料</h2>
+<img path="@./docs/playbook-revision-assets/page-compare-data.png" width="760" caption="Compare Data 页面局部：Back、Fetch 和 Save"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>Back to History，确认选择来源。</p></td><td><p>不是空选择。</p></td></tr>
+<tr><td><p>2</p></td><td><p>Fetch Latest Data。</p></td><td><p>读取到的数据与选择的 history 记录对应。</p></td></tr>
+<tr><td><p>3</p></td><td><p>确认后 Save Data。</p></td><td><p>保存成功后重新读取结果。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>返回来源。</p><img path="@./docs/playbook-revision-assets/step-compare-back.png" width="620" caption="步骤 1：箭头只指向 Back to History"/>
+<p><b>步骤 2 照片：</b>获取最新资料。</p><img path="@./docs/playbook-revision-assets/step-compare-fetch.png" width="620" caption="步骤 2：箭头只指向 Fetch Latest Data"/>
+<p><b>步骤 3 照片：</b>保存结果。</p><img path="@./docs/playbook-revision-assets/step-compare-save.png" width="620" caption="步骤 3：箭头只指向 Save Data"/>
+
+<h2>Marketplace Insights｜Marketplace 结果分析</h2>
+<img path="@./docs/playbook-revision-assets/page-marketplace-insights.png" width="760" caption="Marketplace Insights 页面局部：账号选择与刷新入口"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>Select all 或选择指定账号。</p></td><td><p>确认账号范围，不要误选全部。</p></td></tr>
+<tr><td><p>2</p></td><td><p>Refresh accounts。</p></td><td><p>读取到最新可用账号。</p></td></tr>
+<tr><td><p>3</p></td><td><p>Fetch selected accounts。</p></td><td><p>结果出现后才进行分析或导出。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>选择范围。</p><img path="@./docs/playbook-revision-assets/step-insights-select.png" width="620" caption="步骤 1：箭头只指向 Select all"/>
+<p><b>步骤 2 照片：</b>刷新账号。</p><img path="@./docs/playbook-revision-assets/step-insights-refresh.png" width="620" caption="步骤 2：箭头只指向 Refresh accounts"/>
+<p><b>步骤 3 照片：</b>获取分析资料。</p><img path="@./docs/playbook-revision-assets/step-insights-fetch.png" width="620" caption="步骤 3：箭头只指向 Fetch selected accounts"/>
+
+<h2>Plan Publish Data｜计划发布资料</h2>
+<img path="@./docs/playbook-revision-assets/page-plan-publish-data.png" width="760" caption="Plan Publish Data 页面局部"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>从 History、Insights 或 Marketplace Insights 进入。</p></td><td><p>确认自己是在读取计划资料，不是创建新发布。</p></td></tr>
+<tr><td><p>2</p></td><td><p>查看当前计划表。</p></td><td><p>空表表示当前没有可显示的计划资料，不要当成失败发布。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>进入对应分析入口。</p><img path="@./docs/playbook-revision-assets/step-plan-history.png" width="620" caption="步骤 1：History 入口"/><img path="@./docs/playbook-revision-assets/step-plan-insights.png" width="620" caption="步骤 1：Insights 入口"/>
+<p><b>步骤 2 照片：</b>Marketplace Insights 入口。</p><img path="@./docs/playbook-revision-assets/step-plan-marketplace.png" width="620" caption="步骤 2 检查点：Marketplace Insights"/>
+
+<h1 seq="auto">四、辅助与高级页面</h1>
+
+<h2>Account Page Launcher｜在 Profile Window 打开网页</h2>
+<img path="@./docs/playbook-revision-assets/page-account-launcher.png" width="760" caption="Account Page Launcher 相关区域；不展示账号名称"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>Refresh 读取 Profile Window。</p></td><td><p>只接受不含嵌入凭证的 HTTP/HTTPS URL。</p></td></tr>
+<tr><td><p>2</p></td><td><p>输入目标 URL 后 Open page。</p></td><td><p>打开的是对应 Window；登录/checkpoint 仍人工处理。</p></td></tr>
+<tr><td><p>3</p></td><td><p>需要时 Use account。</p></td><td><p>先核对账号，再把它用于当前页面。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>刷新页面。</p><img path="@./docs/playbook-revision-assets/step-launcher-refresh.png" width="620" caption="步骤 1：箭头只指向 Refresh"/>
+<p><b>步骤 2 照片：</b>打开 URL。</p><img path="@./docs/playbook-revision-assets/step-launcher-open.png" width="620" caption="步骤 2：箭头只指向 Open page"/>
+<p><b>步骤 3 照片：</b>选定账号。</p><img path="@./docs/playbook-revision-assets/step-launcher-use.png" width="620" caption="步骤 3：箭头只指向 Use account"/>
+
+<h2>Auto Join Groups｜独立批量加入流程</h2>
+<img path="@./docs/playbook-revision-assets/page-auto-join.png" width="760" caption="Auto Join Groups 页面局部：选择账号、Excel 和 review 区域"/>
+<callout emoji="⛔" background-color="light-red" border-color="red"><p>运行 Auto Join 时不要手动点击、输入、滚动、切换 Facebook 页面，也不要使用 Split View。手动干扰会改变 Facebook 状态并制造假失败。</p></callout>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>Choose Excel file 导入群组链接。</p></td><td><p>看到 import preview，重复/无效行有明确数量。</p></td></tr>
+<tr><td><p>2</p></td><td><p>Review and start。</p></td><td><p>再次确认账号、数量、cooldown 和安全选项。</p></td></tr>
+<tr><td><p>3</p></td><td><p>运行中需要暂时停止时 Pause。</p></td><td><p>只观察控制页，不要手动干扰 Facebook。</p></td></tr>
+<tr><td><p>4</p></td><td><p>确认不再继续才 Cancel run。</p></td><td><p>记录 run 状态和原因，不要把取消当成已加入。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>选择 Excel。</p><img path="@./docs/playbook-revision-assets/step-join-excel.png" width="620" caption="步骤 1：箭头只指向 Choose Excel file"/>
+<p><b>步骤 2 照片：</b>检查后启动。</p><img path="@./docs/playbook-revision-assets/step-join-review.png" width="620" caption="步骤 2：箭头只指向 Review and start"/>
+<p><b>步骤 3 照片：</b>暂停运行。</p><img path="@./docs/playbook-revision-assets/step-join-pause.png" width="620" caption="步骤 3：箭头只指向 Pause"/>
+<p><b>步骤 4 照片：</b>取消运行。</p><img path="@./docs/playbook-revision-assets/step-join-cancel.png" width="620" caption="步骤 4：箭头只指向 Cancel run"/>
+
+<h2>Motor List｜摩托车资料</h2>
+<img path="@./docs/playbook-revision-assets/page-motor-list.png" width="760" caption="Motor List 页面局部：Google Sheet 数据表和 Refresh"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>Refresh 读取最新资料。</p></td><td><p>表格列与车型资料显示正常。</p></td></tr>
+<tr><td><p>2</p></td><td><p>需要海报时从相关动作进入 Poster Generator。</p></td><td><p>资料来源正确，再开始生成。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>刷新资料。</p><img path="@./docs/playbook-revision-assets/step-motor-refresh.png" width="620" caption="步骤 1：箭头只指向 Refresh"/>
+<p><b>步骤 2 照片：</b>确认表格后再进入下一工具。</p><img path="@./docs/playbook-revision-assets/page-motor-list.png" width="620" caption="步骤 2 检查点：确认车型资料表"/>
+
+<h2>Poster Store｜保存和选择海报</h2>
+<img path="@./docs/playbook-revision-assets/page-poster-store.png" width="760" caption="Poster Store 页面局部：保存海报区域"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>先确认 Poster Store 页面和 Saved Posters 区域。</p></td><td><p>没有海报时显示空状态，不要把空状态当成系统故障。</p></td></tr>
+<tr><td><p>2</p></td><td><p>从 Poster Generator 生成后再回这里选择。</p></td><td><p>确认使用的是正确版本。</p></td></tr>
+</tbody></table>
+<p><b>步骤照片：</b>使用页面局部图确认 Saved Posters 区域。</p><img path="@./docs/playbook-revision-assets/page-poster-store.png" width="620" caption="Poster Store 检查照片"/>
+
+<h2>Poster Generator｜生成广告海报</h2>
+<img path="@./docs/playbook-revision-assets/page-poster-generator.png" width="760" caption="Poster Generator 页面局部：表单和预览区"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>选择 source image 和摩托资料。</p></td><td><p>预览区域显示正确 source image。</p></td></tr>
+<tr><td><p>2</p></td><td><p>Generate Poster。</p></td><td><p>生成结果出现后再保存或加入 Poster Store。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>确认表单与预览。</p><img path="@./docs/playbook-revision-assets/page-poster-generator.png" width="620" caption="步骤 1 检查点：source image、车型字段与预览"/>
+<p><b>步骤 2 照片：</b>生成海报。</p><img path="@./docs/playbook-revision-assets/step-poster-generate.png" width="620" caption="步骤 2：箭头只指向 Generate Poster"/>
+
+<h2>Auto Register｜虚构测试资料辅助页</h2>
+<img path="@./docs/playbook-revision-assets/page-auto-register.png" width="760" caption="Auto Register：页面明确标示 TEST ONLY，只生成虚构测试资料"/>
+<callout emoji="🔒" background-color="light-yellow" border-color="orange"><p>Auto Register 不创建真实账号、不处理真实 credentials、不绕过 verification。Generate account data 的结果只能用于本地或测试 workflow。</p></callout>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>输入数量后 Generate account data。</p></td><td><p>生成的是虚构 test rows。</p></td></tr>
+<tr><td><p>2</p></td><td><p>需要重复使用时 Save configuration。</p></td><td><p>只保存测试配置，不保存真实密码。</p></td></tr>
+<tr><td><p>3</p></td><td><p>只有需要打开 Facebook Window 时才 Open Window。</p></td><td><p>真实登录/verification 仍由用户人工完成。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>生成虚构资料。</p><img path="@./docs/playbook-revision-assets/step-register-generate.png" width="620" caption="步骤 1：箭头只指向 Generate account data"/>
+<p><b>步骤 2 照片：</b>保存测试配置。</p><img path="@./docs/playbook-revision-assets/step-register-save.png" width="620" caption="步骤 2：箭头只指向 Save configuration"/>
+<p><b>步骤 3 照片：</b>打开窗口前先确认用途。</p><img path="@./docs/playbook-revision-assets/step-register-open.png" width="620" caption="步骤 3：箭头只指向 Open Window"/>
+
+<h1 seq="auto">五、兼容页面与参考页</h1>
+<h2>schedule.html、index.html、settings.html｜兼容入口</h2>
+<img path="@./docs/playbook-revision-assets/page-legacy-schedule.png" width="760" caption="旧 Schedule 路由与当前 Schedule 页面保持同一操作结构"/>
+<table><thead><tr><th><p>页面</p></th><th><p>当前行为</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>schedule.html</p></td><td><p>兼容入口，显示 Scheduled Posts。</p></td><td><p>按当前 Schedule 控件操作。</p></td></tr>
+<tr><td><p>index.html</p></td><td><p>安全 alias，进入 Schedule Post。</p></td><td><p>不要重复建立另一套排程。</p></td></tr>
+<tr><td><p>settings.html</p></td><td><p>retired URL，返回 Schedule Post。</p></td><td><p>真正设置请使用 TikTok Settings。</p></td></tr>
+</tbody></table>
+<p><b>步骤/检查照片：</b>确认兼容入口仍显示当前 Schedule。</p><img path="@./docs/playbook-revision-assets/step-legacy-create.png" width="620" caption="兼容检查：箭头只指向 Create Scheduled Post"/>
+
+<h2>Tag Management Demo｜参考 prototype</h2>
+<img path="@./docs/playbook-revision-assets/page-tag-demo.png" width="760" caption="Tag Management Demo：本地 visual prototype，不是 production Tags 页面"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>Add tag 建立 demo bubble。</p></td><td><p>只改变本地 demo 状态。</p></td></tr>
+<tr><td><p>2</p></td><td><p>Reset demo 恢复示例。</p></td><td><p>不会修改 production Tags 或 MySQL。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>新增 demo tag。</p><img path="@./docs/playbook-revision-assets/step-tag-add.png" width="620" caption="步骤 1：箭头只指向 Add tag"/>
+<p><b>步骤 2 照片：</b>恢复 demo。</p><img path="@./docs/playbook-revision-assets/step-tag-reset.png" width="620" caption="步骤 2：箭头只指向 Reset demo"/>
+
+<h2>Design Preview｜设计参考页</h2>
+<img path="@./docs/playbook-revision-assets/page-design-preview.png" width="760" caption="Design Preview：展示 UI 方向，不是日常生产操作入口"/>
+<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
+<tr><td><p>1</p></td><td><p>Refresh 查看 prototype 状态。</p></td><td><p>只把它当视觉参考。</p></td></tr>
+<tr><td><p>2</p></td><td><p>Create post 查看设计流程示意。</p></td><td><p>真实发布请回到 Posting/Marketplace Post。</p></td></tr>
+</tbody></table>
+<p><b>步骤 1 照片：</b>刷新参考页。</p><img path="@./docs/playbook-revision-assets/step-design-refresh.png" width="620" caption="步骤 1：箭头只指向 Refresh"/>
+<p><b>步骤 2 照片：</b>查看设计示意。</p><img path="@./docs/playbook-revision-assets/step-design-create.png" width="620" caption="步骤 2：箭头只指向 Create post"/>
+
+<h1 seq="auto">六、停止条件与新手检查表</h1>
+<table><thead><tr><th><p>情况</p></th><th><p>应该做什么</p></th><th><p>不要做什么</p></th></tr></thead><tbody>
+<tr><td><p>Pending 很久</p></td><td><p>检查 n8n/external scheduler 和 logs。</p></td><td><p>不要连续建立相同排程。</p></td></tr>
+<tr><td><p>Checkpoint、2FA、身份验证</p></td><td><p>在可见 Browser Window 中人工完成。</p></td><td><p>不要尝试绕过 Facebook 限制。</p></td></tr>
+<tr><td><p>Auto Join 正在运行</p></td><td><p>只看控制页，使用 Pause/Cancel。</p></td><td><p>不要手动操作 Facebook 页面。</p></td></tr>
+<tr><td><p>Failed、Stopped、Uploaded - Not published</p></td><td><p>先 View/Log，再判断是否需要 Retry。</p></td><td><p>不要把上传成功当成平台发布成功。</p></td></tr>
+<tr><td><p>需要删除或清理</p></td><td><p>先核对目标、权限和是否有 Pending 依赖。</p></td><td><p>不要把清理动作当成普通刷新。</p></td></tr>
+</tbody></table>
+<p><b>最后检查：</b>每次操作完成后，都要有“页面状态 + History/Report 结果”两层证据；只看到按钮 toast 不足以证明外部平台已发布。</p>
