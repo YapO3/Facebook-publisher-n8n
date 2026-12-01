@@ -2385,7 +2385,7 @@ Expose the existing Social Post Add Schedule flow from the right side of the Sch
 - 只在 TikTok route 移除三个 header buttons；`schedule.html` 与 Social Post 不改变。
 - TikTok 的 Pending、Running、Finished 使用两列布局：Pending 左侧占一半，Running 在右侧 Finished 上方；Running 收合一行、Finished 收合两行，展开后不限制高度。
 - TikTok 的 Pending、Running、Finished 卡片在桌面端每行显示 3 个；窄屏按现有响应式规则降为 2 个或 1 个。
-- Pending 虽然跨越右侧两行，但必须按自身 card 内容高度顶部对齐，不得把 Running/Finished 的额外行高分摊到 Pending card rows。
+- Pending 在桌面端虽然跨越右侧两行，但 container 最低高度必须等于右侧 Running 与 Finished 的总高度；内部 card rows 必须从顶部按自身内容高度排列，不得把右侧额外行高分摊到 card rows。空 Pending 的提示文字仍保持垂直居中。
 - Failed 和 Stopped 不属于这次布局调整；窄屏仍按单列显示。
 - TikTok Pending provides explicit `Add TikTok post` and `Add Facebook post` buttons. Both open hidden quick-upload file inputs directly, without opening a modal or exposing the Social `Add Schedule` entry point. TikTok uses the existing automatic Actor recognition quick-upload flow; Facebook uses the same upload/caption bridge but creates an existing Facebook Group schedule; Content Library keeps its separate manual Actor/generation flow.
 - TikTok Pending also provides an independent Dropzone. One accepted video is uploaded to `uploads/video/`, sent through `/api/ai-caption/jobs` with `autoActor:true` and polled to completion, then turned directly into a Publisher-originated Pending Schedule at the current TikTok fixed time. This path must not create Content Library Draft or `AiSocialContent` rows.

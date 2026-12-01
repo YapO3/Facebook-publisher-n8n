@@ -8074,3 +8074,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Separate browser measurements at the 960px and 560px responsive breakpoints were not run. No real TikTok/Facebook upload or publish was triggered.
 - Rollback steps: Restore the changed files from Git commit `8c867c38e434002ebc6f3d9d05f3db403b053196` or revert the final checkpoint commit; no data rollback is expected.
 - Related entries / follow-up: `LB-20261130-027`; update this entry with final validation, commit and push results.
+
+## LB-20261201-003 — Match TikTok Pending container height to right queue
+
+- Date/time: 2026-12-01 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: 用户要求 TikTok Post 页面 Pending container 的最低高度等于右侧 Running 与 Finished container 的总高度，避免 Finished 旁边出现左侧空白。
+- Feature ID / rule IDs: `ui.tiktok-post-page`; `schedule.card-density`; `project.logbook`
+- Baseline / rollback point: Git commit `96741b1b3663453ef11d0c6559c84662398e566d` on `main`; `origin` is configured.
+- Changed files/directories: `public/css/schedule.css`, `tests/schedule-calendar.test.js`, `CODE_RULES.md` and this Logbook.
+- Added or changed: Stretch the spanning Pending container across the desktop Running/Finished rows, while keeping its internal card grid top-aligned and content-sized; preserve centered empty-state text.
+- Removed: None.
+- Keep: Pending/Running/Finished placement, compact card rows, responsive 3/2/1 card columns, quick-upload controls, schedule data/API/actions and Failed/Stopped recovery layout.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: Presentation-only change; no database, schedule, media, credential or browser-profile data should change.
+- Validation performed: Browser read-only measurement reproduced the symptom before the fix: Pending was approximately `189.95px` high while Running plus Finished occupied approximately `553.55px`. The focused regression assertion failed before the CSS change and passed afterward. With four Pending cards, the live page measured Pending `829.55px` and the right-side combined height `829.55px`; card grid rows remained `280px`. With an empty Pending day, Pending measured `543.55px`, right-side combined height measured `543.55px`, and the empty-state message remained vertically centered. `node --check public/js/schedule-post.js`; focused `node --test tests/schedule-calendar.test.js` passed 7/7; full `node --test (Get-ChildItem tests\\*.test.js).FullName` passed 163/163; `git diff --check` passed.
+- Not verified / Needs confirmation: Separate browser measurements at the 960px and 560px responsive breakpoints were not run. No real TikTok/Facebook upload or publish was triggered.
+- Rollback steps: Restore the changed files from Git commit `96741b1b3663453ef11d0c6559c84662398e566d` or revert the final checkpoint commit; no data rollback is expected.
+- Related entries / follow-up: `LB-20261201-002`; checkpoint commit and push results will be reported in the final handoff.

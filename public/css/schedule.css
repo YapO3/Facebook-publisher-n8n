@@ -956,10 +956,11 @@ body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-board{
   align-items:stretch;
 }
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending{grid-area:pending}
-/* The Pending column spans both right-side rows; keep its card grid content-sized. */
-body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending{align-self:start;}
+/* The Pending column spans both right-side rows; keep the shell stretched but its cards compact. */
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending{align-self:stretch;}
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending{display:flex;flex-direction:column}
-body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending .schedule-column__body{flex:1;min-height:0}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending .schedule-column__body{flex:1;min-height:0;align-content:start;}
+body[data-page="schedule"][data-page-label="TikTok Post"] #tiktokQuickNormalContent{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--running{grid-area:running}
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--done{grid-area:done}
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending,

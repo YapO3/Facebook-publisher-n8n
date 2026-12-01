@@ -162,11 +162,15 @@ test('Schedule Post has a canonical route and preserves the legacy Schedule cont
   assert.match(server, /tiktokOptions: platform === 'tiktok'/);
 });
 
-test('TikTok Pending column stays content-sized when it spans the board rows', () => {
+test('TikTok Pending container spans right-side rows without stretching card rows', () => {
   const scheduleCss = fs.readFileSync(path.join(projectRoot, 'public', 'css', 'schedule.css'), 'utf8');
   assert.match(
     scheduleCss,
-    /body\[data-page="schedule"\]\[data-page-label="TikTok Post"\] \.schedule-column--pending\s*\{[^}]*align-self:\s*start\s*;/s,
+    /body\[data-page="schedule"\]\[data-page-label="TikTok Post"\] \.schedule-column--pending\s*\{[^}]*align-self:\s*stretch\s*;/s,
+  );
+  assert.match(
+    scheduleCss,
+    /body\[data-page="schedule"\]\[data-page-label="TikTok Post"\] \.schedule-column--pending \.schedule-column__body\s*\{[^}]*align-content:\s*start\s*;/s,
   );
 });
 
