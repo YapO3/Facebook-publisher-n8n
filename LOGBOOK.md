@@ -8188,3 +8188,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: This task did not execute a real Facebook/TikTok publish, account login, schedule mutation or responsive visual review. Existing screenshots remain evidence of UI layout at capture time, not proof of current external account state.
 - Rollback steps: Use the new Lark document's history or delete only the new document if the user requests it; restore the prior local state from Git commit `e07b30e78c68ff27456546309ff242f8d7f1e951` if necessary. The recoverable draft archive is `C:\Users\User\AppData\Local\Temp\fb-publisher-new-manual-draft-20261201\draft_01a5da53_folder`. No application or database rollback is expected.
 - Related entries / follow-up: `LB-20261201-007`; `C:\Users\User\Documents\Obsidian\知识仓库\knowledge\截图证据与报告质量.md`; new Lark Doc URL: `https://sjpuh3sxr622.jp.larksuite.com/docx/Iwo0dfV18osXIUxi9CmjBZrrppe`.
+
+## LB-20261201-009 — Limit beginner manual to sidebar pages
+
+- Date/time: 2026-12-01 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: 用户要求手册只放可以从当前 sidebar 导航打开的页面，移除多余、测试、参考、重复和非导航页面；继续遵守先前对不用页面的排除要求。
+- Feature ID / rule IDs: `ui.navigation-ia`; `docs.lark-project-sync`; `project.logbook`
+- Baseline / rollback point: Git commit `0fbd8cfbae9d8031c159e44112ad58c94257e886` on `main`; `origin` is configured.
+- Changed files/directories: Existing new Lark Doc `Iwo0dfV18osXIUxi9CmjBZrrppe`; this Logbook; sidebar evidence from `public/partials/sidebar.html`.
+- Added or changed: Kept only `Schedule Post`, `Account Setup`, `Content Library`, `Posting`, `History` and `Auto Join Groups`; removed non-sidebar pages, test/reference pages, duplicate/legacy page sections and their photos; removed remaining prose that directed beginners to removed pages.
+- Removed: Documentation blocks only; no application source, sidebar navigation, route, database, upload, browser profile or user data was removed.
+- Keep: Existing sidebar and application behavior, the six retained page explanations, page and step screenshots for those retained pages, and the earlier manual documents.
+- Remove candidates and conditions: None beyond the removed Lark blocks; no local source screenshots were deleted.
+- Data/API/security/user impact: Documentation-only; no publishing, account mutation, schedule mutation or external service action.
+- Validation performed: Current `public/partials/sidebar.html` was read; Lark block deletes returned success through revision `30`; content replacements returned success through revision `34`; final outline contains four main sections and only six page headings; the selected non-sidebar page-name search returned no matches except the intended `Auto Join Groups` substring; no application code was changed.
+- Not verified / Needs confirmation: Real publishing and responsive UI behavior were not run; this check verifies documentation scope against the current sidebar source, not whether every sidebar button is usable under every account state.
+- Rollback steps: Restore the previous Lark version through document history if needed; revert the final Git checkpoint for this Logbook entry. No application or database rollback is expected.
+- Related entries / follow-up: `LB-20261201-008`; Lark Doc URL: `https://sjpuh3sxr622.jp.larksuite.com/docx/Iwo0dfV18osXIUxi9CmjBZrrppe`.
