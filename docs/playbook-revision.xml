@@ -112,17 +112,6 @@
 
 <h1 seq="auto">三、TikTok、分析与结果检查</h1>
 
-<h2>Social Post｜TikTok Profile Window 发布</h2>
-<img path="@./docs/playbook-revision-assets/page-social-post.png" width="760" caption="Social Post 页面相关区域：Post/Schedule、Window 和执行入口"/>
-<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
-<tr><td><p>1</p></td><td><p>选择 Post 或 Schedule。</p></td><td><p>模式和期望时间一致。</p></td></tr>
-<tr><td><p>2</p></td><td><p>Open Window，确认 TikTok Profile Window。</p></td><td><p>需要登录/checkpoint 时人工完成。</p></td></tr>
-<tr><td><p>3</p></td><td><p>确认内容、caption、媒体后点击 Start TikTok Post Flow。</p></td><td><p>回 Scheduled/History 查看结果。</p></td></tr>
-</tbody></table>
-<p><b>步骤 1 照片：</b>选择 Post 或 Schedule。</p><img path="@./docs/playbook-revision-assets/step-social-post-mode.png" width="620" caption="步骤 1：选择 Post"/><img path="@./docs/playbook-revision-assets/step-social-schedule-mode.png" width="620" caption="步骤 1：或选择 Schedule"/>
-<p><b>步骤 2 照片：</b>打开 Window。</p><img path="@./docs/playbook-revision-assets/step-social-window.png" width="620" caption="步骤 2：箭头只指向 Open Window"/>
-<p><b>步骤 3 照片：</b>开始流程。</p><img path="@./docs/playbook-revision-assets/step-social-start.png" width="620" caption="步骤 3：箭头只指向 Start TikTok Post Flow"/>
-
 <h2>TikTok Post｜当前页面与 Schedule 兼容入口</h2>
 <img path="@./docs/playbook-revision-assets/page-tiktok-post.png" width="760" caption="TikTok Post 当前入口显示 Schedule 页面结构；请按当前页面的排程控件操作"/>
 <table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
@@ -153,15 +142,6 @@
 <p><b>步骤 1 照片：</b>选择 All 或 Range。</p><img path="@./docs/playbook-revision-assets/step-history-all.png" width="620" caption="步骤 1：箭头只指向 All"/><img path="@./docs/playbook-revision-assets/step-history-range.png" width="620" caption="步骤 1：或箭头只指向 Range"/>
 <p><b>步骤 2 照片：</b>进入比较。</p><img path="@./docs/playbook-revision-assets/step-history-compare.png" width="620" caption="步骤 2：箭头只指向 Compare Data"/>
 <p><b>步骤 3 照片：</b>导出筛选结果。</p><img path="@./docs/playbook-revision-assets/step-history-export.png" width="620" caption="步骤 3：箭头只指向 Export CSV"/>
-
-<h2>Report｜账号发布汇总</h2>
-<img path="@./docs/playbook-revision-assets/page-report.png" width="760" caption="Report 页面局部：筛选和刷新区域，不把账号列表当成教学重点"/>
-<table><thead><tr><th><p>步骤</p></th><th><p>操作</p></th><th><p>检查点</p></th></tr></thead><tbody>
-<tr><td><p>1</p></td><td><p>先设 period/type，再点击 Refresh。</p></td><td><p>读取的是当前筛选条件下的汇总。</p></td></tr>
-<tr><td><p>2</p></td><td><p>需要追查单条记录时点击 Open History。</p></td><td><p>回到 History 看明细和状态。</p></td></tr>
-</tbody></table>
-<p><b>步骤 1 照片：</b>刷新汇总。</p><img path="@./docs/playbook-revision-assets/step-report-refresh.png" width="620" caption="步骤 1：箭头只指向 Refresh"/>
-<p><b>步骤 2 照片：</b>追查明细。</p><img path="@./docs/playbook-revision-assets/step-report-history.png" width="620" caption="步骤 2：箭头只指向 Open History"/>
 
 <h2>Compare Data｜读取并保存比较资料</h2>
 <img path="@./docs/playbook-revision-assets/page-compare-data.png" width="760" caption="Compare Data 页面局部：Back、Fetch 和 Save"/>
@@ -260,14 +240,12 @@
 <p><b>步骤 3 照片：</b>打开窗口前先确认用途。</p><img path="@./docs/playbook-revision-assets/step-register-open.png" width="620" caption="步骤 3：箭头只指向 Open Window"/>
 
 <h1 seq="auto">五、兼容页面与参考页</h1>
-<h2>schedule.html、index.html、settings.html｜兼容入口</h2>
-<img path="@./docs/playbook-revision-assets/page-legacy-schedule.png" width="760" caption="旧 Schedule 路由与当前 Schedule 页面保持同一操作结构"/>
+<h2>index.html 与 settings.html｜兼容入口</h2>
 <table><thead><tr><th><p>页面</p></th><th><p>当前行为</p></th><th><p>检查点</p></th></tr></thead><tbody>
-<tr><td><p>schedule.html</p></td><td><p>兼容入口，显示 Scheduled Posts。</p></td><td><p>按当前 Schedule 控件操作。</p></td></tr>
 <tr><td><p>index.html</p></td><td><p>安全 alias，进入 Schedule Post。</p></td><td><p>不要重复建立另一套排程。</p></td></tr>
 <tr><td><p>settings.html</p></td><td><p>retired URL，返回 Schedule Post。</p></td><td><p>真正设置请使用 TikTok Settings。</p></td></tr>
 </tbody></table>
-<p><b>步骤/检查照片：</b>确认兼容入口仍显示当前 Schedule。</p><img path="@./docs/playbook-revision-assets/step-legacy-create.png" width="620" caption="兼容检查：箭头只指向 Create Scheduled Post"/>
+<p><b>使用原则：</b>这些是兼容 alias，不是新手的主要入口；日常操作请从正式导航进入实际页面。</p>
 
 <h2>Tag Management Demo｜参考 prototype</h2>
 <img path="@./docs/playbook-revision-assets/page-tag-demo.png" width="760" caption="Tag Management Demo：本地 visual prototype，不是 production Tags 页面"/>

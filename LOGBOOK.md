@@ -8150,3 +8150,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Full modal-by-modal flows, login-gated Facebook/TikTok actions, responsive breakpoints and real external publishing remain outside this documentation capture.
 - Rollback steps: Restore Lark document history to the pre-revision version; restore local assets/XML from the checkpoint commit `c6c96852dda69dbcbf14ee706536ef12235424c9` if necessary. No application or database rollback is expected.
 - Related entries / follow-up: `LB-20261201-005`; canonical Lark manual URL above.
+
+## LB-20261201-007 — Exclude unused pages from beginner playbook
+
+- Date/time: 2026-12-01 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: 用户明确要求不把 `social-publisher.html`、`schedule.html`、`report.html` 写进系统手册；手册应以实际使用页面为主。
+- Feature ID / rule IDs: `docs.lark-project-sync`; `project.logbook`
+- Baseline / rollback point: Git commit `03a95df7a1d07e216fbb8e29183b8eb0607bcc80` on `main`; `origin` is configured.
+- Changed files/directories: `docs/playbook-revision.xml`, this Logbook, and the canonical Lark manual `T4h1dpdaMoiRraxYNNVjOLIWpwb`.
+- Added or changed: Removed the three unused page sections and their teaching-photo references from the revised playbook; retained active page sections and reduced the compatibility note to `index.html` and `settings.html`.
+- Removed: The three excluded sections from Lark revision `49`; no application code, route, database, upload, browser profile, user data or local screenshot files were removed.
+- Keep: All actual production page instructions, existing manual sections 1–10, current application behavior and the Lark document history.
+- Remove candidates and conditions: Only the explicitly excluded page sections and their unreferenced teaching-photo assets; local assets are retained for recoverable history in this checkpoint.
+- Data/API/security/user impact: Documentation-only; no publishing, scheduling, account or external service action.
+- Validation performed: Local `rg` found no `social-publisher.html`, `schedule.html`, `report.html`, `Social Post｜` or `Report｜` references in the revised XML; `lark-cli docs +script --command parse` passed with 90 image references and all 90 local image references exist; Lark delete/append/duplicate cleanup returned `ok=true`, `result=success`, `warnings=[]`; final Lark revision `49` keyword fetch returned no matches and outline contains one revised appendix (sections 11–16) without the excluded pages; `git diff --check` passed.
+- Not verified / Needs confirmation: The application pages and external publishing were not run because this request changes documentation scope only; local unused image files remain as recoverable historical assets and are not referenced by the revised playbook.
+- Rollback steps: Restore `docs/playbook-revision.xml` from baseline commit `03a95df7a1d07e216fbb8e29183b8eb0607bcc80` or revert the final checkpoint commit; restore the previous Lark appendix through document history (revision `40`) if needed. No application or database rollback is expected.
+- Related entries / follow-up: `LB-20261201-006`; final Git checkpoint commit and push are reported in the handoff.
