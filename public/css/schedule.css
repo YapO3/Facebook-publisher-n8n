@@ -956,6 +956,8 @@ body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-board{
   align-items:stretch;
 }
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending{grid-area:pending}
+/* The Pending column spans both right-side rows; keep its card grid content-sized. */
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending{align-self:start;}
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending{display:flex;flex-direction:column}
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending .schedule-column__body{flex:1;min-height:0}
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--running{grid-area:running}

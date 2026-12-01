@@ -8055,3 +8055,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: A new end-to-end Facebook publish after the scheduler change remains unverified because it would create external content. The diagnosis observed the two reported schedules eventually finish after the prior scheduler recovered; it does not prove a new post will always succeed under every Facebook/browser state.
 - Rollback steps: Restore the listed source/rule/test files from Git commit `462d257ec9df0ff0ecf29b9a37d661822e2f0a10`, then restore the active n8n trigger interval to 1 second through the n8n workflow editor if rollback is requested; no database rollback is expected.
 - Related entries / follow-up: `LB-20261130-027`; checkpoint commit and push results are reported in the final handoff.
+
+## LB-20261201-002 — Prevent stretched TikTok Pending card rows
+
+- Date/time: 2026-12-01 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: 用户报告 TikTok Post 页面 `Pending` card 之间及第二行 card 下方出现过大的空白。
+- Feature ID / rule IDs: `ui.tiktok-post-page`; `schedule.card-density`; `project.logbook`
+- Baseline / rollback point: Git commit `8c867c38e434002ebc6f3d9d05f3db403b053196` on `main`; `origin` is configured.
+- Changed files/directories: `public/css/schedule.css`, `tests/schedule-calendar.test.js`, `CODE_RULES.md` and this Logbook.
+- Added or changed: Keep the TikTok two-column board and three-card desktop row, but top-align the spanning Pending column so its card grid uses content height instead of the combined Running/Finished row height.
+- Removed: None.
+- Keep: Pending/Running/Finished placement, responsive 3/2/1 card columns, quick-upload controls, schedule data/API/actions and Failed/Stopped recovery layout.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: Presentation-only change; no database, schedule, media, credential or browser-profile data should change.
+- Validation performed: Browser read-only measurement reproduced the symptom before the fix: Pending column/body height was approximately `829.55px`/`765.95px`, while cards were `280px` high and body grid rows were approximately `379.98px` each. The new regression assertion failed before the CSS change and passed afterward. After reload, Pending body height was `566px` with two `280px` rows and `align-self=start`; the live page retained the four Pending cards and the Running/Finished board. `node --check public/js/schedule-post.js`; focused `node --test tests/schedule-calendar.test.js` passed 7/7; full `node --test (Get-ChildItem tests\\*.test.js).FullName` passed 163/163; `git diff --check` passed; no suspicious changed paths were found.
+- Not verified / Needs confirmation: Separate browser measurements at the 960px and 560px responsive breakpoints were not run. No real TikTok/Facebook upload or publish was triggered.
+- Rollback steps: Restore the changed files from Git commit `8c867c38e434002ebc6f3d9d05f3db403b053196` or revert the final checkpoint commit; no data rollback is expected.
+- Related entries / follow-up: `LB-20261130-027`; update this entry with final validation, commit and push results.

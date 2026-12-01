@@ -162,6 +162,14 @@ test('Schedule Post has a canonical route and preserves the legacy Schedule cont
   assert.match(server, /tiktokOptions: platform === 'tiktok'/);
 });
 
+test('TikTok Pending column stays content-sized when it spans the board rows', () => {
+  const scheduleCss = fs.readFileSync(path.join(projectRoot, 'public', 'css', 'schedule.css'), 'utf8');
+  assert.match(
+    scheduleCss,
+    /body\[data-page="schedule"\]\[data-page-label="TikTok Post"\] \.schedule-column--pending\s*\{[^}]*align-self:\s*start\s*;/s,
+  );
+});
+
 test('terminal Schedule Post cards keep history and expose a read-only failed log', () => {
   const scheduleScript = fs.readFileSync(path.join(projectRoot, 'public', 'js', 'schedule-post.js'), 'utf8');
   const draftsScript = fs.readFileSync(path.join(projectRoot, 'public', 'js', 'drafts-page.js'), 'utf8');
