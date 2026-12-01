@@ -8207,3 +8207,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Real publishing and responsive UI behavior were not run; this check verifies documentation scope against the current sidebar source, not whether every sidebar button is usable under every account state.
 - Rollback steps: Restore the previous Lark version through document history if needed; revert the final Git checkpoint for this Logbook entry. No application or database rollback is expected.
 - Related entries / follow-up: `LB-20261201-008`; Lark Doc URL: `https://sjpuh3sxr622.jp.larksuite.com/docx/Iwo0dfV18osXIUxi9CmjBZrrppe`.
+
+## LB-20261201-010 — Add detailed beginner manual evidence and steps
+
+- Date/time: 2026-12-01 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 用户认为新手手册的说明不够完整，要求根据 `C:\Users\User\Documents\Obsidian\知识仓库\fb publisher n8n.md` 和新提供的页面截图补充照片与步骤。
+- Feature ID / rule IDs: `docs.lark-project-sync`; `ui.navigation-ia`; `project.logbook`
+- Baseline / rollback point: Git commit `deb07343e2518d2abf52c42ca03eb03566b95dbf` on `main`; `origin` is configured.
+- Changed files/directories: New local evidence assets under `docs/manual-evidence/`, existing new Lark Doc `Iwo0dfV18osXIUxi9CmjBZrrppe`, and this Logbook. Temporary XML insert sources were moved to `C:\Users\User\AppData\Local\Temp\fb-publisher-manual-insert-20261201\` after verification.
+- Added or changed: Added beginner steps and repeated contextual photos for Group Copy and Marketplace listing copy in Content Library; expanded the three Posting wizard steps; added first-login steps for Account Setup and video-to-caption-to-schedule steps for Schedule Post. Replaced stale History wording that pointed to `Compare Data` with record-operation wording.
+- Removed: None from application source, sidebar, database, uploads or browser profiles. Screenshots containing visible account identity data must not be uploaded without redaction.
+- Keep: Existing six sidebar-page scope, current Lark structure, prior screenshots, application behavior and the supplied Obsidian reference as source material only.
+- Remove candidates and conditions: Temporary source copies may be moved to a recoverable archive after Lark verification; do not remove user source files.
+- Data/API/security/user impact: Documentation-only; no publish, account mutation or schedule mutation.
+- Validation performed: Four safe local evidence files were reviewed and uploaded; the screenshot with visible account email was not uploaded and the existing redacted Posting step image was reused. Lark writes completed with `warnings: []`; full fetch at revision `46` confirmed exactly six retained page headings, all four new evidence filenames, Account Setup and Schedule Post additions, no `Compare Data` text, and no email-pattern text. The local XML sources were moved to the recoverable Temp archive listed above. No application, login, n8n caption generation or Facebook publish was executed.
+- Not verified / Needs confirmation: Lark rendered placement was verified structurally by fetch, but no real account login, external Facebook publish, n8n caption completion or end-to-end schedule execution was performed.
+- Rollback steps: Restore the Lark document through its history; revert the final Git checkpoint and move the added evidence assets to the temporary archive if needed. No application or database rollback is expected.
+- Related entries / follow-up: `LB-20261201-009`; `C:\Users\User\Documents\Obsidian\知识仓库\fb publisher n8n.md`.
