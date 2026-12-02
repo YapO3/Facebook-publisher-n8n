@@ -122,7 +122,7 @@ Generate the video evidence and dynamic Malaysian Malay caption opening through 
 - Keep opening generation natural and evidence-supported: allow 1–3 short paragraphs based on the strongest transcript/visual detail; do not force a fixed hook/context/value formula or generic question pattern. Use the configured fallback opening only when the model returns no usable opening.
 - Read the sanitized `captionProfile` snapshot from the webhook. Model candidates, prompts, temperature, output limit, file polling limit/interval and fallback opening come from that snapshot, with safe defaults only when the field is absent.
 - Keep video evidence and caption generation capability checks separate. Text-only providers must not receive video binary; until a provider adapter is configured, the workflow must fail visibly instead of silently calling Gemini for a different selected provider.
-- Do not put API keys or credential values in workflow JSON. The existing HTTP Header Auth credential remains the only Gemini credential binding.
+- Do not put API keys or credential values in workflow JSON. The project-specific `RH Motor Drive Gemini` `googlePalmApi` credential is the Gemini binding for this workflow; do not reuse `Header Auth account 2`.
 
 ### Required checks
 
@@ -171,3 +171,44 @@ Bridge the configured Lark Base `Table 3` to the local Publisher/n8n Auto Post P
 - Verify a test video within the configured video limit reaches Base `Processing` and then `Pending`, produces one local TikTok Pending schedule, and writes Title/Script/Caption/actor/tags back.
 - Verify the reverse poll updates or creates one Base row for a page-created schedule and does not duplicate it on a second poll.
 - Verify missing video, invalid file token, stopped n8n, wrong secret, caption failure and missing TikTok window produce visible failure state without publishing.
+
+## [RULE: lark-drive.base-video-intake]
+
+### Purpose
+
+Poll the configured Lark Drive `PENDING` folder every 30 seconds through n8n, generate content with the existing local Publisher AI caption job, classify one approved theme, move the source file and update the existing single Lark Base table.
+
+### Must preserve
+
+- Keep all existing Drive folders and Base records. Only create the five approved new theme folders when they do not exist.
+- Use one Base table and separate business `STATUS` from `AUTOMATION STATUS`.
+- Use `DRIVE FILE TOKEN` as the primary idempotency key and retain `SOURCE HASH` for replacement detection.
+- Leave failed files in `PENDING`, write `AUTOMATION STATUS=FAILED` and `LAST ERROR`, and allow bounded retry.
+- Never call Facebook/TikTok publish workers or create publication schedules in this workflow.
+- Move a file only after a valid theme is returned and verify the target folder contains the same file token before marking the Base row `CATEGORIZED`.
+- Keep downloaded media temporary and remove it in `finally`.
+
+### Workflow contract
+
+- `workflows/lark-drive-base-video-ingest.json` owns the 30-second trigger, sequential batches, Gemini theme classification and observable execution result.
+- `scripts/lark-drive-video-bridge.js scan` lists supported video files in `PENDING` and returns candidates without creating duplicate rows.
+- `scripts/lark-drive-video-bridge.js process <file-token>` creates/adopts the Base row, validates the download, calls `/upload` and `/api/ai-caption/jobs`, then writes title/script/caption/tags/actor and leaves the row in business `PENDING` until classification is finalized.
+- `scripts/lark-drive-video-bridge.js finalize <base64-json>` validates the theme, moves and verifies the Drive file, then writes theme/explanation/model/confidence/folder/status fields.
+- `scripts/lark-drive-video-bridge.js reconcile` repairs folder and folder-path metadata from the configured Drive folders.
+
+### Dependencies and configuration
+
+- Resource tokens and field IDs are read from Windows User environment variables named `N8N_DRIVE_*`; no secret or token belongs in workflow JSON.
+- `N8N_DRIVE_PROCESS_MODE` defaults to the safe `move-only` path; `generate` explicitly enables download, Publisher upload and caption generation. Move-only skips those operations while retaining theme classification and Drive move verification.
+- The project-specific `RH Motor Drive Gemini` `googlePalmApi` credential is bound to the classifier HTTP node; do not reuse the existing caption workflow credential.
+- The local Publisher must be running at `N8N_DRIVE_PUBLISHER_URL` and must expose the existing upload and caption-job endpoints.
+- `ffprobe` must be available for video-stream validation.
+
+### Required checks
+
+- Parse the workflow JSON, run `node --check scripts/lark-drive-video-bridge.js` and run `node --test workflows/lark-drive-video-bridge.test.mjs`.
+- Run `scan` twice and confirm the same file token produces one candidate and one Base row.
+- Run one controlled video through process/classify/finalize and verify Base, Drive folder and source hash agree.
+- Confirm invalid classification and AI failure leave the file in `PENDING` with visible error state.
+- In `move-only` mode, confirm a controlled file reaches classification without calling Drive download, `/upload` or caption-job endpoints, then moves and verifies successfully.
+- Confirm no `/schedules` or social publish endpoint is called.

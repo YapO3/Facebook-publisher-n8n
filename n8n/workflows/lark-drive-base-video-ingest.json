@@ -1,0 +1,354 @@
+{
+  "name": "Lark Drive Base Video Auto Intake",
+  "id": "lark-drive-base-video-ingest-v1",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kuala_Lumpur",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": false,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  },
+  "versionId": "lark-drive-base-video-ingest-v1",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "seconds", "secondsInterval": 30 }] } },
+      "id": "lark-drive-video-trigger",
+      "name": "Every 30 Seconds",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": { "command": "node \"%N8N_PROJECT_ROOT%\\scripts\\lark-drive-video-bridge.js\" scan" },
+      "id": "lark-drive-scan",
+      "name": "Scan PENDING Videos",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [220, 0],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const item = $input.first().json;\nconst approved = 'COMPANY, PERSONAL, REVIEW, TOFU, TESTIMONY, CONVERSION, ACCESSORIES, EDUCATIONAL, COMPARISON, BEAUTY SHOT';\nconst evidence = [\n  `Filename: ${item.name || ''}`,\n  `Title: ${item.title || ''}`,\n  `Script: ${item.script || ''}`,\n  `Caption: ${item.caption || ''}`,\n  `Tags: ${JSON.stringify(item.tags || [])}`,\n  `Actor: ${JSON.stringify(item.actor || null)}`,\n].join('\\n');\nconst classifierPrompt = [\n  'Classify this motorcycle social video into exactly one approved theme.',\n  'Return JSON only in this shape: {\\\"theme\\\":\\\"...\\\",\\\"confidence\\\":0.0,\\\"reason\\\":\\\"...\\\",\\\"motorModel\\\":\\\"...\\\"}.',\n  `Approved themes: ${approved}.`,\n  'Use only evidence in the generated title, script, caption, tags and filename.',\n  'Do not invent price, promotion, stock, warranty or model facts.',\n  'If evidence is weak, choose the best supported theme and lower confidence.',\n  evidence,\n].join('\\n');\nreturn [{ json: { ...item, classifierPrompt, classifierRequest: { contents: [{ parts: [{ text: classifierPrompt }] }], generationConfig: { response_mime_type: 'application/json', temperature: 0.1, max_output_tokens: 512 } } } }];"
+      },
+      "id": "lark-drive-build-theme-prompt",
+      "name": "Build Theme Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1760, -160]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const stdout = String($input.first()?.json?.stdout || '').trim().split(/\\r?\\n/).filter(Boolean).pop() || '{}';\nlet result;\ntry { result = JSON.parse(stdout); } catch (error) { return [{ json: { kind: 'error', error: `Scan returned invalid JSON: ${error.message}` } }]; }\nif (!result.success) return [{ json: { kind: 'error', error: result.error || 'Drive scan failed.' } }];\nconst candidates = Array.isArray(result.candidates) ? result.candidates : [];\nif (!candidates.length) return [{ json: { kind: 'empty', scanned: Number(result.scanned || 0) } }];\nreturn candidates.map(candidate => ({ json: { kind: 'candidate', ...candidate } }));"
+      },
+      "id": "lark-drive-parse-scan",
+      "name": "Parse Scan Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
+          "conditions": [{ "id": "candidate-item", "leftValue": "={{ $json.kind }}", "rightValue": "candidate", "operator": { "type": "string", "operation": "equals" } }],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "lark-drive-has-candidate",
+      "name": "Has Candidate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [660, 0]
+    },
+    {
+      "parameters": { "batchSize": 1, "options": {} },
+      "id": "lark-drive-loop",
+      "name": "Process Videos Sequentially",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [880, -80]
+    },
+    {
+      "parameters": { "command": "={{ 'node \"%N8N_PROJECT_ROOT%\\\\scripts\\\\lark-drive-video-bridge.js\" process \"' + $json.token + '\"' }}" },
+      "id": "lark-drive-process",
+      "name": "Process One Video",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1100, -80],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const source = $('Process Videos Sequentially').first().json;\nconst stdout = String($input.first()?.json?.stdout || '').trim().split(/\\r?\\n/).filter(Boolean).pop() || '{}';\nlet result;\ntry { result = JSON.parse(stdout); } catch (error) { result = { success: false, fileToken: source.token, error: `Process returned invalid JSON: ${error.message}` }; }\nreturn [{ json: { ...source, ...result, candidateToken: source.token } }];"
+      },
+      "id": "lark-drive-parse-process",
+      "name": "Parse Process Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1320, -80]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
+          "conditions": [
+            { "id": "process-success", "leftValue": "={{ $json.success }}", "rightValue": true, "operator": { "type": "boolean", "operation": "true", "singleValue": true } },
+            { "id": "process-not-skipped", "leftValue": "={{ $json.skipped !== true }}", "rightValue": true, "operator": { "type": "boolean", "operation": "true", "singleValue": true } }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "lark-drive-process-success",
+      "name": "Process Succeeded",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1540, -80]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.classifierRequest) }}",
+        "options": { "timeout": 120000, "response": { "response": { "responseFormat": "json", "fullResponse": true, "neverError": true } } }
+      },
+      "id": "lark-drive-classify-theme",
+      "name": "Classify Theme with Gemini",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1980, -160],
+      "onError": "continueRegularOutput",
+      "credentials": { "googlePalmApi": { "id": "jHjQ8ULWiMB7FNYg", "name": "RH Motor Drive Gemini" } }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const response = $input.first()?.json || {};\nconst body = response.body && typeof response.body === 'object' ? response.body : response;\nconst status = Number(response.statusCode || 200);\nconst retryable = [429, 500, 502, 503, 504].includes(status) || Boolean(body.error || response.error);\nreturn [{ json: { ...response, classifierRetryNeeded: retryable } }];"
+      },
+      "id": "lark-drive-classify-primary-result",
+      "name": "Check Primary Classifier Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2200, -160]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
+          "conditions": [{ "id": "primary-classifier-retry", "leftValue": "={{ $json.classifierRetryNeeded }}", "rightValue": true, "operator": { "type": "boolean", "operation": "true", "singleValue": true } }],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "lark-drive-primary-classifier-retry",
+      "name": "Primary Classifier Retry?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [2420, -160]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Build Theme Prompt').first().json.classifierRequest) }}",
+        "options": { "timeout": 120000, "response": { "response": { "responseFormat": "json", "fullResponse": true, "neverError": true } } }
+      },
+      "id": "lark-drive-classify-fallback-one",
+      "name": "Classify Theme Fallback One",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2640, -80],
+      "onError": "continueRegularOutput",
+      "credentials": { "googlePalmApi": { "id": "jHjQ8ULWiMB7FNYg", "name": "RH Motor Drive Gemini" } }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const response = $input.first()?.json || {};\nconst body = response.body && typeof response.body === 'object' ? response.body : response;\nconst status = Number(response.statusCode || 200);\nconst retryable = [429, 500, 502, 503, 504].includes(status) || Boolean(body.error || response.error);\nreturn [{ json: { ...response, classifierRetryNeeded: retryable } }];"
+      },
+      "id": "lark-drive-classify-fallback-one-result",
+      "name": "Check Fallback One Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2860, -80]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
+          "conditions": [{ "id": "fallback-one-retry", "leftValue": "={{ $json.classifierRetryNeeded }}", "rightValue": true, "operator": { "type": "boolean", "operation": "true", "singleValue": true } }],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "lark-drive-fallback-one-retry",
+      "name": "Fallback One Retry?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [3080, -80]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Build Theme Prompt').first().json.classifierRequest) }}",
+        "options": { "timeout": 120000, "response": { "response": { "responseFormat": "json", "fullResponse": true, "neverError": true } } }
+      },
+      "id": "lark-drive-classify-fallback-two",
+      "name": "Classify Theme Fallback Two",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3300, -20],
+      "onError": "continueRegularOutput",
+      "credentials": { "googlePalmApi": { "id": "jHjQ8ULWiMB7FNYg", "name": "RH Motor Drive Gemini" } }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const processResult = $('Parse Process Result').first().json;\nconst response = $input.first()?.json || {};\nconst body = response.body && typeof response.body === 'object' ? response.body : response;\nconst parts = body.candidates?.[0]?.content?.parts || [];\nconst text = parts.map(part => String(part.text || '')).join('');\nconst themes = new Set(['COMPANY','PERSONAL','REVIEW','TOFU','TESTIMONY','CONVERSION','ACCESSORIES','EDUCATIONAL','COMPARISON','BEAUTY SHOT']);\nlet parsed = null;\nfor (const candidate of [text, text.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, ''), text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)]) { try { if (candidate && candidate.startsWith('{')) { parsed = JSON.parse(candidate); break; } } catch (_) {} }\nconst theme = String(parsed?.theme || '').trim().toUpperCase();\nconst confidenceValue = Number(parsed?.confidence);\nreturn [{ json: { ...processResult, theme: themes.has(theme) ? theme : '', confidence: Number.isFinite(confidenceValue) ? Math.max(0, Math.min(1, confidenceValue)) : 0, reason: String(parsed?.reason || '').trim().slice(0, 1000), motorModel: String(parsed?.motorModel || '').trim().slice(0, 300), classificationError: themes.has(theme) ? '' : 'Classifier returned an invalid theme.' } }];"
+      },
+      "id": "lark-drive-normalize-theme",
+      "name": "Normalize Theme Classification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3520, -160]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
+          "conditions": [{ "id": "valid-theme", "leftValue": "={{ $json.theme }}", "rightValue": "", "operator": { "type": "string", "operation": "notEmpty" } }],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "lark-drive-valid-theme",
+      "name": "Theme Valid",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [2420, -160]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const item = $input.first()?.json || {};\nconst payload = { fileToken: item.fileToken || item.candidateToken || item.token, recordId: item.recordId, theme: item.theme, reason: item.reason, confidence: item.confidence, motorModel: item.motorModel, sourceHash: item.sourceHash };\nreturn [{ json: { ...item, finalizePayload: Buffer.from(JSON.stringify(payload)).toString('base64') } }];"
+      },
+      "id": "lark-drive-build-finalize-payload",
+      "name": "Build Finalize Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2420, -240]
+    },
+    {
+      "parameters": {
+        "command": "={{ 'node \"%N8N_PROJECT_ROOT%\\\\scripts\\\\lark-drive-video-bridge.js\" finalize \"' + $json.finalizePayload + '\"' }}"
+      },
+      "id": "lark-drive-finalize",
+      "name": "Move and Finalize Base",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [2640, -240],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const stdout = String($input.first()?.json?.stdout || '').trim().split(/\\r?\\n/).filter(Boolean).pop() || '{}';\nlet result;\ntry { result = JSON.parse(stdout); } catch (error) { result = { success: false, error: `Finalize returned invalid JSON: ${error.message}` }; }\nreturn [{ json: result }];"
+      },
+      "id": "lark-drive-parse-finalize",
+      "name": "Parse Finalize Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2640, -240]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const item = $input.first()?.json || {};\nconst payload = { fileToken: item.fileToken || item.candidateToken || item.token, recordId: item.recordId, theme: '', reason: item.classificationError || item.error || 'Theme classification failed; file remains in PENDING.' };\nreturn [{ json: { ...item, classificationFailurePayload: Buffer.from(JSON.stringify(payload)).toString('base64') } }];"
+      },
+      "id": "lark-drive-build-classification-failure-payload",
+      "name": "Build Classification Failure Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2420, -20]
+    },
+    {
+      "parameters": { "command": "={{ 'node \"%N8N_PROJECT_ROOT%\\\\scripts\\\\lark-drive-video-bridge.js\" finalize \"' + $json.classificationFailurePayload + '\"' }}" },
+      "id": "lark-drive-classification-failure",
+      "name": "Record Classification Failure",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [2640, -20]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const item = $input.first()?.json || {};\nreturn [{ json: { success: false, stage: 'process_failed', fileToken: item.fileToken || item.candidateToken || item.token || '', recordId: item.recordId || '', error: item.error || item.reason || 'Video processing failed; file remains in PENDING.' } }];"
+      },
+      "id": "lark-drive-process-failure",
+      "name": "Record Process Failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1760, 40]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const item = $input.first()?.json || {};\nreturn [{ json: { success: true, stage: 'no_pending_videos', scanned: Number(item.scanned || 0) } }];"
+      },
+      "id": "lark-drive-no-candidates",
+      "name": "No Candidates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 160]
+    }
+  ],
+  "connections": {
+    "Every 30 Seconds": { "main": [[{ "node": "Scan PENDING Videos", "type": "main", "index": 0 }]] },
+    "Scan PENDING Videos": { "main": [[{ "node": "Parse Scan Result", "type": "main", "index": 0 }]] },
+    "Parse Scan Result": { "main": [[{ "node": "Has Candidate", "type": "main", "index": 0 }]] },
+    "Has Candidate": { "main": [[{ "node": "Process Videos Sequentially", "type": "main", "index": 0 }], [{ "node": "No Candidates", "type": "main", "index": 0 }]] },
+    "Process Videos Sequentially": { "main": [[], [{ "node": "Process One Video", "type": "main", "index": 0 }]] },
+    "Process One Video": { "main": [[{ "node": "Parse Process Result", "type": "main", "index": 0 }]] },
+    "Parse Process Result": { "main": [[{ "node": "Process Succeeded", "type": "main", "index": 0 }]] },
+    "Process Succeeded": { "main": [[{ "node": "Build Theme Prompt", "type": "main", "index": 0 }], [{ "node": "Record Process Failure", "type": "main", "index": 0 }]] },
+    "Build Theme Prompt": { "main": [[{ "node": "Classify Theme with Gemini", "type": "main", "index": 0 }]] },
+    "Classify Theme with Gemini": { "main": [[{ "node": "Check Primary Classifier Result", "type": "main", "index": 0 }]] },
+    "Check Primary Classifier Result": { "main": [[{ "node": "Primary Classifier Retry?", "type": "main", "index": 0 }]] },
+    "Primary Classifier Retry?": { "main": [[{ "node": "Classify Theme Fallback One", "type": "main", "index": 0 }], [{ "node": "Normalize Theme Classification", "type": "main", "index": 0 }]] },
+    "Classify Theme Fallback One": { "main": [[{ "node": "Check Fallback One Result", "type": "main", "index": 0 }]] },
+    "Check Fallback One Result": { "main": [[{ "node": "Fallback One Retry?", "type": "main", "index": 0 }]] },
+    "Fallback One Retry?": { "main": [[{ "node": "Classify Theme Fallback Two", "type": "main", "index": 0 }], [{ "node": "Normalize Theme Classification", "type": "main", "index": 0 }]] },
+    "Classify Theme Fallback Two": { "main": [[{ "node": "Normalize Theme Classification", "type": "main", "index": 0 }]] },
+    "Normalize Theme Classification": { "main": [[{ "node": "Theme Valid", "type": "main", "index": 0 }]] },
+    "Theme Valid": { "main": [[{ "node": "Build Finalize Payload", "type": "main", "index": 0 }], [{ "node": "Build Classification Failure Payload", "type": "main", "index": 0 }]] },
+    "Build Finalize Payload": { "main": [[{ "node": "Move and Finalize Base", "type": "main", "index": 0 }]] },
+    "Move and Finalize Base": { "main": [[{ "node": "Parse Finalize Result", "type": "main", "index": 0 }]] },
+    "Parse Finalize Result": { "main": [[{ "node": "Process Videos Sequentially", "type": "main", "index": 1 }]] },
+    "Build Classification Failure Payload": { "main": [[{ "node": "Record Classification Failure", "type": "main", "index": 0 }]] },
+    "Record Classification Failure": { "main": [[{ "node": "Process Videos Sequentially", "type": "main", "index": 1 }]] },
+    "Record Process Failure": { "main": [[{ "node": "Process Videos Sequentially", "type": "main", "index": 1 }]] }
+  }
+}
