@@ -36,7 +36,6 @@ test('filename parser maps the four naming sections', () => {
   assert.match(parseFilename('COMPANY_ONLY_THREE.mp4').error, /exactly four/);
   assert.match(parseFilename('COMPANY_MODEL_SA_TITLE.mov').error, /Only \.mp4/);
 });
-
 test('value builder uses Base field IDs and sets Pending status', () => {
   const schema = {
     id: { id: 'id-id' },
