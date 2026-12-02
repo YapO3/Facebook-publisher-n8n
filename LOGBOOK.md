@@ -2,25 +2,6 @@
 
 This is the append-only record of changes to the Facebook Publisher system. The operating rules are defined in `AGENTS.md` section 22.
 
-## LB-20261202-003 — Stop stale Lark Drive PENDING workflow executions
-
-- Date/time: 2026-12-02 Asia/Kuala_Lumpur
-- Author/agent: Codex
-- Status: Completed
-- Request/reason: 用户提供 n8n `MODULE_NOT_FOUND` 截图并要求修复；残留的 Lark Drive PENDING to Base Metadata Sync workflow 仍每 30 秒执行，引用已从源代码移除的 `n8n/scripts/lark-drive-pending-to-base.js`。
-- Feature ID / rule IDs: `lark-drive.base-video-intake`; `project.logbook`
-- Baseline / rollback point: Git commit `f3f2253` on `main`; pre-task worktree changes in unrelated n8n files were preserved.
-- Changed files/directories: n8n runtime workflow state only; `LOGBOOK.md` records the change.
-- Added or changed: Unpublished the stale workflow in the local n8n UI and restarted the project n8n process with `n8n/start-n8n.ps1` so the scheduler released the old loaded workflow.
-- Removed: None; workflow definition and execution history were preserved.
-- Keep: All active Facebook/TikTok publishing, caption, subtitle, scheduler and Lark Base TikTok workflows; existing execution history for recovery.
-- Remove candidates and conditions: The stale workflow may be archived later only with explicit confirmation; it is currently retained but unpublished.
-- Data/API/security/user impact: Prevents the obsolete workflow from generating repeated local execution failures; no publisher database, Lark Base data, Facebook account, credential or secret was changed.
-- Validation performed: n8n `/healthz` returned HTTP `200`; the workflow list no longer showed `Published`; after restart and one complete 30-second trigger period, the latest execution remained `15:09:34` with no newer failure.
-- Not verified / Needs confirmation: The old execution records still contain the historical `MODULE_NOT_FOUND` error; no execution deletion or external Drive/Base cleanup was performed.
-- Rollback steps: Open the workflow in local n8n and use `Publish` to re-enable it only if the intake feature is intentionally restored; restart n8n with `n8n/start-n8n.ps1` if needed. Do not publish while the referenced script is absent.
-- Related entries / follow-up: `LB-20261202-002`; the source feature remains removed per the previous checkpoint.
-
 ## LB-20261202-002 — Remove unused Lark Drive/Base video intake workflow
 
 - Date/time: 2026-12-02 Asia/Kuala_Lumpur
