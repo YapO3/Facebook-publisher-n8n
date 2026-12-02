@@ -8286,3 +8286,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 ## Amendment — LB-20261202-001 trailing draft entry
 
 - The trailing `LB-20261202-001` block above was an intermediate draft created before final verification. The authoritative status and validation are recorded in the completed entry at the top of this Logbook; no separate change is represented by the trailing draft.
+
+## LB-20261202-002 — Rename PENDING video after Base attachments complete
+
+- Date/time: 2026-12-02 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: 用户要求从 Lark Drive `PENDING` 上传到 Lark Base 后，确认视频完整上传，再把原 Drive 文件改名为 `TITLE.mp4`。
+- Feature ID / rule IDs: `lark-drive.pending-to-base`; `project.logbook`
+- Baseline / rollback point: Existing working tree on `main`; the pending-to-base source, workflow and test files were already untracked before this checkpoint. No clean commit exists for these files.
+- Changed files/directories: `n8n/scripts/lark-drive-pending-to-base.js`, `n8n/workflows/lark-drive-pending-to-base.test.mjs`, `n8n/CODE_RULES.md` and this Logbook.
+- Added or changed: The pending-to-Base script now verifies both `VIDEO` and `THUMBNAIL` attachments with a fresh Base read before calling Drive title update with `<TITLE>.mp4`; failed upload/readback/rename leaves the source name unchanged for retry. Added a pure filename helper and coverage for the final naming contract.
+- Removed: None.
+- Keep: Existing PENDING filename parsing, Base idempotency, attachment recovery, thumbnail generation, status behavior, lock and retry flow.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: Adds a Drive filename update only after Base attachment confirmation; no credentials are added to source files.
+- Validation performed: Baseline `node --check scripts/lark-drive-pending-to-base.js` and `node --test workflows/lark-drive-pending-to-base.test.mjs` passed 8/8 before modification. After modification, `node --check scripts/lark-drive-pending-to-base.js` passed, the focused test passed 9/9, the workflow JSON parsed successfully, and `git diff --check` passed. A live `--dry-run` was attempted with Windows User environment bindings loaded; it returned `locked=true` because an active pending-to-Base lock exists, and the lock was preserved.
+- Not verified / Needs confirmation: A real test file was not uploaded or renamed because that would mutate live Lark Drive/Base data and needs a controlled test asset/approval. The current source files were already untracked before this checkpoint; Git commit/push remains pending.
+- Rollback steps: Restore the listed files from the pre-change working-tree copies or revert the checkpoint commit after it is created; no Base data rollback is expected.
+- Related entries / follow-up: Run one controlled live test after confirming the active lock belongs to the intended n8n process; verify Base attachments before the Drive rename and then update this entry if the live result is available.
