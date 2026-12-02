@@ -2,6 +2,25 @@
 
 This is the append-only record of changes to the Facebook Publisher system. The operating rules are defined in `AGENTS.md` section 22.
 
+## LB-20261202-002 — Remove unused Lark Drive/Base video intake workflow
+
+- Date/time: 2026-12-02 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: 用户确认不使用 n8n workflow，并要求先移除 Lark Drive → Base video intake 功能；随后清理对应 Base schema。
+- Feature ID / rule IDs: `lark-drive.base-video-intake`; `project.logbook`
+- Baseline / rollback point: Git commit `5a828353618ad14072578951c814828001446cd0` on `main`; pre-task changed paths are unrelated existing edits in `n8n/API_MODEL_CONFIGURATION.md`, `n8n/workflows/ai-social-caption-gemini-video.json` and `n8n/workflows/ai-social-caption-gemini-video.test.mjs`.
+- Changed files/directories: Removed the Drive intake workflow, bridge script and test; cleaned launcher environment bindings and intake documentation/rule entry; archived the runtime n8n workflow and removed Windows User `N8N_DRIVE_*` bindings.
+- Added or changed: Updated `n8n/start-n8n.ps1`, `n8n/README.md`, `n8n/workflows/README.md`, `n8n/CODE_RULES.md`, and this logbook entry.
+- Removed: `lark-drive-base-video-ingest.json`, `lark-drive-video-bridge.js`, `lark-drive-video-bridge.test.mjs`, related launcher bindings and documentation/rule references.
+- Keep: Facebook/TikTok publishing, caption, subtitle, scheduler and Lark Base TikTok bridge workflows; all unrelated pre-existing worktree changes.
+- Remove candidates and conditions: None remaining for the unused Drive intake feature.
+- Data/API/security/user impact: Stops the unused Drive-to-Base intake path; no social publishing path is intentionally changed. The external Drive/Base cleanup requested in this task is tracked separately in the handoff.
+- Validation performed: n8n UI confirmed the workflow was archived and absent from the active workflow list; 37 Windows User `N8N_DRIVE_*` bindings were removed; all remaining workflow JSON files parsed; `lark-base-tiktok-bridge` syntax and tests passed 2/2; PowerShell launcher parsing passed; active source/docs audit found no intake or `N8N_DRIVE_*` references outside historical logbook entries. Permanent deletion of n8n execution history was intentionally not performed.
+- Not verified / Needs confirmation: A full project-wide test suite was not run. The archived n8n execution history remains available for recovery. External Drive/Base cleanup is verified in the separate task handoff and local backups.
+- Rollback steps: Restore the removed source files and documentation from Git commit `5a828353618ad14072578951c814828001446cd0`; restore the archived n8n workflow from the n8n archive UI; recreate removed Windows User bindings only if the intake feature is intentionally reinstated.
+- Related entries / follow-up: `LB-20261202-001`; keep this entry as the removal checkpoint and do not re-enable the archived workflow without an explicit request.
+
 ## LB-20261202-001 — Add Drive move-only intake mode
 
 - Date/time: 2026-12-02 Asia/Kuala_Lumpur
