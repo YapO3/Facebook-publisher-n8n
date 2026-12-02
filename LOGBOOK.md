@@ -8286,3 +8286,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 ## Amendment — LB-20261202-001 trailing draft entry
 
 - The trailing `LB-20261202-001` block above was an intermediate draft created before final verification. The authoritative status and validation are recorded in the completed entry at the top of this Logbook; no separate change is represented by the trailing draft.
+
+## LB-20261202-002 — Restore Drive PENDING to Base sync workflow
+
+- Date/time: 2026-12-02 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: 用户报告 Lark Drive `PENDING` 中的视频没有同步到 Lark Base `EDITED`。
+- Feature ID / rule IDs: `lark-drive.pending-to-base`; `project.logbook`
+- Baseline / rollback point: Git `17e1d38`; pre-task changed paths include existing n8n source/workflow edits and untracked Base folder-sync files. The target pending-to-Base files are absent from the current working tree and exist in the recoverable `e764f94` history/temporary archive.
+- Changed files/directories: `n8n/scripts/lark-drive-pending-to-base.js`, `n8n/workflows/lark-drive-pending-to-base.json`, `n8n/workflows/lark-drive-pending-to-base.test.mjs`, `n8n/CODE_RULES.md`, this Logbook, and the active n8n workflow state.
+- Added or changed: Restored the missing direct `PENDING` Drive to Base metadata workflow, added its rule/test coverage, fixed the Windows `cmd.exe` argument forwarding used by `runLark()`, imported and activated the workflow in the current n8n instance, and completed one controlled synchronization for the observed file.
+- Removed: None.
+- Keep: Existing local Publisher behavior, current n8n workflows, idempotent `DRIVE LINK` guard, attachment verification, no-publish boundary and credentials outside source control.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: One Lark Base row `RHM_20261202_001` and its `VIDEO`/`THUMBNAIL` attachments were created by the controlled sync; the source Drive file was renamed to `MUIZ X TOPI.mp4` only after fresh attachment verification. No social post or credential change was made.
+- Validation performed: Read-only pre-check found one valid PENDING file and zero Base records; focused tests passed `9/9`, related workflow tests passed `11/11`, `node --check` passed, and real-config `--dry-run` found one candidate with zero errors. The first controlled execution created the row and both attachments but exposed a Windows argument-splitting error during rename; after the wrapper fix, the retry reused the same `DRIVE LINK` row (`recoveries=1`, `created=0`) and returned `success=true`, `renamed=true`. Final Base read-back showed exactly one row with `THEME=TOFU`, `MOTOR MODEL=AVETA VANGUARD 180`, `SA=MUIZ`, `STATUS=PENDING`, one VIDEO attachment and one THUMBNAIL attachment. Final Drive read-back showed the same file token named `MUIZ X TOPI.mp4`. n8n UI confirmed the workflow is Active with a 30-second trigger; `git diff --check` passed.
+- Not verified / Needs confirmation: Real social publishing remains outside this change. The renamed file no longer matches the original four-part intake filename and is intentionally treated as already processed on subsequent scans.
+- Rollback steps: Unpublish the restored workflow, restore the source/rule files from Git `17e1d38` or remove only the newly restored files, and leave the created Base row/file unchanged unless a separate explicit data rollback is requested.
+- Related entries / follow-up: `LB-20261202-001`; reverted implementation commit `f3f2253`; source implementation commit `e764f94`.

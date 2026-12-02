@@ -171,3 +171,46 @@ Bridge the configured Lark Base `Table 3` to the local Publisher/n8n Auto Post P
 - Verify a test video within the configured video limit reaches Base `Processing` and then `Pending`, produces one local TikTok Pending schedule, and writes Title/Script/Caption/actor/tags back.
 - Verify the reverse poll updates or creates one Base row for a page-created schedule and does not duplicate it on a second poll.
 - Verify missing video, invalid file token, stopped n8n, wrong secret, caption failure and missing TikTok window produce visible failure state without publishing.
+
+## [RULE: lark-drive.pending-to-base]
+
+### Purpose
+
+Synchronize direct `.mp4` files in the configured Lark Drive `PENDING` folder into the configured Lark Base metadata table through n8n.
+
+### Base schema and filename contract
+
+- Accepted format: `THEME_MOTOR MODEL_SA_TITLE.mp4` with exactly four non-empty underscore-separated sections.
+- `THEME` is normalized to uppercase and must already exist as an option in the Base `THEME` single-select field.
+- `MOTOR MODEL`, `SA` and `TITLE` retain their trimmed filename text.
+- `SA` must be a text field or a single-select field. When it is single-select, the parsed name must already exist as an option (case-insensitive match); unsupported names are skipped with a visible reason instead of sending an invalid Base write.
+- `ID` is the primary text field and uses `RHM_YYYYMMDD_NNN` (Malaysia date, three-digit daily counter); `TITLE` is a separate ordinary text field.
+- `EDITED DATE` is a `datetime` field populated from the file's one-time upload timestamp (`created_time`) into the configured Drive `PENDING` folder in Malaysia time; it is not the n8n scan time.
+- `VIDEO` and `THUMBNAIL` are attachment fields. The original Drive `.mp4` is uploaded to `VIDEO`; FFmpeg generates a first-frame JPG for `THUMBNAIL`.
+- Non-`.mp4` files, folders, malformed names and unknown themes are skipped with a visible reason; they are never written as guessed metadata.
+
+### Must preserve
+
+- The Drive folder token, Base token and table ID must come from the dedicated Windows User environment variables `N8N_LARK_PENDING_DRIVE_FOLDER_TOKEN`, `N8N_LARK_PENDING_BASE_TOKEN` and `N8N_LARK_PENDING_TABLE_ID`.
+- The script must resolve and validate the required fields `THEME`, `MOTOR MODEL`, `SA`, `TITLE`, `EDITED DATE` and `DRIVE LINK` from the live Base schema before writing.
+- The script must resolve `ID`, `VIDEO` and `THUMBNAIL`, verify their types, and verify that `ID` remains the table primary field before writing.
+- `DRIVE LINK` is the idempotency key. Repeated scheduled executions must not create a duplicate record for the same Drive file token/link. `ID` is a display/business identifier, not the deduplication key.
+- If a record exists but an attachment upload was interrupted, the next run must recover the missing `VIDEO` or `THUMBNAIL` without creating another record.
+- After the Base record has both `VIDEO` and `THUMBNAIL` attachments confirmed by a fresh Base read, rename the original Drive file to `<TITLE>.mp4`; if an attachment upload, readback or rename fails, leave the original filename unchanged so the next run can retry.
+- If an existing record has a blank `EDITED DATE`, the next run may fill it from the same file's `PENDING` upload timestamp; a non-empty `EDITED DATE` must never be overwritten.
+- `STATUS` is set to the existing `PENDING` option by default and can be disabled only with `N8N_LARK_PENDING_SET_STATUS=false`.
+- No Lark app secret, OAuth token, API key or other credential may appear in the workflow JSON, source, tests or logs.
+- A lock prevents overlapping scheduled executions from writing the same candidates concurrently.
+
+### Workflow contract
+
+- `workflows/lark-drive-pending-to-base.json` runs every 30 seconds and calls `scripts/lark-drive-pending-to-base.js` through the built-in n8n `Execute Command` node.
+- The script uses the authenticated `lark-cli` user identity for Drive listing, Base schema reads, Base record reads and batch record creation.
+- The normal execution returns JSON counts and skip reasons; an unavailable credential, missing configuration, schema mismatch or write error fails the n8n execution visibly.
+
+### Required checks
+
+- Run `node --check scripts/lark-drive-pending-to-base.js`.
+- Parse the workflow JSON and run `node --test workflows/lark-drive-pending-to-base.test.mjs`.
+- Run the script once with `--dry-run` against the configured Drive folder and Base table.
+- With a real test file, verify one Base record is created with `ID=RHM_YYYYMMDD_NNN`, `THEME`, `MOTOR MODEL`, `SA`, `EDITED DATE` equal to the Drive upload date, `DRIVE LINK`, `STATUS=PENDING`, one `VIDEO` attachment and one `THUMBNAIL` attachment; run it again and verify no duplicate is created.
