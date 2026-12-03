@@ -130,6 +130,44 @@ Generate the video evidence and dynamic Malaysian Malay caption opening through 
 - Run `node --test workflows/ai-social-caption-gemini-video.test.mjs` and verify fallback advancement for both generation nodes.
 - Run a real n8n execution separately to verify account quota/permission behavior; do not claim live fallback from static tests.
 
+## [RULE: ai-caption.grok-workflow]
+
+### Purpose
+
+Provide an inactive, separately testable Grok caption workflow while the active Gemini workflow remains available as the production path.
+
+### Inputs and outputs
+
+- Input: the existing Publisher caption webhook payload with exactly one video URL, caption profile and server-resolved template.
+- Video evidence: local Whisper/FFmpeg ASR plus the existing local subtitle OCR script; the original video binary is not sent to xAI.
+- Output: Publisher-compatible `success`, `title`, `script`, `caption`, `templateId`, `tags`, `type`, `opening`, `openingAnalysis`, `confidence`, `fallbackUsed` and `actorMatch` fields.
+- Test webhook: `ai-social-caption-grok-test`; this workflow must remain inactive until a deliberate production cutover.
+
+### Must preserve
+
+- Do not change or deactivate `AI Social Caption - RH Gemini Video` as part of this feature.
+- Keep webhook secret validation, one-video validation, local project temp paths, existing FFmpeg/Whisper configuration and template/tag output contract.
+- Use an n8n `openAiApi` credential named `Grok API` configured for xAI's OpenAI-compatible API. Never store key material in workflow JSON or prompt.
+- Default caption model is `grok-4.7`; allow the existing caption profile's `captionModel` override.
+- Only use supported dictionary tags supported by transcript/OCR evidence; never invent sales claims, prices, stock, finance, warranty or contact data.
+- Preserve Actor-related response shape. This initial draft reports `actorMatch.status=unknown`; wiring local Actor recognition parity is required before a production cutover when `autoActor` is enabled.
+- Do not activate or change Publisher settings until the user requests the cutover. The test path is intentionally distinct from `ai-social-caption`.
+
+### Dependencies and limitations
+
+- Local n8n must have `N8N_PROJECT_ROOT`, `NODES_EXCLUDE=[]`, the configured FFmpeg/Whisper model and the built-in `Execute Command` / `Write Binary File` nodes enabled.
+- The `Grok API` credential must be configured with Base URL `https://api.x.ai/v1` and a user-provided xAI API key before any model execution can work.
+- This first draft uses transcript and subtitle OCR as the video evidence. It does not sample video frames, so silent visual-only product details are not available to Grok.
+- Provider/model response shape, credential compatibility, JSON mode and full Publisher contract remain unverified until an API key is configured and a real execution succeeds.
+
+### Required checks before cutover
+
+- Import the JSON as a separate inactive workflow and confirm its test webhook path.
+- Bind the `Grok API` credential and run a safe test video through the test webhook.
+- Confirm the actual model, JSON parsing, local temp cleanup, caption rendering, tags and complete response contract.
+- Add local Actor recognition parity and frame sampling if required by the user's selected scope.
+- Only after verification, align the production webhook path and ensure exactly one workflow is active for `ai-social-caption`.
+
 ## [RULE: lark-base.pending-bridge]
 
 ### Purpose

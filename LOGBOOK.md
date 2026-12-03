@@ -2,6 +2,25 @@
 
 This is the append-only record of changes to the Facebook Publisher system. The operating rules are defined in `AGENTS.md` section 22.
 
+## LB-20261203-005 — Prepare standalone Grok caption workflow
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 先创建独立 Grok caption workflow；API credential 尚未提供，等用户准备好 API 后再做连接及真实生成测试。
+- Feature ID / rule IDs: `ai-caption.grok-workflow`; `ai-caption.templates`; `project.logbook`
+- Baseline / rollback point: Git commit `92a4d6c8de126085eda31b4348b5be91fe57dcb8` on `main`; pre-task changes are unrelated existing `n8n/` edits and untracked Lark Drive/SA workflow files.
+- Changed files/directories: Planned `n8n/workflows/ai-social-caption-grok.json`, `n8n/CODE_RULES.md` and this logbook. `n8n/workflows/README.md` was already modified before this task and is intentionally excluded.
+- Added or changed: Added a separate inactive workflow with local Whisper/FFmpeg transcription and subtitle OCR followed by xAI-compatible Grok caption generation. It uses the isolated `ai-social-caption-grok-test` webhook, defaults to `grok-4.7`, and returns the Publisher caption response fields.
+- Removed: None.
+- Keep: Active Gemini workflow, local ASR/OCR workflow, Publisher webhook contract, face recognition and all unrelated worktree changes.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: No runtime workflow activation or credential write planned; API key must remain in n8n credential storage and will not be included in source.
+- Validation performed: Parsed the new workflow JSON and confirmed it is inactive, has 11 nodes, uses the dedicated test webhook and references the `Grok API` credential name; secret-pattern scan found no matches; `git diff --check` passed for the task files. API execution/tests were intentionally not run because the user deferred testing until an API key is available.
+- Not verified / Needs confirmation: xAI credential is not yet saved/bound; live API/model response, n8n import/runtime compatibility, actor recognition parity and silent visual-only video evidence are not verified. Do not cut over production before these items are addressed and checked.
+- Rollback steps: Remove only the new Grok workflow source and its documentation additions from this change; no user data or database rollback expected.
+- Related entries / follow-up: Bind the `Grok API` credential and run a safe test execution after the user supplies the key; only switch the production webhook after explicit follow-up.
+
 ## LB-20261203-004 — Extend scheduled worker timeout to ten minutes
 
 - Date/time: 2026-12-03 Asia/Kuala_Lumpur
