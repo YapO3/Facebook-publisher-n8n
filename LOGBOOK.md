@@ -8324,3 +8324,8 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: No application runtime or API behavior was run because this was a schema-only database operation; target use by a future runtime remains a separate task.
 - Rollback steps: If needed and explicitly authorized, drop only the tables created in `fb_publisher_n8n_2` (or the empty target database) and re-read the target catalog; source database is not modified.
 - Related entries / follow-up: None.
+
+## Amendment — LB-20261203-001 concurrent source-row count observation
+
+- Final validation refinement: The initial read-only pre-write snapshot showed 1,238 source rows; the final read-back showed 1,239 source rows because `account` increased from 3 to 4 while the task was in progress. This indicates a concurrent change by another runtime/user; no source `INSERT`, `UPDATE` or `DELETE` was executed by this schema-copy operation.
+- Target result remains unchanged: `fb_publisher_n8n_2` has 18 matching tables, matching columns/indexes/foreign keys, and 0 rows in every table.
