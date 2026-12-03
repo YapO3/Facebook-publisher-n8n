@@ -3362,7 +3362,7 @@ Do not accept arbitrary absolute paths or delete unrelated files.
 
 ### Security 要求
 
-Sanitize names, enforce the shared `PUBLISHER_MAX_VIDEO_MB` video limit (default 100 MB) and the existing 20 MB image limit, validate the allowlisted extension and file signature before writing, normalize a mislabeled allowlisted image to its detected safe extension, and never log file contents or secrets.
+Sanitize names, enforce the shared `PUBLISHER_MAX_VIDEO_MB` video limit (default 150 MB) and the existing 20 MB image limit, validate the allowlisted extension and file signature before writing, normalize a mislabeled allowlisted image to its detected safe extension, and never log file contents or secrets.
 
 Accept an optional validated `idempotencyKey` for bridge retries; reuse the deterministic saved path when the same key is submitted again without changing existing callers that omit the key.
 
@@ -4986,7 +4986,7 @@ Use the configured Lark Base `Table 3` as a secondary table-entry and status sur
 - Keep `LOCAL_DATABASE_ONLY=1`, `LOCAL_DATABASE_MYSQL=1`, existing Publisher endpoints and TikTok worker behavior authoritative.
 - Keep `public/tiktok-post.html`, `public/js/tiktok-post.js`, their routes and response contracts unchanged.
 - Limit the bridge to caption generation and Pending schedule creation; do not trigger a real TikTok or Facebook publish from Lark/n8n bridge code.
-- Keep the configured Base/table fields, the `Publish At` schedule datetime, and the shared configurable Publisher video limit (default 100 MB for video; images remain 20 MB); handle failures through Base `Sync Status`/`Last Error`.
+- Keep the configured Base/table fields, the `Publish At` schedule datetime, and the shared configurable Publisher video limit (default 150 MB for video; images remain 20 MB); handle failures through Base `Sync Status`/`Last Error`.
 - Keep transient Lark Base `Processing` and `Failed` updates limited to control fields so they do not clear `Publish At`, Title, Script, Caption or Video while a long caption job is running.
 - Keep the existing Base `Sync Detail` text field renamed in place as `Sync From`, plus the `Sync Before` and `Sync After` text fields. Do not add a separate `Sync Column` field. Use `TikTok`/`Facebook` as platform values, write `Auto Post` or `Lark Base` to `Sync From` according to the current writer, and write the actual changed values to Before/After with the field label only as context. Never substitute direction text such as `Schedule: Base` or `Schedule: Auto Post` for the old/new content. Do not infer the current writer from historical `Sync Origin`.
 - Render the AI opening through the configured Caption Recipe before writing `Caption`, clear `quickUploadPending` after generation, and enforce one retained `Video` attachment in bridge/poll code because the current Base attachment schema cannot set single mode.

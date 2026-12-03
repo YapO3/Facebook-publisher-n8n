@@ -2,6 +2,25 @@
 
 This is the append-only record of changes to the Facebook Publisher system. The operating rules are defined in `AGENTS.md` section 22.
 
+## LB-20261203-001 — Raise quick-upload video limit and expose upload errors
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 修复 Facebook quick-upload 对 118.71 MiB `.MOV` 显示 `Video upload failed` 的问题。
+- Feature ID / rule IDs: `tiktok.quick-upload`; `facebook.quick-upload`; `media.upload`; `media.upload-validation`; `project.logbook`
+- Baseline / rollback point: Git commit `42f536a` on `main`; pre-task changed paths are unrelated existing edits under `n8n/` plus untracked `n8n/scripts/` and `n8n/workflows/` files.
+- Changed files/directories: `src/media-validation.js`, `.env.example`, `public/js/tiktok-post.js`, `tests/media-validation.test.js`, `tests/tiktok-quick-upload.test.js`, `CODE_RULES.md` and this logbook.
+- Added or changed: Raised the default/configured video ceiling to 150 MB, kept the derived JSON transport ceiling aligned through the existing calculation, and made non-JSON/413 upload responses show a specific message.
+- Removed: None.
+- Keep: Existing upload validation, file-signature checks, folder boundaries, quick-upload schedule flow, n8n caption flow and all unrelated worktree changes.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: Allows videos up to the configured 150 MB ceiling; no endpoint shape or secret handling change. The one endpoint verification copy was deleted after testing; no database or user media was changed.
+- Validation performed: `node --test tests/media-validation.test.js` passed; `node --test tests/tiktok-quick-upload.test.js` passed 10/10; `node --test tests/*.test.js` passed 165/165; syntax checks for `server.js`, `src/media-validation.js`, `public/js/tiktok-post.js` and `public/js/schedule-post.js` passed; restarted `3011`; real 118.71 MiB `.MOV` `POST /upload` returned 200 and cleanup returned 200; `/runtime-info` returned web mode on port 3011; `git diff --check` passed.
+- Not verified / Needs confirmation: Real Facebook publishing and n8n caption generation were not run; the existing `fetch failed` record remains a separate caption-stage issue.
+- Rollback steps: Restore the changed files from commit `42f536a`, restart the Publisher, and set `PUBLISHER_MAX_VIDEO_MB=100` explicitly if the old limit is required. No media or database rollback is expected.
+- Related entries / follow-up: None.
+
 ## LB-20261202-002 — Remove unused Lark Drive/Base video intake workflow
 
 - Date/time: 2026-12-02 Asia/Kuala_Lumpur

@@ -779,7 +779,10 @@ function tiktokQuickNextRunAt(time, targetDate) {
 }
 
 async function tiktokQuickJson(response, fallback) {
-  const result = await response.json().catch(() => ({}));
+  const raw = await response.text().catch(() => '');
+  let result = {};
+  try { result = raw ? JSON.parse(raw) : {}; } catch (_) {}
+  if (response.status === 413) throw new Error(result.error || 'Video upload exceeds the server request limit. Choose a smaller video or increase PUBLISHER_MAX_VIDEO_MB.');
   if (!response.ok || result.success === false) throw new Error(result.error || fallback);
   return result;
 }

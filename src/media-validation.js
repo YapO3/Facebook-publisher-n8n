@@ -2,7 +2,7 @@
 // Validate user media before it is written to the uploads directory.
 const path = require('path');
 
-const DEFAULT_MAX_VIDEO_MB = 100;
+const DEFAULT_MAX_VIDEO_MB = 150;
 const MAX_VIDEO_MB = Math.min(1024, Math.max(1, Number.parseInt(process.env.PUBLISHER_MAX_VIDEO_MB || DEFAULT_MAX_VIDEO_MB, 10) || DEFAULT_MAX_VIDEO_MB));
 const MAX_VIDEO_BYTES = MAX_VIDEO_MB * 1024 * 1024;
 const MAX_MEDIA_BYTES = 20 * 1024 * 1024;

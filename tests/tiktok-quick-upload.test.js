@@ -236,3 +236,15 @@ test('TikTok quick upload preserves the selected future calendar day', () => {
   assert.equal(pastPlan.runAt, new Date(2000, 0, 1, 15, 50).getTime());
   assert.equal(pastPlan.needsManualTimeChange, true);
 });
+
+test('quick upload exposes a useful message when the server returns a non-JSON 413', async () => {
+  const source = read('public/js/tiktok-post.js');
+  const start = source.indexOf('async function tiktokQuickJson');
+  const end = source.indexOf('function tiktokQuickNextPlaceholderId', start);
+  const context = {};
+  vm.runInNewContext(`${source.slice(start, end)}; globalThis.tiktokQuickJson = tiktokQuickJson;`, context);
+  await assert.rejects(
+    () => context.tiktokQuickJson({ ok: false, status: 413, text: async () => '<html>Payload Too Large</html>' }, 'Video upload failed'),
+    /server request limit/
+  );
+});
