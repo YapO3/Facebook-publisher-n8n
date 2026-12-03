@@ -1131,7 +1131,7 @@ Support Facebook's full-page `facebook.com/post/create` composer in addition to 
 
 - Detect the standard visible dialog first.
 - Detect the full-page composer by the `/post/create` URL or visible `Create reel` / `Describe your reel...` signal and use the page body as the scoped composer surface.
-- Direct personal-profile publishing to `https://www.facebook.com/post/create`; never intentionally navigate to `/reels/create`. The explicit home-composer fallback is allowed only after that navigation fails and only for video preparation.
+- Direct personal-profile publishing to `https://www.facebook.com/post/create`; never intentionally navigate to `/reels/create`. The explicit home-composer fallback is allowed only when that route fails or Facebook renders its content-unavailable page, and only for video preparation.
 - If Facebook changes the current URL to `/reels/create`, stop visibly and do not continue media or post actions on that route.
 - Reuse the same media upload, cancellation, pause, caption read-back and test-mode safety gates for both composer types.
 
@@ -1152,7 +1152,7 @@ Run `node --check src/group-post.js`, `node --test tests/group-post-button.test.
 ### 对应代码
 
 - File: `src/group-post.js`
-- Function: `isFacebookPostCreateUrl`, `isPersonalFacebookTarget`, `resolveFacebookPublishTargetUrl`, `assertPersonalFacebookPostCreateUrl`
+- Function: `isFacebookPostCreateUrl`, `isFacebookPostCreateUnavailable`, `isPersonalFacebookTarget`, `resolveFacebookPublishTargetUrl`, `assertPersonalFacebookPostCreateUrl`
 - Route: `/facebook-post` through `postToFacebookGroup`
 
 ### 功能用途
@@ -1176,7 +1176,7 @@ Do not replace Group URLs with `/post/create`; doing so would lose the selected 
 - `node --check src/group-post.js`。
 - `node --test tests/group-post-button.test.js`。
 - Full `node --test tests/*.test.js` suite.
-- Controlled browser check that a personal-profile video starts at `/post/create` and never completes on `/reels/create`.
+- Controlled browser check that a personal-profile video starts at `/post/create`, falls back when Facebook renders `This content isn't available`, and never completes on `/reels/create`.
 
 ## [RULE: publish.group.home-composer-fallback]
 
@@ -1188,7 +1188,7 @@ Do not replace Group URLs with `/post/create`; doing so would lose the selected 
 
 ### 功能用途
 
-当个人主页的 `/post/create` 导航失败时，使用 Facebook 首页的标准 `What's on your mind` composer 继续视频准备流程。
+当个人主页的 `/post/create` 导航失败，或 Facebook 在该 URL 返回 `This content isn't available` 页面时，使用 Facebook 首页的标准 `What's on your mind` composer 继续视频准备流程。
 
 ### 必须保留
 
@@ -1208,7 +1208,7 @@ Do not replace Group URLs with `/post/create`; doing so would lose the selected 
 
 - `node --check src/group-post.js`。
 - `node --test tests/group-post-button.test.js`。
-- Controlled browser check: force `/post/create` navigation failure, verify home-feed fallback reaches Post settings after `Next`, and verify final `Post` is not clicked.
+- Controlled browser check: force `/post/create` navigation failure and content-unavailable response, verify home-feed fallback reaches Post settings after `Next`, and verify final `Post` is not clicked.
 
 ## [RULE: publish.group.leave-page-recovery]
 

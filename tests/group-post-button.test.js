@@ -9,6 +9,7 @@ const {
   containsVideoMedia,
   clickPostAfterCaptionCheck,
   isFacebookPostCreateUrl,
+  isFacebookPostCreateUnavailable,
   isPersonalFacebookTarget,
   navigateToFacebookPublishTarget,
   resolveFacebookPublishTargetUrl,
@@ -206,6 +207,47 @@ test('personal video falls back to Facebook home when post/create navigation fai
     {},
   );
 
+  assert.deepEqual(visited, [
+    'https://www.facebook.com/post/create',
+    'https://www.facebook.com/',
+  ]);
+  assert.equal(result.facebookHomeComposerFallback, true);
+});
+
+test('personal video falls back when post/create loads Facebook content-unavailable page', async () => {
+  const visited = [];
+  let attempts = 0;
+  const emptyDialog = {
+    async count() { return 0; },
+    async isVisible() { return false; },
+    filter() { return this; },
+    last() { return this; },
+  };
+  const page = {
+    url() { return attempts === 1 ? 'https://www.facebook.com/post/create' : 'https://www.facebook.com/'; },
+    async goto(url) {
+      visited.push(url);
+      attempts += 1;
+    },
+    locator(selector) {
+      if (selector === 'body') {
+        return { async innerText() { return attempts === 1 ? "This content isn't available at the moment" : 'Facebook home'; } };
+      }
+      return emptyDialog;
+    },
+    async waitForTimeout() {},
+  };
+
+  const result = await navigateToFacebookPublishTarget(
+    page,
+    { groupUrl: 'https://www.facebook.com/', groupName: 'Personal profile', images: ['video.mp4'] },
+    {},
+  );
+
+  assert.equal(await isFacebookPostCreateUnavailable({
+    url() { return 'https://www.facebook.com/post/create'; },
+    locator() { return { async innerText() { return "This content isn't available at the moment"; } }; },
+  }), true);
   assert.deepEqual(visited, [
     'https://www.facebook.com/post/create',
     'https://www.facebook.com/',

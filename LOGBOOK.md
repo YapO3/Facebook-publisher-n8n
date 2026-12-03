@@ -8517,3 +8517,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Controlled live Facebook DOM test remains pending; no real publish was attempted.
 - Rollback steps: Revert the checkpoint commit or restore only the four listed files to their pre-task versions; no persistent data rollback is required.
 - Related entries / follow-up: `LB-20261203-005`.
+
+## LB-20261203-007 — Detect Facebook post-create content-unavailable response
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 用户反馈访问 `https://www.facebook.com/post/create` 后 Facebook 显示 `This content isn't available at the moment`，流程直接 failed；要求修复并继续既定首页 composer fallback。
+- Feature ID / rule IDs: `publish.group`; `publish.group.post-create-routing`; `publish.group.home-composer-fallback`; `publish.group.leave-page-recovery`; `project.logbook`
+- Baseline / rollback point: Git commit `801b21c3f6cd98b014d8107d6939135ce095f1c3` on `main`; origin is configured. Pre-task working-tree changes are unrelated `n8n/` paths and remain untouched. Timing note: this planned entry was recorded after the initial fix edit; all related changes remain isolated in this checkpoint.
+- Changed files/directories: `src/group-post.js`; `tests/group-post-button.test.js`; `CODE_RULES.md`; this Logbook.
+- Added or changed: Detect the Facebook content-unavailable page after successful `/post/create` navigation and route personal video publishing to the home-feed fallback; preserve the existing navigation-error fallback and final Post brake.
+- Removed: None.
+- Keep: Group-unavailable handling for Group targets, direct `/post/create` routing when available, `/reels/create` rejection, Account Window routing, login/checkpoint safety, cancellation/pause and no-final-Post behavior.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: No database, credentials, browser profile, uploads or live Facebook publish changed. The affected personal video task should now continue to the home composer instead of being marked `group_unavailable`.
+- Validation performed: `node --check src/group-post.js`; `node --check server.js`; `node --test tests/group-post-button.test.js` (19 passed); full `node --test tests/*.test.js` (172 passed); `git diff --check` passed. Regression mocks verified both navigation failure and Facebook content-unavailable response route to the home composer.
+- Not verified / Needs confirmation: Controlled live Facebook test remains pending.
+- Rollback steps: Revert the checkpoint commit or restore only the four listed files; no persistent data rollback is required.
+- Related entries / follow-up: `LB-20261203-006`.

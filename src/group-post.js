@@ -64,6 +64,13 @@ function assertPersonalFacebookPostCreateUrl(page, data) {
     }
 }
 
+// [RULE: publish.group.home-composer-fallback]
+async function isFacebookPostCreateUnavailable(page) {
+    if (!isFacebookPostCreateUrl(page) || typeof page?.locator !== "function") return false;
+    const bodyText = await page.locator("body").innerText().catch(() => "");
+    return /This content isn't available(?: at the moment)?/i.test(String(bodyText || ""));
+}
+
 function containsVideoMedia(images) {
     return (Array.isArray(images) ? images : []).some(image => {
         const extension = path.extname(String(image || "")).toLowerCase();
@@ -340,18 +347,9 @@ async function clickFacebookPostText(page) {
 async function navigateToFacebookPublishTarget(page, data, taskControl) {
     const targetUrl = resolveFacebookPublishTargetUrl(data);
     console.log("Opening in account window: " + targetUrl);
-    try {
-        await runFacebookStepWithLeavePageRecovery(page, taskControl, "open Facebook target", () => page.goto(
-            targetUrl,
-            {
-                waitUntil: "domcontentloaded",
-                timeout: 60000,
-            }
-        ));
-        return { targetUrl, facebookHomeComposerFallback: false };
-    } catch (error) {
-        if (!isPersonalFacebookTarget(data) || !containsVideoMedia(data.images)) throw error;
-        console.log("⚠️ Facebook /post/create navigation failed; falling back to the home-feed composer");
+    const canUseHomeComposerFallback = isPersonalFacebookTarget(data) && containsVideoMedia(data.images);
+    const openHomeComposerFallback = async (reason) => {
+        console.log(`⚠️ Facebook /post/create ${reason}; falling back to the home-feed composer`);
         await runFacebookStepWithLeavePageRecovery(page, taskControl, "open Facebook home fallback", () => page.goto(
             FACEBOOK_HOME_URL,
             {
@@ -360,6 +358,22 @@ async function navigateToFacebookPublishTarget(page, data, taskControl) {
             }
         ));
         return { targetUrl, facebookHomeComposerFallback: true };
+    };
+    try {
+        await runFacebookStepWithLeavePageRecovery(page, taskControl, "open Facebook target", () => page.goto(
+            targetUrl,
+            {
+                waitUntil: "domcontentloaded",
+                timeout: 60000,
+            }
+        ));
+        if (canUseHomeComposerFallback && await isFacebookPostCreateUnavailable(page)) {
+            return openHomeComposerFallback("is unavailable");
+        }
+        return { targetUrl, facebookHomeComposerFallback: false };
+    } catch (error) {
+        if (!canUseHomeComposerFallback) throw error;
+        return openHomeComposerFallback("navigation failed");
     }
 }
 
@@ -785,6 +799,7 @@ module.exports = {
     resolveFacebookComposer,
     isFacebookPostCreateUrl,
     isPersonalFacebookTarget,
+    isFacebookPostCreateUnavailable,
     navigateToFacebookPublishTarget,
     resolveFacebookPublishTargetUrl,
     runLegacyFacebookPostSequence,
