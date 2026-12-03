@@ -338,6 +338,103 @@ async function clickFacebookNext(dialog, page, taskControl) {
     return { clicked: true, tag: clicked };
 }
 
+// [RULE: publish.schedule.facebook-home]
+async function clickScheduledFacebookControl(page, locator, tag, options = {}) {
+    if (!locator || await locator.count().catch(() => 0) === 0) {
+        throw new Error(`Cannot find Facebook ${tag} control`);
+    }
+    if (typeof locator.isVisible === "function" && !(await locator.isVisible().catch(() => false))) {
+        throw new Error(`Facebook ${tag} control is not visible`);
+    }
+    if (typeof locator.isEnabled === "function" && !(await locator.isEnabled().catch(() => false))) {
+        throw new Error(`Facebook ${tag} control is disabled`);
+    }
+    try {
+        await locator.click({ timeout: options.timeout || 10000 });
+    } catch (error) {
+        const box = typeof locator.boundingBox === "function"
+            ? await locator.boundingBox().catch(() => null)
+            : null;
+        if (!box || !Number.isFinite(box.x) || !Number.isFinite(box.y)
+            || !Number.isFinite(box.width) || !Number.isFinite(box.height)
+            || box.width <= 0 || box.height <= 0
+            || typeof page?.mouse?.click !== "function") {
+            throw error;
+        }
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { delay: 50 });
+    }
+    return tag;
+}
+
+// [RULE: publish.schedule.facebook-home]
+function scheduledFacebookButtonCandidates(dialog, name) {
+    const exactName = new RegExp(`^${name}$`, "i");
+    const candidates = [];
+    if (typeof dialog?.getByRole === "function") {
+        const control = dialog.getByRole("button", { name: exactName });
+        if (typeof control?.last === "function") candidates.push(control.last());
+    }
+    if (typeof dialog?.locator === "function") {
+        const located = dialog.locator('button:visible, [role="button"]:visible');
+        const control = typeof located?.filter === "function"
+            ? located.filter({ hasText: new RegExp(`^\\s*${name}\\s*$`, "i") })
+            : located;
+        if (typeof control?.last === "function") candidates.push(control.last());
+    }
+    return candidates;
+}
+
+// [RULE: publish.schedule.facebook-home]
+async function findScheduledFacebookButton(dialog, name) {
+    for (const candidate of scheduledFacebookButtonCandidates(dialog, name)) {
+        if (!candidate || await candidate.count().catch(() => 0) === 0) continue;
+        if (typeof candidate.isVisible === "function" && !(await candidate.isVisible().catch(() => false))) continue;
+        if (typeof candidate.isEnabled === "function" && !(await candidate.isEnabled().catch(() => false))) continue;
+        return candidate;
+    }
+    return null;
+}
+
+// [RULE: publish.schedule.facebook-home]
+async function waitForScheduledFacebookAction(dialog, page, taskControl, timeoutMs = 15000) {
+    const deadline = Date.now() + Math.max(0, timeoutMs);
+    while (Date.now() <= deadline) {
+        await taskControl?.throwIfCancelled?.();
+        const post = await findScheduledFacebookButton(dialog, "Post");
+        if (post) return { name: "Post", locator: post };
+        const next = await findScheduledFacebookButton(dialog, "Next");
+        if (next) return { name: "Next", locator: next };
+        if (typeof page?.waitForTimeout === "function") {
+            await page.waitForTimeout(Math.min(250, Math.max(1, deadline - Date.now())));
+        } else {
+            break;
+        }
+    }
+    throw new Error("Cannot find Facebook Post or Next control");
+}
+
+// [RULE: publish.schedule.facebook-home]
+async function waitForScheduledFacebookPostSettings(page, taskControl, timeoutMs = 15000) {
+    const deadline = Date.now() + Math.max(0, timeoutMs);
+    while (Date.now() <= deadline) {
+        await taskControl?.throwIfCancelled?.();
+        if (typeof page?.locator === "function") {
+            let dialog = page.locator('[role="dialog"]:visible').filter({ hasText: /Post settings/i });
+            if (typeof dialog?.last === "function") dialog = dialog.last();
+            if (dialog && await dialog.count().catch(() => 0) > 0
+                && (!(typeof dialog.isVisible === "function") || await dialog.isVisible().catch(() => false))) {
+                return dialog;
+            }
+        }
+        if (typeof page?.waitForTimeout === "function") {
+            await page.waitForTimeout(Math.min(250, Math.max(1, deadline - Date.now())));
+        } else {
+            break;
+        }
+    }
+    throw new Error("Facebook did not open Post settings after Next");
+}
+
 // [RULE: publish.group.home-composer-fallback]
 async function isFacebookHomeComposerOpen(page) {
     if (typeof page?.locator !== "function") return false;
@@ -746,6 +843,140 @@ async function runFacebookPostSequence(data) {
     return { status: "posted", mediaType: hasVideo ? "video" : "media" };
 }
 
+// [RULE: publish.schedule.facebook-home]
+// Scheduled Facebook posts use the account Home/Page composer only. This flow
+// intentionally does not reuse the Group URL flow or the legacy backup.
+async function runScheduledFacebookHomeSequence(data) {
+    const page = data.page;
+    const taskControl = data.taskControl;
+    const hasVideo = containsVideoMedia(data.images);
+    const hasFormatting = data.messageHtml && /<(b|i|strong|em|h1|h2|blockquote|ul|ol)\b/i.test(data.messageHtml);
+    const expectedCaption = getExpectedFacebookCaptionText(data.message, hasFormatting ? data.messageHtml : "");
+    const notifyStep = step => data.onFacebookPostStep?.(step);
+    const filePaths = resolveFacebookMediaPaths(data.images);
+
+    if (filePaths.length === 0) {
+        throw new Error("Scheduled Facebook Home/Page flow requires at least one media file");
+    }
+
+    notifyStep("click-post-text");
+    await runFacebookStepWithLeavePageRecovery(
+        page,
+        taskControl,
+        "click What's on your mind",
+        () => clickFacebookPostText(page, taskControl)
+    );
+    await waitForFacebookStepCooldown(page, taskControl, "Scheduled Facebook composer cooldown");
+
+    const dialog = await runFacebookStepWithLeavePageRecovery(
+        page,
+        taskControl,
+        "open scheduled Facebook composer",
+        () => resolveFacebookComposer(page)
+    );
+    await waitForFacebookStepCooldown(page, taskControl, "Scheduled Facebook composer ready");
+
+    notifyStep("caption");
+    await runFacebookStepWithLeavePageRecovery(
+        page,
+        taskControl,
+        "scheduled Facebook caption entry",
+        () => enterFacebookCaption(page, dialog, data, expectedCaption)
+    );
+
+    notifyStep(hasVideo ? "upload-video" : "upload-media");
+    await runFacebookStepWithLeavePageRecovery(
+        page,
+        taskControl,
+        "scheduled Facebook media upload",
+        () => uploadFacebookMedia(page, dialog, filePaths, taskControl)
+    );
+
+    await taskControl?.throwIfCancelled?.();
+    await taskControl?.waitIfPaused?.("Scheduled Facebook action");
+    if (!data.autoPost || data.testMode === true || data.testMode === "true") {
+        await waitForFacebookStepCooldown(page, taskControl, "Scheduled Facebook test-mode cooldown");
+        return { status: "ready_to_post", mediaType: hasVideo ? "video" : "media" };
+    }
+
+    if (!(await verifyFacebookMessageEntry(dialog, expectedCaption))) {
+        throw new Error("Facebook caption was not entered; refusing to click Post or Next");
+    }
+
+    const action = await waitForScheduledFacebookAction(dialog, page, taskControl);
+    if (action.name === "Post") {
+        notifyStep("post");
+        await runFacebookStepWithLeavePageRecovery(
+            page,
+            taskControl,
+            "scheduled Facebook Post",
+            () => clickScheduledFacebookControl(page, action.locator, "Post")
+        );
+        await waitForFacebookStepCooldown(page, taskControl, "Scheduled Facebook Post cooldown");
+        return { status: "posted", mediaType: hasVideo ? "video" : "media", finalAction: "post" };
+    }
+
+    notifyStep("next");
+    await runFacebookStepWithLeavePageRecovery(
+        page,
+        taskControl,
+        "scheduled Facebook Next",
+        () => clickScheduledFacebookControl(page, action.locator, "Next")
+    );
+    await waitForFacebookStepCooldown(page, taskControl, "Scheduled Facebook Next cooldown");
+
+    const settingsDialog = await waitForScheduledFacebookPostSettings(page, taskControl);
+    const finalPost = await findScheduledFacebookButton(settingsDialog, "Post");
+    if (!finalPost) throw new Error("Cannot find Facebook Post button in Post settings");
+    notifyStep("post");
+    await runFacebookStepWithLeavePageRecovery(
+        page,
+        taskControl,
+        "scheduled Facebook Post settings Post",
+        () => clickScheduledFacebookControl(page, finalPost, "Post")
+    );
+    await waitForFacebookStepCooldown(page, taskControl, "Scheduled Facebook final Post cooldown");
+    return { status: "posted", mediaType: hasVideo ? "video" : "media", finalAction: "next-post" };
+}
+
+// [RULE: publish.schedule.facebook-home]
+async function postToFacebookScheduledHome(data) {
+    const suppliedPage = data.page && !data.page.isClosed?.() ? data.page : null;
+    if (!suppliedPage) {
+        throw Object.assign(new Error("A configured account window is required for scheduled Facebook Home/Page publishing."), {
+            code: "ACCOUNT_WINDOW_REQUIRED",
+        });
+    }
+    const page = suppliedPage;
+    data.taskControl?.registerPage?.(page, { closeOnStop: false });
+
+    try {
+        data.taskControl?.throwIfCancelled?.();
+        await data.taskControl?.waitIfPaused?.("Scheduled Facebook Account Window preparation");
+        await runFacebookStepWithLeavePageRecovery(page, data.taskControl, "open Facebook home", () => page.goto(
+            FACEBOOK_HOME_URL,
+            { waitUntil: "domcontentloaded", timeout: 60000 }
+        ));
+        await waitForFacebookStepCooldown(page, data.taskControl, "Scheduled Facebook home cooldown");
+
+        if (await page.locator("#email").isVisible().catch(() => false)) {
+            return { status: "not_logged_in" };
+        }
+
+        const unavailable = await page.getByText("This content isn't available").count().catch(() => 0);
+        if (unavailable > 0) return { status: "facebook_unavailable" };
+
+        const checkpoint = await page.getByText(
+            /confirm your identity|unusual activity|identity verification|check your account/i
+        ).count().catch(() => 0);
+        if (checkpoint > 0) return { status: "checkpoint" };
+
+        return await runScheduledFacebookHomeSequence(data);
+    } finally {
+        data.taskControl?.unregisterPage?.(page);
+    }
+}
+
 async function captureGroupPostPermalink(page, groupUrl, taskControl) {
     const myPostedContentUrl = buildGroupMyPostedContentUrl(groupUrl);
     if (!myPostedContentUrl) return '';
@@ -915,8 +1146,11 @@ module.exports = {
     resolveFacebookPublishTargetUrl,
     runLegacyFacebookPostSequence,
     runFacebookPostSequence,
+    runScheduledFacebookHomeSequence,
     runFacebookStepWithLeavePageRecovery,
     uploadFacebookMedia,
     verifyFacebookMessageEntry,
+    clickScheduledFacebookControl,
+    postToFacebookScheduledHome,
     postToFacebookGroup,
 };

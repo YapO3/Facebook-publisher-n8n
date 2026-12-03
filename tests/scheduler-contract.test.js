@@ -141,3 +141,18 @@ test('group schedules with no selected groups keep the personal-post fallback', 
   assert.match(source, /const personalPost = !body\.groupUrl;/);
   assert.doesNotMatch(source, /GROUPS_REQUIRED/);
 });
+
+test('scheduled Facebook group-mode work uses one Home/Page flow and ignores Group targets', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+  const scheduledStart = source.indexOf("postToFacebookScheduledHome(");
+  const scheduledEnd = source.indexOf("if (err) control.addDetail", scheduledStart);
+  const scheduledBranch = source.slice(scheduledStart, scheduledEnd);
+
+  assert.match(source, /postToFacebookScheduledHome/);
+  assert.match(scheduledBranch, /groups: \[\]/);
+  assert.match(scheduledBranch, /Scheduled Facebook Home\/Page post/);
+  assert.match(scheduledBranch, /withAccountWindowPage/);
+  assert.doesNotMatch(scheduledBranch, /for \(let i = 0; i < groups\.length/);
+  assert.match(source, /facebookHomeFlow: d\?\.mode === 'group'/);
+  assert.match(source, /name: 'Facebook Home\/Page', url: PERSONAL_POST_URL/);
+});

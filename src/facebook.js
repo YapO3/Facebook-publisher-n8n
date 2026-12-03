@@ -1,5 +1,5 @@
 const { initBrowser } = require("./browser");
-const { postToFacebookGroup } = require("./group-post");
+const { postToFacebookGroup, postToFacebookScheduledHome } = require("./group-post");
 const { postToMarketplace: marketplacePost } = require("./marketplace");
 
 async function postToMarketplace(p) {
@@ -14,4 +14,4 @@ async function postToMarketplace(p) {
     return marketplacePost({ ...p, closeTab: false }, page);
 }
 
-module.exports = { postToFacebookGroup, postToMarketplace, initBrowser };
+module.exports = { postToFacebookGroup, postToFacebookScheduledHome, postToMarketplace, initBrowser };

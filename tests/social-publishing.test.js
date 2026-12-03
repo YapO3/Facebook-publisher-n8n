@@ -547,6 +547,12 @@ test('schedule card badges identify the social publication platform', () => {
   assert.match(socialPage, /icon\('globe', 10\).*platformLabel/);
 });
 
+test('scheduled Facebook cards identify the Home/Page destination', () => {
+  const schedulePage = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'schedule-post.js'), 'utf8');
+  assert.match(schedulePage, /const isScheduledFacebookHome = d\?\.mode === 'group'/);
+  assert.match(schedulePage, /Facebook Home\/Page/);
+});
+
 test('failed and stopped retries preserve independent dimmed terminal cards', () => {
   const schedulePage = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'schedule-post.js'), 'utf8');
   const socialPage = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'social-publisher.js'), 'utf8');

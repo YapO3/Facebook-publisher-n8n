@@ -1241,6 +1241,48 @@ Do not replace Group URLs with `/post/create`; doing so would lose the selected 
 - `node --test tests/group-post-button.test.js`。
 - Controlled browser check: when the exact `Leave Page?` dialog appears, only `Keep editing` is clicked and the blocked step is retried once; unrelated dialogs do not trigger a retry.
 
+## [RULE: publish.schedule.facebook-home]
+
+### 对应代码
+
+- File: `src/group-post.js`, `src/facebook.js`, `server.js`, `public/js/schedule-post.js`
+- Function: `postToFacebookScheduledHome`, `runScheduledFacebookHomeSequence`, `clickScheduledFacebookControl`, `runSchedule`, `recordScheduledHistory`
+- Route: scheduled execution from `schedule-post.html` through the existing external Schedule dispatch
+- Model: existing Schedule snapshot and History rows; no new table
+
+### 功能用途
+
+执行 scheduled Facebook `mode: group` 的新 Home/Page composer flow。该 scheduled flow 的实际目标是当前配置账号的 Facebook 首页/Page，不使用 schedule snapshot 中的 Group URL，也不执行 Group selection 或 `Share to groups`。
+
+### 必须保留
+
+- 使用目标账号现有 persistent Account Window 的 primary page；不得创建 new tab 或回退到旧 global browser。
+- 到点后打开 `https://www.facebook.com/`，真实点击 visible `What's on your mind`/`Write something`，并确认 Create post composer 已打开。
+- 在 composer 内输入并回读 caption，再通过受控 file input 上传 media；不得跳过 caption safety check。
+- Live Mode 必须真实点击 exact visible `Post`；如果当前 action 是 `Next`，必须真实点击 `Next`，确认 visible `Post settings` 后再真实点击其中的 `Post`。
+- locator click 被遮挡时，只能使用该 locator 自身 bounding box 的 `page.mouse.click()` 重试；禁止固定屏幕坐标、DOM event dispatch 或用其他 Facebook 控件替代。
+- Test Mode 仍只填充并验证，不点击最终 `Post`。
+- 保留 cancellation、pause、timeout、login、checkpoint、media validation、Account Window、Schedule status、History 和 Timeline contract。
+- scheduled Home/Page flow 不调用 `runLegacyFacebookPostSequence`，也不调用 `Get WhatsApp messages` 或 `More options`。
+- History 的实际 target 必须记录为 `Facebook Home/Page`，不得把旧 Group snapshot 当作已发布目的地；API `mode` 兼容性仍须保留。
+
+### 修改限制
+
+- 手动 `/facebook-post` 的 Group publishing、Marketplace、TikTok 和其他页面不由此规则改写。
+- 不新增数据库表、migration、Group selector 或 Facebook credential handling。
+- 必须控件缺失、不可见、disabled、点击失败或 `Post settings` 未打开时立即失败，不得继续后续点击。
+
+### Edge cases
+
+未登录、Facebook unavailable、checkpoint、缺少 media、caption 回读不匹配、Facebook DOM 改版、`Post`/`Next` action 延迟出现、Next 后未出现 `Post settings`、Account Window/page 关闭和任务取消。
+
+### 修改后检查
+
+- `node --check src/group-post.js`、`node --check src/facebook.js`、`node --check server.js`、`node --check public/js/schedule-post.js`。
+- `node --test tests/group-post-button.test.js tests/scheduler-contract.test.js` 和完整 `node --test tests/*.test.js`。
+- Fake-page regression 必须覆盖 `What's on your mind` → caption → media → `Post`，以及 `What's on your mind` → caption → media → `Next` → `Post settings` → `Post`；同时确认不点击 WhatsApp/More options/旧 Group controls。
+- 真实 Facebook 成功只能通过用户明确授权的新 controlled schedule 验证；静态测试不等于真实发布成功。
+
 ## [RULE: publish.marketplace]
 
 ### 对应代码

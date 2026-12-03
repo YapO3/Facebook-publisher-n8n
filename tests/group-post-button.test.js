@@ -16,6 +16,8 @@ const {
   resolveFacebookPublishTargetUrl,
   resolveFacebookComposer,
   runFacebookStepWithLeavePageRecovery,
+  runScheduledFacebookHomeSequence,
+  clickScheduledFacebookControl,
   uploadFacebookMedia,
 } = require('../src/group-post');
 
@@ -668,4 +670,201 @@ test('Facebook personal-profile video publishing recognizes post/create even whe
   const composer = await resolveFacebookComposer(page, { timeoutMs: 0 });
 
   assert.equal(composer, body);
+});
+
+function createScheduledHomePage({ finalAction = 'post' } = {}) {
+  const events = [];
+  let composerOpen = false;
+  let settingsOpen = false;
+
+  const editor = {
+    value: '',
+    first() { return this; },
+    nth() { return this; },
+    async count() { return 1; },
+    async isVisible() { return true; },
+    async click() { events.push('caption-editor-click'); },
+    async fill(value) { this.value = value; events.push('caption-fill'); },
+    async inputValue() { return this.value; },
+    async innerText() { return this.value; },
+    async textContent() { return this.value; },
+  };
+  const fileInput = {
+    async count() { return 1; },
+    async setInputFiles() { events.push('upload-file-input'); },
+  };
+  const postButton = {
+    last() { return this; },
+    async count() { return finalAction === 'post' ? 1 : 0; },
+    async isVisible() { return finalAction === 'post'; },
+    async isEnabled() { return finalAction === 'post'; },
+    async click() { events.push('post-click'); },
+  };
+  const nextButton = {
+    last() { return this; },
+    async count() { return finalAction === 'next' && !settingsOpen ? 1 : 0; },
+    async isVisible() { return finalAction === 'next' && !settingsOpen; },
+    async isEnabled() { return finalAction === 'next' && !settingsOpen; },
+    async click() { events.push('next-click'); settingsOpen = true; },
+  };
+  const finalSettingsPost = {
+    last() { return this; },
+    async count() { return settingsOpen ? 1 : 0; },
+    async isVisible() { return settingsOpen; },
+    async isEnabled() { return settingsOpen; },
+    async click() { events.push('settings-post-click'); },
+  };
+  const composer = {
+    async count() { return composerOpen ? 1 : 0; },
+    async isVisible() { return composerOpen; },
+    getByRole(_role, { name }) {
+      if (name instanceof RegExp && name.test('Post')) return postButton;
+      if (name instanceof RegExp && name.test('Next')) return nextButton;
+      return { last() { return { async count() { return 0; } }; } };
+    },
+    locator(selector) {
+      if (selector === 'input[type="file"]') return { last() { return fileInput; } };
+      return editor;
+    },
+  };
+  const settings = {
+    async count() { return settingsOpen ? 1 : 0; },
+    async isVisible() { return settingsOpen; },
+    getByRole(_role, { name }) {
+      if (name instanceof RegExp && name.test('Post')) return finalSettingsPost;
+      return { last() { return { async count() { return 0; } }; } };
+    },
+    locator() { return editor; },
+  };
+  const emptySurface = {
+    filter() { return this; },
+    last() { return this; },
+    async count() { return 0; },
+    async isVisible() { return false; },
+  };
+  const dialogSurface = {
+    filter() { return this; },
+    last() { return composerOpen ? composer : emptySurface; },
+    async count() { return composerOpen ? 1 : 0; },
+    async isVisible() { return composerOpen; },
+  };
+  const settingsSurface = {
+    filter() { return this; },
+    last() { return settings; },
+    async count() { return settingsOpen ? 1 : 0; },
+    async isVisible() { return settingsOpen; },
+  };
+  const trigger = {
+    first() { return this; },
+    async count() { return 1; },
+    async isVisible() { return true; },
+    async click() { events.push('post-text-click'); composerOpen = true; },
+  };
+  const page = {
+    getByRole(_role, { name }) {
+      return name instanceof RegExp && name.test("What's on your mind") ? trigger : { first() { return trigger; } };
+    },
+    getByText() { return { first() { return { async count() { return 0; } }; } }; },
+    locator(selector) {
+      if (selector.includes('[role="dialog"][aria-modal="true"]')) return dialogSurface;
+      if (selector.includes('[role="dialog"]:visible')) return settingsSurface;
+      return { first() { return trigger; } };
+    },
+    async waitForTimeout() {},
+  };
+
+  return { page, events };
+}
+
+test('scheduled Facebook Home flow clicks the real Post control without legacy extra steps', async () => {
+  const { page, events } = createScheduledHomePage({ finalAction: 'post' });
+  const result = await runScheduledFacebookHomeSequence({
+    page,
+    images: ['video.mp4'],
+    message: 'Scheduled caption',
+    autoPost: true,
+    taskControl: {},
+    onFacebookPostStep(step) { events.push(step); },
+  });
+
+  assert.equal(result.status, 'posted');
+  assert.deepEqual(events.filter(value => [
+    'post-text-click', 'caption-editor-click', 'caption-fill', 'upload-file-input',
+    'post-click', 'more-options-click', 'get-whatsapp-click', 'next-click', 'settings-post-click',
+  ].includes(value)), [
+    'post-text-click', 'caption-editor-click', 'caption-fill', 'upload-file-input', 'post-click',
+  ]);
+  assert.equal(events.includes('more-options-click'), false);
+  assert.equal(events.includes('get-whatsapp-click'), false);
+  assert.equal(events.includes('next-click'), false);
+});
+
+test('scheduled Facebook Home flow clicks Next and then Post in Post settings', async () => {
+  const { page, events } = createScheduledHomePage({ finalAction: 'next' });
+  const result = await runScheduledFacebookHomeSequence({
+    page,
+    images: ['video.mp4'],
+    message: 'Scheduled caption',
+    autoPost: true,
+    taskControl: {},
+    onFacebookPostStep(step) { events.push(step); },
+  });
+
+  assert.equal(result.status, 'posted');
+  assert.equal(result.finalAction, 'next-post');
+  assert.deepEqual(events.filter(value => [
+    'post-text-click', 'caption-editor-click', 'caption-fill', 'upload-file-input',
+    'next-click', 'settings-post-click',
+  ].includes(value)), [
+    'post-text-click', 'caption-editor-click', 'caption-fill', 'upload-file-input',
+    'next-click', 'settings-post-click',
+  ]);
+  assert.equal(events.includes('post-click'), false);
+});
+
+test('scheduled Facebook Home flow keeps Test Mode before the final Post click', async () => {
+  const { page, events } = createScheduledHomePage({ finalAction: 'post' });
+  const result = await runScheduledFacebookHomeSequence({
+    page,
+    images: ['video.mp4'],
+    message: 'Scheduled caption',
+    autoPost: false,
+    testMode: true,
+    taskControl: {},
+    onFacebookPostStep(step) { events.push(step); },
+  });
+
+  assert.equal(result.status, 'ready_to_post');
+  assert.equal(events.includes('post-click'), false);
+  assert.equal(events.includes('next-click'), false);
+  assert.equal(events.includes('settings-post-click'), false);
+});
+
+test('scheduled Facebook controls use the target bounding box for mouse fallback', async () => {
+  const clicks = [];
+  const locator = {
+    async count() { return 1; },
+    async isVisible() { return true; },
+    async isEnabled() { return true; },
+    async click() { throw new Error('intercepted'); },
+    async boundingBox() { return { x: 100, y: 200, width: 80, height: 40 }; },
+  };
+  const page = { mouse: { async click(x, y) { clicks.push([x, y]); } } };
+
+  assert.equal(await clickScheduledFacebookControl(page, locator, 'Post'), 'Post');
+  assert.deepEqual(clicks, [[140, 220]]);
+});
+
+test('scheduled Facebook control failure stops before later clicks', async () => {
+  const events = [];
+  const locator = {
+    async count() { return 0; },
+    async click() { events.push('unexpected-click'); },
+  };
+
+  await assert.rejects(
+    () => clickScheduledFacebookControl({ mouse: { async click() { events.push('unexpected-mouse-click'); } } }, locator, 'Post'),
+    /Cannot find Facebook Post control/
+  );
+  assert.deepEqual(events, []);
 });

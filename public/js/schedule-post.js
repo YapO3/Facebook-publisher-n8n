@@ -410,13 +410,14 @@ function schedCard(s){
   const isMp = d && d.mode === 'marketplace';
   const isSocial = d && d.mode === 'social';
   const isFacebookQuickUpload = d?.mode === 'group' && d?.extra?.quickUploadPlatform === 'facebook';
+  const isScheduledFacebookHome = d?.mode === 'group';
   const platforms = isSocial ? (Array.isArray(d.platforms) ? d.platforms : (Array.isArray(d.extra?.platforms) ? d.extra.platforms : [])) : [];
   const socialLabel = platforms.includes('tiktok') && platforms.includes('facebook') ? 'TikTok + Facebook' : platforms.includes('tiktok') ? 'TikTok' : platforms.includes('facebook') ? 'Facebook' : 'Social';
   const groups = d && Array.isArray(d.groups) ? d.groups : [];
   const groupNames = groups.map(group => typeof group === 'object' ? (group.name || group.groupName || group.gid || group.url || '') : String(group || '')).map(name => String(name).trim()).filter(Boolean);
   const accountData = s.currentAccount || (d && d.account ? d.account : null);
   const account = accountData ? (typeof accountData === 'object' ? (accountData.fbName || accountData.name || accountData.email || '') : String(accountData)) : (isSocial ? platforms.join(', ') : '');
-  const facebookDestination = isMp ? 'Marketplace' : (groupNames.length > 1 ? groupNames.length + ' groups' : (groupNames[0] || (isFacebookQuickUpload ? 'Personal profile' : 'Group post')));
+  const facebookDestination = isMp ? 'Marketplace' : (isScheduledFacebookHome ? 'Facebook Home/Page' : (groupNames.length > 1 ? groupNames.length + ' groups' : (groupNames[0] || (isFacebookQuickUpload ? 'Personal profile' : 'Group post'))));
   const details = isSocial
     ? '<span>' + icon('user', 11) + ' ' + esc(account || 'Account unavailable') + '</span>'
     : '<span>' + icon('user', 11) + ' ' + esc(account || 'Account unavailable') + '</span><span>' + icon(isMp ? 'cart' : 'users', 11) + ' ' + esc(facebookDestination) + '</span>';
@@ -472,7 +473,7 @@ function schedCard(s){
     : '';
   return '<article class="schedule-post-card' + (retried ? ' schedule-post-card--retried' : '') + '" ' + viewAction + ' title="' + viewTitle + '">' +
     '<div class="schedule-post-card__media">' + coverHtml +
-      '<span class="schedule-post-card__type">' + (isSocial ? icon('globe', 10) + ' ' + socialLabel : (isMp ? icon('cart', 10) + ' Market' : (isFacebookQuickUpload ? icon('globe', 10) + ' Facebook' : icon('users', 10) + ' Group'))) + '</span></div>' +
+      '<span class="schedule-post-card__type">' + (isSocial ? icon('globe', 10) + ' ' + socialLabel : (isMp ? icon('cart', 10) + ' Market' : (isScheduledFacebookHome ? icon('globe', 10) + ' Facebook' : (isFacebookQuickUpload ? icon('globe', 10) + ' Facebook' : icon('users', 10) + ' Group')))) + '</span></div>' +
     '<div class="schedule-post-card__body">' +
       '<b class="schedule-post-card__name" title="' + esc(cardTitle) + '">' + esc(cardTitle) + '</b>' +
       '<div class="schedule-post-card__meta"><span>' + icon('calendar', 11) + ' ' + fmtDay(s.runAt) + '</span><span>' + icon('clock', 11) + ' ' + new Date(s.runAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</span></div>' +

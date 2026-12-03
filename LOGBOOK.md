@@ -8612,3 +8612,21 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Live Facebook execution with the current account remains unverified; no real Post was submitted by this change.
 - Rollback steps: Revert the checkpoint commit or restore only the four listed files; no persistent data rollback is planned.
 - Related entries / follow-up: `LB-20261203-010`.
+## LB-20261203-001 — Redesign scheduled Facebook Home/Page publishing flow
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Replace scheduled Facebook `mode: group` execution with the new Account Window home/Page composer flow: click `What's on your mind`, enter caption, upload video, then click `Post` or `Next` followed by final `Post`.
+- Feature ID / rule IDs: Scheduled Facebook publishing; `[RULE: publish.schedule.facebook-home]`; `[RULE: publish.account-window-routing]`; `[RULE: schedule.social-timeout-budget]`
+- Baseline / rollback point: Git commit `12a3018`; restore the changed implementation and test files to that commit if required.
+- Changed files/directories: `src/group-post.js`, `src/facebook.js`, `server.js`, `public/js/schedule-post.js`, `tests/group-post-button.test.js`, `tests/scheduler-contract.test.js`, `tests/social-publishing.test.js`, `CODE_RULES.md`, `LOGBOOK.md`
+- Added or changed: Scheduled Home/Page click sequence, direct `Post` and `Next` → `Post` branches, scheduled history destination metadata, Schedule card/detail labels and regression coverage.
+- Removed: Scheduled execution of Group URL loops for this flow only; manual `/facebook-post` Group publishing remains retained.
+- Keep: `runLegacyFacebookPostSequence` as an unused recoverable backup, Account Window routing, task queue, cancellation, pause, timeout, status and persistence contracts.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: No schema or external API change; scheduled `mode: group` snapshots will no longer determine Facebook destination and will publish to the configured account Home/Page. Existing credentials, cookies, profiles, uploads and data files remain untouched.
+- Validation performed: `node --check src/group-post.js`; `node --check src/facebook.js`; `node --check server.js`; `node --check public/js/schedule-post.js`; targeted `node --test tests/group-post-button.test.js tests/scheduler-contract.test.js` (41 passed); full `node --test tests/*.test.js` (182 passed); `git diff --check`; local `GET http://localhost:3011/schedule-post.html` returned HTTP 200 and the Schedule page loaded in the controlled browser check.
+- Not verified / Needs confirmation: Real Facebook DOM and live publish outcome require a later controlled authorized schedule; no live post was performed. The browser refresh/address action was not completed because Computer Use reported unavailable input geometry.
+- Rollback steps: Restore the changed implementation files and `CODE_RULES.md`/`LOGBOOK.md` to Git commit `12a3018`; do not reset or overwrite unrelated `n8n/` worktree changes. No persistent data rollback is planned.
+- Related entries / follow-up: Commit and push this checkpoint; perform a separate user-authorized live Facebook schedule verification when ready.

@@ -14,7 +14,7 @@ const ADVANCED_TOOLS_PUBLIC_DIR = path.join(ADVANCED_TOOLS_DIR, "public");
 const ADVANCED_TOOLS_SRC_DIR = path.join(ADVANCED_TOOLS_DIR, "src");
 const ADVANCED_TOOLS_DATA_DIR = path.join(ADVANCED_TOOLS_DIR, "data");
 
-const { postToFacebookGroup, postToMarketplace, initBrowser } = require(path.join(BASE_DIR, "src", "facebook"));
+const { postToFacebookGroup, postToFacebookScheduledHome, postToMarketplace, initBrowser } = require(path.join(BASE_DIR, "src", "facebook"));
 const { closeBrowser, getContext, newPageSafe, getPrimaryFacebookPage, getFocusedPage } = require(path.join(BASE_DIR, "src", "browser"));
 const { PROFILE_DIR } = require(path.join(BASE_DIR, "src", "config"));
 const accounts = require(path.join(BASE_DIR, "src", "accounts"));
@@ -6610,7 +6610,7 @@ async function runScheduledWorkWithTimeout(work, control, label, timeoutMs = 10 
   }
 }
 
-function recordScheduledHistory({ schedule, draft, snapshot, account, status, error, dryRun, waitSec, groupSummary, postUrl = '' }) {
+function recordScheduledHistory({ schedule, draft, snapshot, account, status, error, dryRun, waitSec, groupSummary, postUrl = '', facebookHomeFlow = false }) {
   const source = snapshot?.mode ? snapshot : (draft || snapshot || {});
   const mode = source.mode || 'group';
   const name = source.name || `Scheduled post #${schedule.id}`;
@@ -6627,7 +6627,11 @@ function recordScheduledHistory({ schedule, draft, snapshot, account, status, er
         ...buildMarketplaceHistoryExtra({ ...(source.extra || {}), extra: source.extra || {} }, account),
         ...(groupSummary ? { groupResults: groupSummary.items, groupCounts: groupSummary.counts } : {}),
       }
-    : { ...(source.extra || {}), ...(groupSummary ? { groupResults: groupSummary.items, counts: groupSummary.counts } : {}) };
+    : {
+        ...(source.extra || {}),
+        ...(facebookHomeFlow ? { scheduledFacebookHome: true, scheduledDestination: 'Facebook Home/Page' } : {}),
+        ...(groupSummary ? { groupResults: groupSummary.items, counts: groupSummary.counts } : {})
+      };
   // Keep a non-sensitive link from a History row back to its Schedule card so
   // terminal details can expose the complete failed-attempt log.
   extra.scheduleId = schedule.id;
@@ -6642,6 +6646,8 @@ function recordScheduledHistory({ schedule, draft, snapshot, account, status, er
       }))
     : mode === 'marketplace'
     ? [{ name: 'Marketplace listing', url: '', status, error: error || '', postUrl }]
+    : facebookHomeFlow
+    ? [{ name: 'Facebook Home/Page', url: PERSONAL_POST_URL, status, error: error || '', postUrl }]
     : (Array.isArray(groupSummary?.items) && groupSummary.items.length
       ? groupSummary.items
       : (Array.isArray(source.groups) && source.groups.length
@@ -6649,9 +6655,10 @@ function recordScheduledHistory({ schedule, draft, snapshot, account, status, er
         : [{ name: 'Personal profile', url: PERSONAL_POST_URL, status, error: error || '', postUrl }]));
 
   addTimeline(mode, name, message.slice(0, 80), images, status, accountName);
+  const historyGroups = facebookHomeFlow ? [] : (source.groups || []);
   addHistory({ source: 'auto', mode, name, account: accountName,
     excerpt: message.slice(0, 80), message, images,
-    groups: source.groups || [], extra, status, error: error || '', dryRun, waitSec,
+    groups: historyGroups, extra, status, error: error || '', dryRun, waitSec,
     planPublications: plan ? targetRows.map(target => ({
       ...plan, scheduleId: schedule.id, account: account || source.account, mode,
       target: { name: target.name || '', url: target.url || '' },
@@ -6806,46 +6813,27 @@ async function runSchedule(s, control, accountQueueKey){
       if (mapped.status === 'posted' || mapped.status === 'test-filled') markAccountPost(accountQueueKey);
       if (mapped.status === 'posted' || mapped.status === 'test-filled') control.setProgress(90, 'Scheduled marketplace post completed');
     } else {
-      const groups = d.groups || [];
-      const groupResults = [];
-      if (!groups.length) {
-        const r = await runScheduledWorkWithTimeout(
-          () => postToFacebookGroup(withAccountWindowPage(withFacebookPostStageProgress({ ...body, expectedAccount: scheduledAccount, groupUrl: PERSONAL_POST_URL, groupName: 'Personal profile', taskControl: control }, control))),
-          control,
-          'Scheduled personal post'
-        );
-        control.throwIfCancelled();
-        const mapped = mapPublishResult(r, test ? 'test-filled' : 'posted');
-        scheduledPostUrl = r?.postUrl || '';
-        if (mapped.status === 'posted' || mapped.status === 'test-filled') markAccountPost(accountQueueKey);
-        status = mapped.status;
-        err = mapped.error || '';
-      } else {
-        for (let i = 0; i < groups.length; i++) {
-          control.throwIfCancelled();
-          control.setProgress(Math.round((i / groups.length) * 100), `Scheduled post ${i + 1}/${groups.length}`);
-          const eligibility = groupAccountEligibility(groups[i], savedGroupsForPublishing, scheduledAccount.id);
-          if (eligibility.known && !eligibility.linked) {
-            const skipped = { name: groups[i].name || groups[i].group || 'Unknown group', url: groups[i].url || '', postUrl: '', status: 'skipped', error: 'Skipped: this group is not linked to the selected account.' };
-            groupResults.push(skipped);
-            control.addDetail(`Skipped ${skipped.name}: not linked to the selected account`, 'info');
-            continue;
-          }
-          const r = await runScheduledWorkWithTimeout(
-            () => postToFacebookGroup(withAccountWindowPage(withFacebookPostStageProgress({ ...body, expectedAccount: scheduledAccount, groupUrl: groups[i].url, taskControl: control }, control))),
-            control,
-            `Scheduled Group post ${i + 1}/${groups.length}`
-          );
-          control.throwIfCancelled();
-          const mapped = mapPublishResult(r, test ? 'test-filled' : 'posted');
-          groupResults.push({ name: groups[i].name, url: groups[i].url, postUrl: r?.postUrl || '', status: mapped.status, error: mapped.error || '' });
-          if (mapped.status === 'posted' || mapped.status === 'test-filled') markAccountPost(accountQueueKey);
-          if (mapped.status === 'checkpoint') { status = 'checkpoint'; err = mapped.error; break; }
-          if (i < groups.length - 1) await control.wait(wait * 1000);
-        }
-        scheduledGroupSummary = summariseGroupResults(groupResults, groups.length, test);
-        status = scheduledGroupSummary.status;
-        err = groupResults.find(item => item.error)?.error || '';
+      const r = await runScheduledWorkWithTimeout(
+        () => postToFacebookScheduledHome(withAccountWindowPage(withFacebookPostStageProgress({
+          ...body,
+          groups: [],
+          mode: 'group',
+          expectedAccount: scheduledAccount,
+          groupUrl: PERSONAL_POST_URL,
+          groupName: 'Facebook Home/Page',
+          taskControl: control,
+        }, control))),
+        control,
+        'Scheduled Facebook Home/Page post'
+      );
+      control.throwIfCancelled();
+      const mapped = mapPublishResult(r, test ? 'test-filled' : 'posted');
+      scheduledPostUrl = r?.postUrl || '';
+      if (mapped.status === 'posted' || mapped.status === 'test-filled') markAccountPost(accountQueueKey);
+      status = mapped.status;
+      err = mapped.error || '';
+      if (mapped.status === 'posted' || mapped.status === 'test-filled') {
+        control.setProgress(90, test ? 'Scheduled Facebook Home/Page ready' : 'Scheduled Facebook Home/Page post completed');
       }
       }
     }
@@ -6882,6 +6870,7 @@ async function runSchedule(s, control, accountQueueKey){
     waitSec: wait,
     groupSummary: scheduledGroupSummary,
     postUrl: scheduledPostUrl,
+    facebookHomeFlow: d?.mode === 'group',
   });
 
   if (status === 'stopped') throw new TaskCancelledError();
