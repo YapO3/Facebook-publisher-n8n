@@ -20,6 +20,43 @@ const {
   clickScheduledFacebookControl,
   uploadFacebookMedia,
 } = require('../src/group-post');
+const { runFacebookPostFlow } = require('../src/facebook-post-flow');
+
+test('reusable Facebook post flow accepts another module adapter and preserves direct Post order', async () => {
+  const events = [];
+  const locator = { id: 'post-button' };
+  const result = await runFacebookPostFlow({
+    page: {}, taskControl: {}, hasVideo: false, filePaths: ['video.mp4'],
+    expectedCaption: 'caption', autoPost: true, testMode: false,
+  }, {
+    notifyStep: step => events.push(`progress:${step}`),
+    runStep: async (name, action) => { events.push(name); return action(); },
+    cooldown: async () => {},
+    clickPostText: async () => {},
+    resolveComposer: async () => ({ id: 'composer' }),
+    clickAddToPost: async () => {},
+    clickWhatsAppOption: async () => {},
+    enterCaption: async () => events.push('caption-entered'),
+    uploadMedia: async () => events.push('media-uploaded'),
+    verifyCaption: async () => true,
+    waitForAction: async () => ({ name: 'Post', locator }),
+    clickControl: async (_page, target, name) => { assert.equal(target, locator); events.push(`click:${name}`); },
+    waitForStage: async () => null,
+    findButton: async () => null,
+  });
+
+  assert.deepEqual(result, { status: 'posted', mediaType: 'media', finalAction: 'post' });
+  assert.deepEqual(events.filter(value => !value.startsWith('progress:')), [
+    "click What's on your mind",
+    'open scheduled Facebook composer',
+    'scheduled Facebook caption entry',
+    'caption-entered',
+    'scheduled Facebook media upload',
+    'media-uploaded',
+    'scheduled Facebook Post',
+    'click:Post',
+  ]);
+});
 
 function fakeLocator({ visible = true, clickError = null } = {}) {
   return {

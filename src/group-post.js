@@ -5,6 +5,7 @@ const {
     UPLOADS_DIR,
     IMAGES_DIR,
 } = require("./config");
+const { runFacebookPostFlow } = require("./facebook-post-flow");
 
 const VIDEO_EXTENSIONS = new Set([".mp4", ".m4v", ".mov", ".webm", ".mkv", ".avi"]);
 const FACEBOOK_POST_CREATE_URL = "https://www.facebook.com/post/create";
@@ -878,111 +879,30 @@ async function runScheduledFacebookHomeSequence(data) {
         throw new Error("Scheduled Facebook Home/Page flow requires at least one media file");
     }
 
-    notifyStep("click-post-text");
-    await runFacebookStepWithLeavePageRecovery(
+    return runFacebookPostFlow({
         page,
         taskControl,
-        "click What's on your mind",
-        () => clickFacebookPostText(page, taskControl)
-    );
-    await waitForFacebookStepCooldown(page, taskControl, "Scheduled Facebook composer cooldown");
-
-    const dialog = await runFacebookStepWithLeavePageRecovery(
-        page,
-        taskControl,
-        "open scheduled Facebook composer",
-        () => resolveFacebookComposer(page)
-    );
-    await waitForFacebookStepCooldown(page, taskControl, "Scheduled Facebook composer ready");
-
-    if (hasVideo) {
-        await runFacebookStepWithLeavePageRecovery(
-            page,
-            taskControl,
-            "open scheduled Facebook Add to your post menu",
-            () => clickFacebookAddToYourPost(dialog, page, taskControl)
-        );
-        await runFacebookStepWithLeavePageRecovery(
-            page,
-            taskControl,
-            "scheduled Facebook Get WhatsApp messages option",
-            () => clickGetWhatsAppMessagesBeforeVideoUpload(dialog, page, taskControl, { required: true })
-        );
-    }
-
-    notifyStep("caption");
-    await runFacebookStepWithLeavePageRecovery(
-        page,
-        taskControl,
-        "scheduled Facebook caption entry",
-        () => enterFacebookCaption(page, dialog, data, expectedCaption)
-    );
-
-    notifyStep(hasVideo ? "upload-video" : "upload-media");
-    await runFacebookStepWithLeavePageRecovery(
-        page,
-        taskControl,
-        "scheduled Facebook media upload",
-        () => uploadFacebookMedia(page, dialog, filePaths, taskControl)
-    );
-
-    await taskControl?.throwIfCancelled?.();
-    await taskControl?.waitIfPaused?.("Scheduled Facebook action");
-    if (!data.autoPost || data.testMode === true || data.testMode === "true") {
-        await waitForFacebookStepCooldown(page, taskControl, "Scheduled Facebook test-mode cooldown");
-        return { status: "ready_to_post", mediaType: hasVideo ? "video" : "media" };
-    }
-
-    if (!(await verifyFacebookMessageEntry(dialog, expectedCaption))) {
-        throw new Error("Facebook caption was not entered; refusing to click Post or Next");
-    }
-
-    const action = await waitForScheduledFacebookAction(dialog, page, taskControl);
-    if (action.name === "Post") {
-        notifyStep("post");
-        await runFacebookStepWithLeavePageRecovery(
-            page,
-            taskControl,
-            "scheduled Facebook Post",
-            () => clickScheduledFacebookControl(page, action.locator, "Post")
-        );
-        await waitForFacebookStepCooldown(page, taskControl, "Scheduled Facebook Post cooldown");
-        return { status: "posted", mediaType: hasVideo ? "video" : "media", finalAction: "post" };
-    }
-
-    notifyStep("next");
-    await runFacebookStepWithLeavePageRecovery(
-        page,
-        taskControl,
-        "scheduled Facebook Next",
-        () => clickScheduledFacebookControl(page, action.locator, "Next")
-    );
-    await waitForFacebookStepCooldown(page, taskControl, "Scheduled Facebook Next cooldown");
-
-    const editReelDialog = await waitForScheduledFacebookStage(page, "Edit reel", taskControl);
-    const editReelNext = await findScheduledFacebookButton(editReelDialog, "Next");
-    if (!editReelNext) throw new Error("Cannot find Facebook Next button in Edit reel");
-    notifyStep("next");
-    await runFacebookStepWithLeavePageRecovery(
-        page,
-        taskControl,
-        "scheduled Facebook Edit reel Next",
-        () => clickScheduledFacebookControl(page, editReelNext, "Next")
-    );
-    await waitForFacebookStepCooldown(page, taskControl, "Scheduled Facebook Edit reel Next cooldown");
-
-    const settingsDialog = await waitForScheduledFacebookStage(page, "Reel settings", taskControl);
-    const finalPost = await findScheduledFacebookButton(settingsDialog, "Post");
-    if (!finalPost) throw new Error("Cannot find Facebook Post button in Reel settings");
-    notifyStep("post");
-    await runFacebookStepWithLeavePageRecovery(
-        page,
-        taskControl,
-        "scheduled Facebook Reel settings Post",
-        () => clickScheduledFacebookControl(page, finalPost, "Post")
-    );
-    await waitForFacebookStepCooldown(page, taskControl, "Scheduled Facebook final Post cooldown");
-    return { status: "posted", mediaType: hasVideo ? "video" : "media", finalAction: "next-next-post" };
+        hasVideo,
+        filePaths,
+        expectedCaption,
+        autoPost: data.autoPost,
+        testMode: data.testMode,
+    }, {
+        notifyStep,
+        runStep: (name, action) => runFacebookStepWithLeavePageRecovery(page, taskControl, name, action),
+        cooldown: reason => waitForFacebookStepCooldown(page, taskControl, reason),
+        clickPostText: (targetPage, control) => clickFacebookPostText(targetPage, control),
+        resolveComposer: targetPage => resolveFacebookComposer(targetPage),
+        clickAddToPost: (composer, targetPage, control) => clickFacebookAddToYourPost(composer, targetPage, control),
+        clickWhatsAppOption: (composer, targetPage, control) => clickGetWhatsAppMessagesBeforeVideoUpload(composer, targetPage, control, { required: true }),
+        enterCaption: (targetPage, composer, caption) => enterFacebookCaption(targetPage, composer, data, caption),
+        uploadMedia: (targetPage, composer, paths, control) => uploadFacebookMedia(targetPage, composer, paths, control),
+        verifyCaption: (composer, caption) => verifyFacebookMessageEntry(composer, caption),
+        waitForAction: (composer, targetPage, control) => waitForScheduledFacebookAction(composer, targetPage, control),
+        clickControl: (targetPage, locator, name) => clickScheduledFacebookControl(targetPage, locator, name),
+        waitForStage: (targetPage, heading, control) => waitForScheduledFacebookStage(targetPage, heading, control),
+        findButton: (composer, name) => findScheduledFacebookButton(composer, name),
+    });
 }
 
 // [RULE: publish.schedule.facebook-home]
@@ -1193,6 +1113,7 @@ module.exports = {
     runLegacyFacebookPostSequence,
     runFacebookPostSequence,
     runScheduledFacebookHomeSequence,
+    runFacebookPostFlow,
     runFacebookStepWithLeavePageRecovery,
     uploadFacebookMedia,
     verifyFacebookMessageEntry,

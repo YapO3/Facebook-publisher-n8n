@@ -8725,3 +8725,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Live Facebook UI is not exercised by fake-page tests.
 - Rollback steps: Restore implementation and test/rule files to Git commit `bf15f53`; no persistent data rollback is planned.
 - Related entries / follow-up: `LB-20261203-001`, `LB-20261203-014`.
+
+## LB-20261203-016 — Extract reusable Facebook Home post flow
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Place the reusable Facebook Home/Page post sequence in a dedicated module so other Publisher modules can share its composer, media, WhatsApp option and Post/Next stages.
+- Feature ID / rule IDs: Scheduled Facebook publishing; `[RULE: publish.schedule.facebook-home]`.
+- Baseline / rollback point: Git commit `f668ae2`.
+- Changed files/directories: `src/facebook-post-flow.js`, `src/group-post.js`, `src/facebook.js`, `tests/group-post-button.test.js`, `CODE_RULES.md`, `LOGBOOK.md`.
+- Added or changed: Add an adapter-based reusable flow module and make the current scheduled publisher delegate to it.
+- Removed: Duplicate sequence orchestration from `src/group-post.js`; keep platform-specific Playwright helpers there.
+- Keep: Account Window navigation/login/checkpoint wrapper, all existing helper behavior, manual publishing, cancellation/pause, Test Mode, exact clicks and current API contracts.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: No schema/API change or external post triggered.
+- Validation performed: `node --check src/facebook-post-flow.js`, `src/group-post.js`, `src/facebook.js`, `server.js`, and `public/js/schedule-post.js` passed; targeted Facebook/scheduler tests passed 42/42; full `node --test tests/*.test.js` passed 183/183.
+- Not verified / Needs confirmation: Another module's integration is not included; live Facebook UI is not part of this checkpoint.
+- Rollback steps: Restore implementation/test/rule files to Git commit `f668ae2`; no persistent data rollback is planned.
+- Related entries / follow-up: `LB-20261203-001`, `LB-20261203-015`.

@@ -1245,8 +1245,8 @@ Do not replace Group URLs with `/post/create`; doing so would lose the selected 
 
 ### 对应代码
 
-- File: `src/group-post.js`, `src/facebook.js`, `server.js`, `public/js/schedule-post.js`
-- Function: `postToFacebookScheduledHome`, `runScheduledFacebookHomeSequence`, `clickFacebookAddToYourPost`, `waitForScheduledFacebookStage`, `clickScheduledFacebookControl`, `runSchedule`, `recordScheduledHistory`
+- File: `src/facebook-post-flow.js`, `src/group-post.js`, `src/facebook.js`, `server.js`, `public/js/schedule-post.js`
+- Function: `runFacebookPostFlow`, `postToFacebookScheduledHome`, `runScheduledFacebookHomeSequence`, `clickFacebookAddToYourPost`, `waitForScheduledFacebookStage`, `clickScheduledFacebookControl`, `runSchedule`, `recordScheduledHistory`
 - Route: scheduled execution from `schedule-post.html` through the existing external Schedule dispatch
 - Model: existing Schedule snapshot and History rows; no new table
 
@@ -1264,6 +1264,7 @@ Do not replace Group URLs with `/post/create`; doing so would lose the selected 
 - Test Mode 仍只填充并验证，不点击最终 `Post`。
 - 保留 cancellation、pause、timeout、login、checkpoint、media validation、Account Window、Schedule status、History 和 Timeline contract。
 - scheduled Home/Page flow 不调用 `runLegacyFacebookPostSequence`；视频必须按 `Add to your post` → `Get WhatsApp messages` → caption → video upload → `Post` 或 `Next` → `Edit reel` → `Next` → `Reel settings` → `Post` 顺序执行。Test Mode 在填 caption、上传视频和验证后停止，不点击最终发布按钮。
+- `src/facebook-post-flow.js` owns the reusable composer sequence and branch ordering. It accepts a `context` plus an `actions` adapter; feature modules provide their own Account Window, selectors, recovery, media and progress callbacks. Keep Facebook DOM selectors and browser-specific helpers in the calling feature module so this file remains reusable without creating parallel Facebook implementations.
 - History 的实际 target 必须记录为 `Facebook Home/Page`，不得把旧 Group snapshot 当作已发布目的地；API `mode` 兼容性仍须保留。
 
 ### 修改限制
@@ -1279,6 +1280,7 @@ Do not replace Group URLs with `/post/create`; doing so would lose the selected 
 ### 修改后检查
 
 - `node --check src/group-post.js`、`node --check src/facebook.js`、`node --check server.js`、`node --check public/js/schedule-post.js`。
+- `node --check src/facebook-post-flow.js`。
 - `node --test tests/group-post-button.test.js tests/scheduler-contract.test.js` 和完整 `node --test tests/*.test.js`。
 - Fake-page regression 必须覆盖 `What's on your mind` → Add to your post container → Get WhatsApp messages → caption → video → `Post`，以及相同前序步骤后 `Next` → `Edit reel` → `Next` → `Reel settings` → `Post`；同时确认不点击旧 Group controls或发送 WhatsApp 消息。
 - 真实 Facebook 成功只能通过用户明确授权的新 controlled schedule 验证；静态测试不等于真实发布成功。
