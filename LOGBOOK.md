@@ -2,6 +2,25 @@
 
 This is the append-only record of changes to the Facebook Publisher system. The operating rules are defined in `AGENTS.md` section 22.
 
+## LB-20261203-004 — Extend scheduled worker timeout to ten minutes
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 将 scheduled worker 的五分钟 outer timeout 延长到十分钟，为较慢的生成/发布流程提供更多时间并减少 timeout 导致的失败。
+- Feature ID / rule IDs: `schedule.social-timeout-budget`; `ai-caption.generation`; `project.logbook`
+- Baseline / rollback point: Git commit `1ab0ba427da8c5d9f0e19befa9d501b1152b3c9a` on `main`; pre-task changed paths are unrelated existing edits under `n8n/` plus untracked `n8n/scripts/` and `n8n/workflows/` files.
+- Changed files/directories: Planned `server.js`, `tests/scheduler-contract.test.js`, `CODE_RULES.md` and this logbook.
+- Added or changed: Raised the generic scheduled-work timeout and the TikTok outer minimum from five to ten minutes while retaining the existing inner browser/content-check timeouts and asynchronous caption polling.
+- Removed: None.
+- Keep: External scheduler dispatch, queue/claim, Schedule state, retry/stop/resume, History/Timeline and n8n workflow behavior.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: Slow scheduled work receives a longer local execution window; no schema, endpoint shape, media or credential changes.
+- Validation performed: `node --check server.js`; scheduler contract tests passed 13/13; full `node --test tests/*.test.js` passed 167/167; `git diff --check` passed; Publisher restarted through `stop.bat` and `start.bat`; `GET http://127.0.0.1:3011/runtime-info` returned HTTP 200 with web mode on port `3011`.
+- Not verified / Needs confirmation: Real caption generation and Facebook/TikTok publishing were not triggered as part of verification; the change extends the outer worker allowance but does not guarantee provider/network success.
+- Rollback steps: Restore changed files from commit `1ab0ba4` and restart the Publisher. No database rollback is expected.
+- Related entries / follow-up: `LB-20261203-001`, `LB-20261203-003`.
+
 ## LB-20261203-003 — Add failed quick-upload caption retry and remove actions
 
 - Date/time: 2026-12-03 Asia/Kuala_Lumpur

@@ -118,7 +118,8 @@ test('TikTok scheduled work gets a check-aware outer timeout budget', () => {
   assert.match(source, /\[RULE: schedule\.social-timeout-budget\]/);
   assert.match(source, /function scheduledTikTokTimeoutMs\(options(?: = \{\})?\)/);
   assert.match(source, /normalizeTikTokContentCheckWaitSec\(options\?\.contentCheckWaitSec\)/);
-  assert.match(source, /Math\.max\(5 \* 60 \* 1000, \(waitSec \+ 10 \* 60\) \* 1000\)/);
+  assert.match(source, /Math\.max\(10 \* 60 \* 1000, \(waitSec \+ 10 \* 60\) \* 1000\)/);
+  assert.match(source, /async function runScheduledWorkWithTimeout\(work, control, label, timeoutMs = 10 \* 60 \* 1000\)/);
   const socialFlow = source.slice(source.indexOf("if \(d\.mode === 'social'\)"), source.indexOf("if \(d\.mode === 'marketplace'\)", source.indexOf("if \(d\.mode === 'social'\)")));
   assert.match(socialFlow, /const scheduledTimeoutMs\s*=\s*platform === 'tiktok'\s*\?\s*scheduledTikTokTimeoutMs\(/);
   assert.match(socialFlow, /`Scheduled \$\{platform\} caption flow`\s*,\s*scheduledTimeoutMs/);

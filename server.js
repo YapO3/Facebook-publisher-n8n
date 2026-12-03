@@ -6587,7 +6587,7 @@ app.post('/schedules/resume', (req, res) => {
   res.json({ success: true, id, runAt });
 });
 
-async function runScheduledWorkWithTimeout(work, control, label, timeoutMs = 5 * 60 * 1000) {
+async function runScheduledWorkWithTimeout(work, control, label, timeoutMs = 10 * 60 * 1000) {
   let timer = null;
   let timedOut = false;
   try {
@@ -6664,7 +6664,7 @@ function recordScheduledHistory({ schedule, draft, snapshot, account, status, er
 function scheduledTikTokTimeoutMs(options = {}) {
   const waitSec = normalizeTikTokContentCheckWaitSec(options?.contentCheckWaitSec)
     || DEFAULT_TIKTOK_CONTENT_CHECK_WAIT_SEC;
-  return Math.max(5 * 60 * 1000, (waitSec + 10 * 60) * 1000);
+  return Math.max(10 * 60 * 1000, (waitSec + 10 * 60) * 1000);
 }
 
 async function runSchedule(s, control, accountQueueKey){

@@ -2857,7 +2857,7 @@ Give a scheduled TikTok publish enough outer execution time for its persisted co
 ### 必须保留
 
 - Read the persisted `tiktokCheckSettings.contentCheckWaitSec` from the Schedule snapshot, falling back to the existing three-minute default.
-- Keep the existing five-minute minimum for compatibility with other scheduled work.
+- Use a ten-minute minimum for the TikTok outer worker budget and a ten-minute default for other scheduled work; this is only the outer execution allowance.
 - Add a bounded ten-minute browser-action allowance; do not remove the inner upload, check, Post/Post now or content-page confirmation timeouts.
 - Apply the extended budget only to the TikTok social worker call. External n8n dispatch, atomic claim, Schedule status, History, Timeline, retry, stop, resume and recovery behavior remain unchanged.
 
@@ -2869,7 +2869,7 @@ Give a scheduled TikTok publish enough outer execution time for its persisted co
 ### 修改后检查
 
 - Run `node --check server.js` and the scheduler contract test.
-- Verify a persisted check wait of 180 seconds produces an outer budget greater than five minutes and that non-TikTok scheduled calls keep the default timeout path.
+- Verify a persisted check wait of 180 seconds produces an outer budget greater than ten minutes and that non-TikTok scheduled calls use the ten-minute default timeout path.
 - Real TikTok timing and publication still require an authorized visible Profile Window.
 
 ## [RULE: drafts.schedule]
