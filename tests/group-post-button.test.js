@@ -810,8 +810,8 @@ test('scheduled Facebook video clicks WhatsApp option before the real Post contr
     'post-text-click', 'caption-editor-click', 'caption-fill', 'upload-file-input',
     'post-click', 'more-options-click', 'get-whatsapp-click', 'next-click', 'settings-post-click',
   ].includes(value)), [
-    'post-text-click', 'caption-editor-click', 'caption-fill', 'upload-file-input',
-    'more-options-click', 'get-whatsapp-click', 'post-click',
+    'post-text-click', 'more-options-click', 'get-whatsapp-click',
+    'caption-editor-click', 'caption-fill', 'upload-file-input', 'post-click',
   ]);
   assert.equal(events.includes('next-click'), false);
 });
@@ -833,8 +833,8 @@ test('scheduled Facebook Home flow clicks Next and then Post in Post settings', 
     'post-text-click', 'caption-editor-click', 'caption-fill', 'upload-file-input',
     'more-options-click', 'get-whatsapp-click', 'next-click', 'settings-post-click',
   ].includes(value)), [
-    'post-text-click', 'caption-editor-click', 'caption-fill', 'upload-file-input',
-    'more-options-click', 'get-whatsapp-click', 'next-click', 'settings-post-click',
+    'post-text-click', 'more-options-click', 'get-whatsapp-click',
+    'caption-editor-click', 'caption-fill', 'upload-file-input', 'next-click', 'settings-post-click',
   ]);
   assert.equal(events.includes('post-click'), false);
 });

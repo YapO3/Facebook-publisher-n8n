@@ -876,6 +876,21 @@ async function runScheduledFacebookHomeSequence(data) {
     );
     await waitForFacebookStepCooldown(page, taskControl, "Scheduled Facebook composer ready");
 
+    if (hasVideo) {
+        await runFacebookStepWithLeavePageRecovery(
+            page,
+            taskControl,
+            "open scheduled Facebook Add to your post menu",
+            () => clickFacebookMoreOptions(dialog, page, taskControl)
+        );
+        await runFacebookStepWithLeavePageRecovery(
+            page,
+            taskControl,
+            "scheduled Facebook Get WhatsApp messages option",
+            () => clickGetWhatsAppMessagesBeforeVideoUpload(dialog, page, taskControl, { required: true })
+        );
+    }
+
     notifyStep("caption");
     await runFacebookStepWithLeavePageRecovery(
         page,
@@ -901,21 +916,6 @@ async function runScheduledFacebookHomeSequence(data) {
 
     if (!(await verifyFacebookMessageEntry(dialog, expectedCaption))) {
         throw new Error("Facebook caption was not entered; refusing to click Post or Next");
-    }
-
-    if (hasVideo) {
-        await runFacebookStepWithLeavePageRecovery(
-            page,
-            taskControl,
-            "open scheduled Facebook Add to your post menu",
-            () => clickFacebookMoreOptions(dialog, page, taskControl)
-        );
-        await runFacebookStepWithLeavePageRecovery(
-            page,
-            taskControl,
-            "scheduled Facebook Get WhatsApp messages option",
-            () => clickGetWhatsAppMessagesBeforeVideoUpload(dialog, page, taskControl, { required: true })
-        );
     }
 
     const action = await waitForScheduledFacebookAction(dialog, page, taskControl);

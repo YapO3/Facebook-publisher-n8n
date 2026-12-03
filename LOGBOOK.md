@@ -8039,7 +8039,7 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 
 - Date/time: 2026-11-30 Asia/Kuala_Lumpur
 - Author/agent: Codex
-- Status: In Progress
+- Status: Completed
 - Request/reason: 用户确认 GitHub 只用于同步，不修改本地业务代码；要求不上传备份，只同步正式、可直接使用的项目版本。
 - Feature ID / rule IDs: `project.github-checkpoint-autosave`; `project.source-baseline`; `project.logbook`
 - Baseline / rollback point: `1c13c81061d89778ba041be41e01802547520319`; pre-change snapshot `backups/LB-20261130-022-before/`.
@@ -8649,3 +8649,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Live Facebook interaction requires a later controlled scheduled run; no post was submitted during this checkpoint.
 - Rollback steps: Restore the changed implementation and test/rule files to Git commit `623f455`; no persistent data rollback is planned.
 - Related entries / follow-up: `LB-20261203-001`; verify with a new controlled scheduled video run.
+
+## LB-20261203-013 — Move WhatsApp option before scheduled video content
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Change the scheduled Facebook video sequence so the composer ellipsis and `Get WhatsApp messages` are clicked before caption entry and video upload.
+- Feature ID / rule IDs: Scheduled Facebook publishing; `[RULE: publish.schedule.facebook-home]`; `[RULE: publish.group.home-composer-fallback]`; `[RULE: publish.group.whatsapp-step]`
+- Baseline / rollback point: Git commit `907bb4d`.
+- Changed files/directories: `src/group-post.js`, `tests/group-post-button.test.js`, `CODE_RULES.md`, `LOGBOOK.md`.
+- Added or changed: Move the required video-only menu clicks to immediately after composer open; update regression order and rule documentation.
+- Removed: None.
+- Keep: Home/Page destination, Account Window, caption read-back, video upload, direct `Post` and `Next` → `Post settings` → `Post`, Test Mode brake, cancellation/pause and fail-closed behavior.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: No schema/API change; selecting the WhatsApp contact option does not send a WhatsApp message. No schedule or post is triggered by the code change.
+- Validation performed: `node --check src/group-post.js`; targeted `node --test tests/group-post-button.test.js tests/scheduler-contract.test.js` passed 41/41; full `node --test tests/*.test.js` passed 182/182; `git diff --check` passed.
+- Not verified / Needs confirmation: Live Facebook UI sequence requires a later controlled scheduled run; no post will be submitted during this checkpoint.
+- Rollback steps: Restore the changed implementation and rule/test files to Git commit `907bb4d`; no persistent data rollback is planned.
+- Related entries / follow-up: `LB-20261203-001`, `LB-20261203-012`.
