@@ -903,6 +903,21 @@ async function runScheduledFacebookHomeSequence(data) {
         throw new Error("Facebook caption was not entered; refusing to click Post or Next");
     }
 
+    if (hasVideo) {
+        await runFacebookStepWithLeavePageRecovery(
+            page,
+            taskControl,
+            "open scheduled Facebook Add to your post menu",
+            () => clickFacebookMoreOptions(dialog, page, taskControl)
+        );
+        await runFacebookStepWithLeavePageRecovery(
+            page,
+            taskControl,
+            "scheduled Facebook Get WhatsApp messages option",
+            () => clickGetWhatsAppMessagesBeforeVideoUpload(dialog, page, taskControl, { required: true })
+        );
+    }
+
     const action = await waitForScheduledFacebookAction(dialog, page, taskControl);
     if (action.name === "Post") {
         notifyStep("post");

@@ -8630,3 +8630,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Real Facebook DOM and live publish outcome require a later controlled authorized schedule; no live post was performed. The browser refresh/address action was not completed because Computer Use reported unavailable input geometry.
 - Rollback steps: Restore the changed implementation files and `CODE_RULES.md`/`LOGBOOK.md` to Git commit `12a3018`; do not reset or overwrite unrelated `n8n/` worktree changes. No persistent data rollback is planned.
 - Related entries / follow-up: Commit and push this checkpoint; perform a separate user-authorized live Facebook schedule verification when ready.
+
+## LB-20261203-012 — Add WhatsApp message option before scheduled Facebook submit
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Update scheduled Facebook Home/Page video flow to click the composer ellipsis, then `Get WhatsApp messages`, before clicking `Post` or `Next`.
+- Feature ID / rule IDs: Scheduled Facebook publishing; `[RULE: publish.schedule.facebook-home]`; `[RULE: publish.group.home-composer-fallback]`; `[RULE: publish.group.whatsapp-step]`
+- Baseline / rollback point: Git commit `623f455`.
+- Changed files/directories: `src/group-post.js`, `tests/group-post-button.test.js`, `CODE_RULES.md`, `LOGBOOK.md`.
+- Added or changed: Scheduled video flow now clicks the scoped `Add to your post` ellipsis and exact `Get WhatsApp messages` option after caption/media verification and before choosing `Post` or `Next`; regression tests and rule documentation reflect the sequence.
+- Removed: None.
+- Keep: Home/Page destination, Account Window, caption read-back, video upload, direct `Post` and `Next` → `Post settings` → `Post`, Test Mode brake, cancellation/pause and fail-closed behavior.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: No schema/API change; selecting the Facebook post's WhatsApp messages option does not send a WhatsApp message. No schedule, account, media or Facebook post is triggered by this code edit.
+- Validation performed: Regression-first check failed before implementation for both direct `Post` and `Next` branches; after implementation `node --check src/group-post.js` passed, targeted `node --test tests/group-post-button.test.js tests/scheduler-contract.test.js` passed 41/41, full `node --test tests/*.test.js` passed 182/182, and `git diff --check` passed.
+- Not verified / Needs confirmation: Live Facebook interaction requires a later controlled scheduled run; no post was submitted during this checkpoint.
+- Rollback steps: Restore the changed implementation and test/rule files to Git commit `623f455`; no persistent data rollback is planned.
+- Related entries / follow-up: `LB-20261203-001`; verify with a new controlled scheduled video run.

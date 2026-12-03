@@ -676,6 +676,7 @@ function createScheduledHomePage({ finalAction = 'post' } = {}) {
   const events = [];
   let composerOpen = false;
   let settingsOpen = false;
+  let addToPostMenuOpen = false;
 
   const editor = {
     value: '',
@@ -714,16 +715,33 @@ function createScheduledHomePage({ finalAction = 'post' } = {}) {
     async isEnabled() { return settingsOpen; },
     async click() { events.push('settings-post-click'); },
   };
+  const moreOptionsButton = {
+    last() { return this; },
+    async count() { return composerOpen && !addToPostMenuOpen ? 1 : 0; },
+    async isVisible() { return composerOpen && !addToPostMenuOpen; },
+    async isEnabled() { return composerOpen && !addToPostMenuOpen; },
+    async click() { events.push('more-options-click'); addToPostMenuOpen = true; },
+  };
+  const whatsappButton = {
+    first() { return this; },
+    async count() { return addToPostMenuOpen ? 1 : 0; },
+    async isVisible() { return addToPostMenuOpen; },
+    async isEnabled() { return addToPostMenuOpen; },
+    async click() { events.push('get-whatsapp-click'); addToPostMenuOpen = false; },
+  };
   const composer = {
     async count() { return composerOpen ? 1 : 0; },
     async isVisible() { return composerOpen; },
     getByRole(_role, { name }) {
       if (name instanceof RegExp && name.test('Post')) return postButton;
       if (name instanceof RegExp && name.test('Next')) return nextButton;
+      if (name instanceof RegExp && name.test('More')) return moreOptionsButton;
+      if (name instanceof RegExp && name.test('Get WhatsApp messages')) return whatsappButton;
       return { last() { return { async count() { return 0; } }; } };
     },
     locator(selector) {
       if (selector === 'input[type="file"]') return { last() { return fileInput; } };
+      if (selector.includes('Get WhatsApp messages')) return { first() { return whatsappButton; } };
       return editor;
     },
   };
@@ -776,7 +794,7 @@ function createScheduledHomePage({ finalAction = 'post' } = {}) {
   return { page, events };
 }
 
-test('scheduled Facebook Home flow clicks the real Post control without legacy extra steps', async () => {
+test('scheduled Facebook video clicks WhatsApp option before the real Post control', async () => {
   const { page, events } = createScheduledHomePage({ finalAction: 'post' });
   const result = await runScheduledFacebookHomeSequence({
     page,
@@ -792,10 +810,9 @@ test('scheduled Facebook Home flow clicks the real Post control without legacy e
     'post-text-click', 'caption-editor-click', 'caption-fill', 'upload-file-input',
     'post-click', 'more-options-click', 'get-whatsapp-click', 'next-click', 'settings-post-click',
   ].includes(value)), [
-    'post-text-click', 'caption-editor-click', 'caption-fill', 'upload-file-input', 'post-click',
+    'post-text-click', 'caption-editor-click', 'caption-fill', 'upload-file-input',
+    'more-options-click', 'get-whatsapp-click', 'post-click',
   ]);
-  assert.equal(events.includes('more-options-click'), false);
-  assert.equal(events.includes('get-whatsapp-click'), false);
   assert.equal(events.includes('next-click'), false);
 });
 
@@ -814,10 +831,10 @@ test('scheduled Facebook Home flow clicks Next and then Post in Post settings', 
   assert.equal(result.finalAction, 'next-post');
   assert.deepEqual(events.filter(value => [
     'post-text-click', 'caption-editor-click', 'caption-fill', 'upload-file-input',
-    'next-click', 'settings-post-click',
+    'more-options-click', 'get-whatsapp-click', 'next-click', 'settings-post-click',
   ].includes(value)), [
     'post-text-click', 'caption-editor-click', 'caption-fill', 'upload-file-input',
-    'next-click', 'settings-post-click',
+    'more-options-click', 'get-whatsapp-click', 'next-click', 'settings-post-click',
   ]);
   assert.equal(events.includes('post-click'), false);
 });

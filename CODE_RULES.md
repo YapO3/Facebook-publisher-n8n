@@ -1259,18 +1259,18 @@ Do not replace Group URLs with `/post/create`; doing so would lose the selected 
 - 使用目标账号现有 persistent Account Window 的 primary page；不得创建 new tab 或回退到旧 global browser。
 - 到点后打开 `https://www.facebook.com/`，真实点击 visible `What's on your mind`/`Write something`，并确认 Create post composer 已打开。
 - 在 composer 内输入并回读 caption，再通过受控 file input 上传 media；不得跳过 caption safety check。
-- Live Mode 必须真实点击 exact visible `Post`；如果当前 action 是 `Next`，必须真实点击 `Next`，确认 visible `Post settings` 后再真实点击其中的 `Post`。
+- Live Mode 的视频在 caption read-back 和 media upload 后，必须先真实点击 composer 的 `Add to your post` ellipsis，再点击 exact `Get WhatsApp messages` 选项；完成后才查找并点击 exact visible `Post`，或 `Next` → 确认 visible `Post settings` → 最终 `Post`。该选项只配置 Facebook 帖子的 WhatsApp 联系入口，不得自动撰写或发送 WhatsApp 消息。图片-only 发布不增加这两个步骤。
 - locator click 被遮挡时，只能使用该 locator 自身 bounding box 的 `page.mouse.click()` 重试；禁止固定屏幕坐标、DOM event dispatch 或用其他 Facebook 控件替代。
 - Test Mode 仍只填充并验证，不点击最终 `Post`。
 - 保留 cancellation、pause、timeout、login、checkpoint、media validation、Account Window、Schedule status、History 和 Timeline contract。
-- scheduled Home/Page flow 不调用 `runLegacyFacebookPostSequence`，也不调用 `Get WhatsApp messages` 或 `More options`。
+- scheduled Home/Page flow 不调用 `runLegacyFacebookPostSequence`；Test Mode 在最终操作前停止。视频 Live Mode 必须按 `More options` → `Get WhatsApp messages` → `Post` 或 `Next` → `Post settings` → `Post` 顺序执行。
 - History 的实际 target 必须记录为 `Facebook Home/Page`，不得把旧 Group snapshot 当作已发布目的地；API `mode` 兼容性仍须保留。
 
 ### 修改限制
 
 - 手动 `/facebook-post` 的 Group publishing、Marketplace、TikTok 和其他页面不由此规则改写。
 - 不新增数据库表、migration、Group selector 或 Facebook credential handling。
-- 必须控件缺失、不可见、disabled、点击失败或 `Post settings` 未打开时立即失败，不得继续后续点击。
+- 视频流程的 More options 或 Get WhatsApp messages 控件缺失、不可见或点击失败，Post/Next 缺失或不可用，或 `Post settings` 未打开时立即失败，不得继续后续点击。
 
 ### Edge cases
 
@@ -1280,7 +1280,7 @@ Do not replace Group URLs with `/post/create`; doing so would lose the selected 
 
 - `node --check src/group-post.js`、`node --check src/facebook.js`、`node --check server.js`、`node --check public/js/schedule-post.js`。
 - `node --test tests/group-post-button.test.js tests/scheduler-contract.test.js` 和完整 `node --test tests/*.test.js`。
-- Fake-page regression 必须覆盖 `What's on your mind` → caption → media → `Post`，以及 `What's on your mind` → caption → media → `Next` → `Post settings` → `Post`；同时确认不点击 WhatsApp/More options/旧 Group controls。
+- Fake-page regression 必须覆盖 `What's on your mind` → caption → media → More options → Get WhatsApp messages → `Post`，以及相同前序步骤后 `Next` → `Post settings` → `Post`；同时确认不点击旧 Group controls或发送 WhatsApp 消息。
 - 真实 Facebook 成功只能通过用户明确授权的新 controlled schedule 验证；静态测试不等于真实发布成功。
 
 ## [RULE: publish.marketplace]
