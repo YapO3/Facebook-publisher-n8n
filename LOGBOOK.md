@@ -8305,3 +8305,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Real social publishing remains outside this change. The renamed file no longer matches the original four-part intake filename and is intentionally treated as already processed on subsequent scans.
 - Rollback steps: Unpublish the restored workflow, restore the source/rule files from Git `17e1d38` or remove only the newly restored files, and leave the created Base row/file unchanged unless a separate explicit data rollback is requested.
 - Related entries / follow-up: `LB-20261202-001`; reverted implementation commit `f3f2253`; source implementation commit `e764f94`.
+
+## LB-20261203-001 — Copy fb_publisher_n8n schema to empty clone database
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 用户要求将 `fb_publisher_n8n` 的字段复制到 `fb_publisher_n8n_2`，只保留结构，不保留数据。
+- Feature ID / rule IDs: `local-database.authority`; `database.change-gate`; `project.logbook`
+- Baseline / rollback point: Git commit `308a43cc826b6a29ae3918adb842580629c922c1` on `main`; `origin` is configured. Pre-task working-tree changes are unrelated `n8n/` files and remain untouched.
+- Changed files/directories: MySQL database `fb_publisher_n8n_2`; this Logbook entry.
+- Added or changed: Created the source database's 18 table definitions, indexes, defaults, auto-increment column definitions and 5 foreign-key constraints in the empty target database, without copying rows. The source table-level auto-increment counters were not copied as data.
+- Removed: None.
+- Keep: Source database `fb_publisher_n8n` and all source rows; project code, JSON data, uploads, Facebook profile and unrelated working-tree changes.
+- Remove candidates and conditions: None. If rollback is explicitly requested after completion, remove only the newly created target schema after confirming no target data has been added.
+- Data/API/security/user impact: Source data remained unchanged; target schema was created without application records. No project code, API, JSON data, uploads, Facebook profile or unrelated working-tree files were changed. No credentials or secrets are recorded.
+- Validation performed: On the live local MySQL instance, read-back found matching source/target table names (18), matching column definitions, matching indexes, matching foreign-key definitions (5), source total row count 1,239, target total row count 0, and no non-zero target table counts.
+- Not verified / Needs confirmation: No application runtime or API behavior was run because this was a schema-only database operation; target use by a future runtime remains a separate task.
+- Rollback steps: If needed and explicitly authorized, drop only the tables created in `fb_publisher_n8n_2` (or the empty target database) and re-read the target catalog; source database is not modified.
+- Related entries / follow-up: None.
