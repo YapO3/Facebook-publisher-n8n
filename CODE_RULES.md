@@ -2499,7 +2499,7 @@ Keep the standalone TikTok settings page visually consistent across Publish, Pro
 
 - File: `public/js/tiktok-post.js`, `public/js/schedule-post.js`, `public/partials/tiktok-post.html`, `public/css/schedule.css`, `server.js`
 - Function: `mountTikTokQuickDropzone`, `createTikTokQuickSchedule`, `openTikTokScheduleEditor`, `saveTikTokScheduleEditor`
-- Route: `POST /upload`, `POST /api/ai-caption`, `POST /schedules`, `POST /schedules/update-content`
+- Route: `POST /upload`, `POST /api/ai-caption`, `POST /api/ai-caption/jobs`, `POST /schedules`, `POST /schedules/update-content`, `POST /schedules/delete`
 - Model: existing `schedules` snapshot; no new table or migration
 
 ### 功能用途
@@ -2525,6 +2525,7 @@ Keep the standalone TikTok settings page visually consistent across Publish, Pro
 - Title 与 caption 必须在 trust boundary 做长度和非空校验，所有错误必须返回明确的 4xx/409；前端必须按文件保留并发任务状态、避免同一占位任务重复提交，并在卡片上保留可见错误状态。
 - 视频上传完成后必须立即通过现有 `/schedules` 创建一个持久化的 Pending quick-upload Schedule：snapshot 保留视频、目标平台、账号/Groups、runAt 和 `quickUploadPending:true`，Title 可以使用文件名，caption 先保持为空；页面刷新后必须从该 Schedule 继续显示 video card。caption job 成功后由 server 回写 Title、Caption、Script 和 AI metadata，并清除 `quickUploadPending`；失败时保留该 Pending card 和可见错误。
 - `quickUploadPending:true` 的 Schedule 只是等待 caption 的持久化占位状态，不得被 internal/external scheduler、Post now 或其他 dispatch 路径 claim/publish；只有 caption 回写完成后才恢复正常 Pending 调度。
+- When a `quickUploadPending:true` card has `quickUploadError`, Schedule Post must show `Retry caption` and `Remove`. Retry reuses the existing Schedule's stored media reference and `quickUploadToken` through `/api/ai-caption/jobs`; it must not call the general `/schedules/retry` publish path or create a second Schedule. Remove deletes only the selected Schedule row and keeps the uploaded media file.
 - Auto-Actor quick-upload and manual AI Social caption requests wait for the n8n webhook response without a fixed server timeout; retries remain applicable only after an actual response. A returned provider error or invalid response must remain visible and must not create a Schedule.
 - Gemini video analysis may return no usable speech/OCR evidence; the active workflow must first retry the next configured model with visual-evidence recovery instructions, then use a non-empty safe generic title/script fallback and continue the existing caption template path instead of failing with `n8n did not return a caption`. Actual provider HTTP failures remain visible errors.
 - The active workflow's `Download Video Binary` node must allow large local videos to finish and retry transient aborts before returning an error; keep its media URL and Authorization mapping unchanged.
@@ -2540,7 +2541,7 @@ Keep the standalone TikTok settings page visually consistent across Publish, Pro
 
 Dropzone layout verification must include a short and tall Pending board, page scroll positions, and viewport resize; the visible overlay must remain inside the viewport without changing its existing upload targets or handlers。
 
-运行 `node --check server.js`、`node --check public/js/tiktok-post.js`、`node --check public/js/schedule-post.js`、`node --test tests/*.test.js`，并通过浏览器验证 Dropzone、Pending card、编辑同步和 Content Library/Draft/AiSocialContent 数量不增加。
+运行 `node --check server.js`、`node --check public/js/tiktok-post.js`、`node --check public/js/schedule-post.js`、`node --test tests/*.test.js`，并通过浏览器验证 Dropzone、Pending card、失败 quick-upload 的 Retry caption/Remove、编辑同步和 Content Library/Draft/AiSocialContent 数量不增加。
 
 ## [RULE: facebook.quick-upload]
 
@@ -4231,6 +4232,7 @@ Run syntax checks for `public/js/loader.js`, `public/js/navigation.js`, `public/
 ### 必须保留
 
 - Current Schedule Post UI must not provide a Clear button for Failed or Stopped, and terminal cards must not expose a delete/remove button.
+- This terminal-card restriction does not remove the dedicated `Retry caption`/`Remove` actions from a `status='pending'` quick-upload card whose background caption generation failed; that card is not a terminal Schedule row.
 - The dialog must provide four explicit choices: All, Except today, One day and Date range; Except today remains the safer default.
 - `all` removes every schedule row in the selected terminal status, including today's rows.
 - `except-today` must exclude the complete local calendar day today; one-day and range scopes are inclusive.

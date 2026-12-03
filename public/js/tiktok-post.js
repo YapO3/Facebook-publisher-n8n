@@ -807,6 +807,82 @@ async function tiktokQuickCaptionJob(body, idempotencyKey, scheduleId = null, qu
   throw new Error('Caption generation exceeded the 20 minute wait limit; the Pending video card was kept for review');
 }
 
+const quickUploadCaptionRetryIds = window.__quickUploadCaptionRetryIds || (window.__quickUploadCaptionRetryIds = new Set());
+
+function isQuickUploadCaptionRetrying(scheduleId) {
+  return quickUploadCaptionRetryIds.has(String(scheduleId));
+}
+
+async function retryQuickUploadCaption(scheduleId) {
+  const schedule = typeof schedCache !== 'undefined' ? schedCache.find(item => String(item.id) === String(scheduleId)) : null;
+  const snapshot = schedule?.snapshot;
+  const quickUploadPending = snapshot?.extra?.quickUpload === true && snapshot.extra.quickUploadPending === true;
+  const error = String(schedule?.error || snapshot?.error || snapshot?.extra?.quickUploadError || '').trim();
+  if (!schedule || !quickUploadPending || !error) {
+    return showToast('Only a failed quick-upload caption can be retried', 'err');
+  }
+  if (isQuickUploadCaptionRetrying(scheduleId)) return;
+  const reference = Array.isArray(snapshot.images) ? String(snapshot.images[0] || '').trim() : '';
+  const platform = snapshot.extra.quickUploadPlatform === 'facebook' ? 'facebook' : 'tiktok';
+  const quickUploadToken = String(snapshot.extra.quickUploadToken || '').trim();
+  if (!reference || !quickUploadToken) return showToast('This failed card is missing its video retry information', 'err');
+  quickUploadCaptionRetryIds.add(String(scheduleId));
+  if (typeof renderSchedules === 'function') renderSchedules();
+  showToast('Regenerating caption…', 'ok');
+  try {
+    await tiktokQuickCaptionJob(
+      { media: [{ reference }], platforms: [platform], autoActor: true },
+      `quick-caption-retry-${scheduleId}-${Date.now()}`,
+      Number(scheduleId),
+      quickUploadToken,
+    );
+    showToast('Caption regenerated', 'ok');
+    if (typeof loadSchedules === 'function') await loadSchedules();
+  } catch (error) {
+    if (typeof loadSchedules === 'function') await loadSchedules().catch(() => {});
+    showToast(error.message || 'Caption retry failed', 'err');
+  } finally {
+    quickUploadCaptionRetryIds.delete(String(scheduleId));
+    if (typeof renderSchedules === 'function') renderSchedules();
+  }
+}
+
+function removeFailedQuickUpload(scheduleId) {
+  const schedule = typeof schedCache !== 'undefined' ? schedCache.find(item => String(item.id) === String(scheduleId)) : null;
+  const snapshot = schedule?.snapshot;
+  const quickUploadPending = snapshot?.extra?.quickUpload === true && snapshot.extra.quickUploadPending === true;
+  const error = String(schedule?.error || snapshot?.error || snapshot?.extra?.quickUploadError || '').trim();
+  if (!schedule || !quickUploadPending || !error) {
+    return showToast('Only a failed quick-upload card can be removed', 'err');
+  }
+  showConfirm({
+    icon: 'trash',
+    title: 'Remove failed card?',
+    msg: 'This removes the Schedule card. The uploaded video remains in local storage.',
+    yesText: 'Remove',
+    yesBg: '#d9534f',
+    onYes: async () => {
+      try {
+        const response = await fetch('/schedules/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: scheduleId }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) throw new Error(result.error || 'Failed card could not be removed');
+        showToast('Failed card removed', 'ok');
+        if (typeof loadSchedules === 'function') await loadSchedules();
+      } catch (error) {
+        showToast(error.message || 'Failed card could not be removed', 'err');
+      }
+    },
+  });
+}
+
+window.isQuickUploadCaptionRetrying = isQuickUploadCaptionRetrying;
+window.retryQuickUploadCaption = retryQuickUploadCaption;
+window.removeFailedQuickUpload = removeFailedQuickUpload;
+
 function tiktokQuickNextPlaceholderId() {
   tiktokQuickUploadState.sequence += 1;
   return -(Date.now() * 100 + tiktokQuickUploadState.sequence);

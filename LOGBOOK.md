@@ -2,6 +2,25 @@
 
 This is the append-only record of changes to the Facebook Publisher system. The operating rules are defined in `AGENTS.md` section 22.
 
+## LB-20261203-003 — Add failed quick-upload caption retry and remove actions
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 为失败的 Facebook/TikTok quick-upload card 增加重新生成 caption 和移除 card 的操作。
+- Feature ID / rule IDs: `tiktok.quick-upload`; `facebook.quick-upload`; `schedule.clear-terminal`; `project.logbook`
+- Baseline / rollback point: Git commit `7ed732c3610a39f2120b87469f0cda5a3006b514` on `main`; pre-task changed paths are unrelated existing edits under `n8n/` plus untracked `n8n/scripts/` and `n8n/workflows/` files.
+- Changed files/directories: Planned `public/js/schedule-post.js`, `public/js/tiktok-post.js`, `tests/tiktok-quick-upload.test.js`, `CODE_RULES.md` and this logbook.
+- Added or changed: Failed quick-upload cards expose `Retry caption` and `Remove`; caption retry reuses the existing Schedule/video/token and does not create a publish retry row. Remove deletes only the Schedule row and preserves the uploaded video.
+- Removed: None.
+- Keep: Existing general Failed/Stopped retry flow, terminal-card restrictions, schedule snapshot/media, account/time/group bindings and no-real-publish verification boundary.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: Retry updates the existing pending quick-upload caption state through the existing caption job API; Remove deletes only the selected Schedule row and leaves uploaded media intact. No schema change.
+- Validation performed: `node --check server.js`; `node --check public/js/tiktok-post.js`; `node --check public/js/schedule-post.js`; focused quick-upload/calendar tests passed 19/19; full `node --test tests/*.test.js` passed 167/167; `git diff --check` passed; browser verification showed `Retry caption` and `Remove` on the failed card and preserved normal Pending actions. No action button was clicked.
+- Not verified / Needs confirmation: Real caption generation and Facebook publishing were not triggered as part of code verification; the existing caption job remains available for the user to run with `Retry caption`.
+- Rollback steps: Restore changed files from commit `7ed732c`; restart the Publisher if server-side assets are later changed. No database rollback is expected beyond restoring a removed user-selected Schedule from backup/undo if applicable.
+- Related entries / follow-up: `LB-20261203-001`.
+
 ## LB-20261203-002 — Pause live Lark synchronization workflows
 
 - Date/time: 2026-12-03 11:44 MYT

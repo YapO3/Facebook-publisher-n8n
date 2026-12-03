@@ -241,10 +241,54 @@ test('quick upload exposes a useful message when the server returns a non-JSON 4
   const source = read('public/js/tiktok-post.js');
   const start = source.indexOf('async function tiktokQuickJson');
   const end = source.indexOf('function tiktokQuickNextPlaceholderId', start);
-  const context = {};
+  const context = { window: {} };
   vm.runInNewContext(`${source.slice(start, end)}; globalThis.tiktokQuickJson = tiktokQuickJson;`, context);
   await assert.rejects(
     () => context.tiktokQuickJson({ ok: false, status: 413, text: async () => '<html>Payload Too Large</html>' }, 'Video upload failed'),
     /server request limit/
   );
+});
+
+test('failed quick-upload cards expose caption retry and remove actions', () => {
+  const schedulePage = read('public/js/schedule-post.js');
+  const tiktokPage = read('public/js/tiktok-post.js');
+  assert.match(schedulePage, /quickUploadPending && quickUploadError/);
+  assert.match(schedulePage, /retryQuickUploadCaption\(/);
+  assert.match(schedulePage, /removeFailedQuickUpload\(/);
+  assert.match(tiktokPage, /function retryQuickUploadCaption\(/);
+  assert.match(tiktokPage, /\/api\/ai-caption\/jobs/);
+  assert.match(tiktokPage, /quickUploadToken/);
+  assert.match(tiktokPage, /function removeFailedQuickUpload\(/);
+  assert.doesNotMatch(tiktokPage, /retrySchedule\(scheduleId\)/);
+});
+
+test('caption retry reuses the failed Schedule media and token without creating a retry Schedule', async () => {
+  const source = read('public/js/tiktok-post.js');
+  const start = source.indexOf('const quickUploadCaptionRetryIds');
+  const end = source.indexOf('function tiktokQuickNextPlaceholderId', start);
+  const calls = [];
+  const events = [];
+  const context = {
+    window: {},
+    schedCache: [{
+      id: 42,
+      status: 'pending',
+      error: 'fetch failed',
+      snapshot: {
+        images: ['video/failed.MOV'],
+        extra: { quickUpload: true, quickUploadPending: true, quickUploadPlatform: 'facebook', quickUploadToken: 'quick-token-42', quickUploadError: 'fetch failed' },
+      },
+    }],
+    tiktokQuickCaptionJob: async (...args) => { calls.push(args); return { title: 'Recovered title' }; },
+    renderSchedules: () => events.push('render'),
+    loadSchedules: async () => events.push('load'),
+    showToast: message => events.push(message),
+  };
+  vm.runInNewContext(`${source.slice(start, end)}; globalThis.retryQuickUploadCaption = retryQuickUploadCaption;`, context);
+  await context.retryQuickUploadCaption(42);
+  assert.equal(calls.length, 1);
+  assert.equal(JSON.stringify(calls[0][0]), JSON.stringify({ media: [{ reference: 'video/failed.MOV' }], platforms: ['facebook'], autoActor: true }));
+  assert.equal(calls[0][2], 42);
+  assert.equal(calls[0][3], 'quick-token-42');
+  assert.deepEqual(events, ['render', 'Regenerating caption…', 'Caption regenerated', 'load', 'render']);
 });
