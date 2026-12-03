@@ -8381,6 +8381,6 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Remove candidates and conditions: None.
 - Data/API/security/user impact: Existing stored URLs remain valid. New contact values are bounded and reject line breaks; no credentials or secrets are involved.
 - Validation performed: `node --check server.js`; `node --check public/js/tiktok-post.js`; `node --check public/js/content-library.js`; `node --test tests/*.test.js` (163 passed); targeted Actor/content tests (31 passed); n8n workflow tests (17 passed); workflow JSON parse; read-only browser check of the Actor tab and Add actor modal.
-- Not verified / Needs confirmation: No real Actor was saved and no caption was published. Pre-existing unrelated `n8n/` working-tree changes were kept out of this checkpoint. Commit and remote push pending.
+- Not verified / Needs confirmation: No real Actor was saved and no caption was published. Pre-existing unrelated `n8n/` working-tree changes were kept out of this checkpoint. Checkpoint commit `cf26d11909f003aa7ed672ec206327210b25a635` was pushed to `origin/main`.
 - Rollback steps: Restore baseline commit `1595844692eab58fd30ccc5694ccfed22814c9f9` for this checkpoint's files, preserving the unrelated pre-task working-tree changes separately; no database migration or user data deletion is planned.
 - Related entries / follow-up: None.
