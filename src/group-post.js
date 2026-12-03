@@ -247,18 +247,25 @@ async function clickFacebookMoreOptions(dialog, page, taskControl) {
     const moreName = /^(More options|See more|More)$/i;
     const controls = [];
     if (typeof dialog?.getByRole === "function") {
-        controls.push(dialog.getByRole("button", { name: moreName }).last());
+        const roleControl = dialog.getByRole("button", { name: moreName });
+        if (typeof roleControl?.last === "function") controls.push(roleControl.last());
     }
     if (typeof dialog?.locator === "function") {
-        controls.push(dialog.locator(
+        const ariaControl = dialog.locator(
             'button[aria-label="More options" i], button[aria-label="See more" i], button[aria-label="More" i], ' +
             '[role="button"][aria-label="More options" i], [role="button"][aria-label="See more" i], [role="button"][aria-label="More" i]'
-        ).last());
+        );
+        if (typeof ariaControl?.last === "function") controls.push(ariaControl.last());
         if (typeof dialog.getByText === "function") {
-            const addToPost = dialog.getByText(/^Add to your post$/i).last();
-            if (await addToPost.count().catch(() => 0) > 0) {
+            const addToPostText = dialog.getByText(/^Add to your post$/i);
+            const addToPost = typeof addToPostText?.last === "function" ? addToPostText.last() : null;
+            if (addToPost && typeof addToPost.count === "function" && await addToPost.count().catch(() => 0) > 0 &&
+                typeof addToPost.locator === "function") {
                 const row = addToPost.locator("..");
-                controls.push(row.locator('button:visible, [role="button"]:visible').last());
+                if (typeof row?.locator === "function") {
+                    const rowControl = row.locator('button:visible, [role="button"]:visible');
+                    if (typeof rowControl?.last === "function") controls.push(rowControl.last());
+                }
             }
         }
     }

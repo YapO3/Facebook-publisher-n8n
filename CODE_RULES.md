@@ -1203,6 +1203,7 @@ Do not replace Group URLs with `/post/create`; doing so would lose the selected 
 - 不得把 Group 发布改成个人主页发布。
 - 不得把 `/reels/create` 当作 fallback 或继续流程。
 - 不得用 page-level 的任意按钮代替 scoped More options、Get WhatsApp messages、Next 控件。
+- More options 的候选 locator 必须逐层检查；Facebook DOM 缺少 `Add to your post` 文本或父节点时必须返回明确的控件缺失错误，不得抛出 `undefined.locator`。
 
 ### 修改后检查
 

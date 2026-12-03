@@ -8536,3 +8536,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Controlled live Facebook test remains pending.
 - Rollback steps: Revert the checkpoint commit or restore only the four listed files; no persistent data rollback is required.
 - Related entries / follow-up: `LB-20261203-006`.
+
+## LB-20261203-008 — Guard Facebook home-composer More options locators
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 用户反馈 Facebook fallback 流程失败并记录 `Cannot read properties of undefined (reading 'locator')`；要求修复 Facebook 发布流程。
+- Feature ID / rule IDs: `publish.group`; `publish.group.home-composer-fallback`; `publish.group.post-button`; `project.logbook`
+- Baseline / rollback point: Git commit `eee567c45a30b2b5a3fe1541cd072507cd956bcb` on `main`; origin is configured. Pre-task working-tree changes are unrelated `n8n/` paths and remain untouched. Timing note: this entry was recorded after the initial source edit; all related changes remain isolated in this checkpoint.
+- Changed files/directories: `src/group-post.js`; `tests/group-post-button.test.js`; `CODE_RULES.md`; this Logbook.
+- Added or changed: Guarded every More options locator chain, including the `Add to your post` parent-row fallback, so missing Facebook DOM nodes produce the existing explicit control-not-found error instead of a raw undefined locator exception. Added regression coverage for a missing text locator.
+- Removed: None.
+- Keep: Scoped More options and WhatsApp controls, caption → video upload → Next ordering, final Post pause, Account Window routing, cancellation/pause, Leave Page recovery and existing direct/group publishing behavior.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: No database, credentials, browser profile, uploads or live Facebook publish changed. The fallback now fails closed with an actionable error if Facebook does not expose the More options control.
+- Validation performed: `node --check src/group-post.js`; `node --check server.js`; focused `node --test tests/group-post-button.test.js` (20 passed); full `node --test tests/*.test.js` (173 passed); `git diff --check` passed.
+- Not verified / Needs confirmation: Controlled live Facebook DOM test remains pending; final Post was not clicked.
+- Rollback steps: Revert the checkpoint commit or restore only the four listed files; no persistent data rollback is required.
+- Related entries / follow-up: `LB-20261203-007`; rerun the controlled Facebook test in Test Mode.

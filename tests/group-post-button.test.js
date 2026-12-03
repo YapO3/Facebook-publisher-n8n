@@ -149,6 +149,24 @@ test('home composer fallback opens More options before requiring Get WhatsApp me
   assert.deepEqual(events, ['more-options-click']);
 });
 
+test('home composer fallback reports a missing More options control instead of throwing undefined locator errors', async () => {
+  const missingControl = {
+    last() { return this; },
+    async count() { return 0; },
+    async isVisible() { return false; },
+  };
+  const dialog = {
+    getByRole() { return missingControl; },
+    locator() { return missingControl; },
+    getByText() { return undefined; },
+  };
+
+  await assert.rejects(
+    () => clickFacebookMoreOptions(dialog, { waitForTimeout: async () => {} }, {}),
+    /Cannot find Facebook Add to your post More options button/,
+  );
+});
+
 test('home composer fallback fails when Get WhatsApp messages is unavailable', async () => {
   const missingControl = {
     first() { return this; },
