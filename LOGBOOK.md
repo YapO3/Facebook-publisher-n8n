@@ -8479,3 +8479,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Full browser cross-device testing and real publishing were not performed.
 - Rollback steps: Revert the checkpoint commit or restore only the listed files to their pre-change versions; no persistent data rollback is required.
 - Related entries / follow-up: None.
+
+## LB-20261203-005 — Enable Facebook publish safety brake for testing
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 用户要求 Facebook 发布流程完成表单后暂停在最终发布按钮前，不执行 `Post/Publish`，让用户先测试。
+- Feature ID / rule IDs: `publish.group`; `publish.group.upload-sequence`; `publish.marketplace`; `publish.workflow`; `publish.dispatch`; `project.logbook`
+- Baseline / rollback point: Git commit `4b92778efcac9f91afbf5b561904d98040384612` on `main`; origin is configured. Pre-task working-tree changes are unrelated `n8n/` paths and remain untouched.
+- Changed files/directories: Runtime `data/settings.json` through the existing Test Mode setting; this Logbook.
+- Added or changed: Enable the existing server Test Mode so Group and Marketplace flows stop before their final Facebook publish control and return the test-filled result.
+- Removed: None.
+- Keep: Existing media upload, form entry, caption verification, Account Window routing, pause/cancel behavior, history/schedule compatibility and the ability to disable Test Mode later.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: No code, database, credentials, browser profile or uploaded media changes. Runtime publishing is temporarily non-publishing until Test Mode is disabled.
+- Validation performed: `POST http://localhost:3011/settings/testmode` returned HTTP 200; `GET /settings/testmode` returned `{"on":true}`; `data/settings.json` read-back returned `testMode: true`. No Facebook publish was triggered by this task.
+- Not verified / Needs confirmation: User's controlled browser test remains pending; live Facebook DOM behavior is not verified.
+- Rollback steps: Disable Test Mode through the existing Publisher setting or `POST /settings/testmode` with `{ "on": false }`; no data rollback is required.
+- Related entries / follow-up: None.
