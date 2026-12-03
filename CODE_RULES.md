@@ -1246,7 +1246,7 @@ Do not replace Group URLs with `/post/create`; doing so would lose the selected 
 ### 对应代码
 
 - File: `src/group-post.js`, `src/facebook.js`, `server.js`, `public/js/schedule-post.js`
-- Function: `postToFacebookScheduledHome`, `runScheduledFacebookHomeSequence`, `clickFacebookAddToYourPost`, `clickScheduledFacebookControl`, `runSchedule`, `recordScheduledHistory`
+- Function: `postToFacebookScheduledHome`, `runScheduledFacebookHomeSequence`, `clickFacebookAddToYourPost`, `waitForScheduledFacebookStage`, `clickScheduledFacebookControl`, `runSchedule`, `recordScheduledHistory`
 - Route: scheduled execution from `schedule-post.html` through the existing external Schedule dispatch
 - Model: existing Schedule snapshot and History rows; no new table
 
@@ -1259,28 +1259,28 @@ Do not replace Group URLs with `/post/create`; doing so would lose the selected 
 - 使用目标账号现有 persistent Account Window 的 primary page；不得创建 new tab 或回退到旧 global browser。
 - 到点后打开 `https://www.facebook.com/`，真实点击 visible `What's on your mind`/`Write something`，并确认 Create post composer 已打开。
 - 在 composer 内输入并回读 caption，再通过受控 file input 上传 media；不得跳过 caption safety check。
-- 视频 Create post composer 打开后，必须先真实点击 scoped `[aria-label="Add to your post"]` 容器，再点击 exact `Get WhatsApp messages` 选项；之后才输入 caption 并上传视频，最后点击 exact visible `Post`，或 `Next` → 确认 visible `Post settings` → 最终 `Post`。此容器是 generic `div`，不要定位其中不可用的 ellipsis button。WhatsApp 选项只配置 Facebook 帖子的联系入口，不得自动撰写或发送 WhatsApp 消息。图片-only 发布不增加这两个步骤。Test Mode 也按相同顺序准备 composer，但不得点击最终 `Post`。
+- 视频 Create post composer 打开后，必须先真实点击 scoped `[aria-label="Add to your post"]` 容器，再点击 exact `Get WhatsApp messages` 选项；之后才输入 caption 并上传视频。若出现 `Next`，必须依次点击 Create post 的 `Next`、确认 `Edit reel`、点击其中的第二个 `Next`、确认 `Reel settings`，最后点击其中 exact visible `Post`。此容器是 generic `div`，不要定位其中不可用的 ellipsis button。WhatsApp 选项只配置 Facebook 帖子的联系入口，不得自动撰写或发送 WhatsApp 消息。图片-only 发布不增加这两个步骤。Test Mode 也按相同顺序准备 composer，但不得点击最终 `Post`。
 - locator click 被遮挡时，只能使用该 locator 自身 bounding box 的 `page.mouse.click()` 重试；禁止固定屏幕坐标、DOM event dispatch 或用其他 Facebook 控件替代。
 - Test Mode 仍只填充并验证，不点击最终 `Post`。
 - 保留 cancellation、pause、timeout、login、checkpoint、media validation、Account Window、Schedule status、History 和 Timeline contract。
-- scheduled Home/Page flow 不调用 `runLegacyFacebookPostSequence`；视频必须按 `Add to your post` → `Get WhatsApp messages` → caption → video upload → `Post` 或 `Next` → `Post settings` → `Post` 顺序执行。Test Mode 在填 caption、上传视频和验证后停止，不点击最终发布按钮。
+- scheduled Home/Page flow 不调用 `runLegacyFacebookPostSequence`；视频必须按 `Add to your post` → `Get WhatsApp messages` → caption → video upload → `Post` 或 `Next` → `Edit reel` → `Next` → `Reel settings` → `Post` 顺序执行。Test Mode 在填 caption、上传视频和验证后停止，不点击最终发布按钮。
 - History 的实际 target 必须记录为 `Facebook Home/Page`，不得把旧 Group snapshot 当作已发布目的地；API `mode` 兼容性仍须保留。
 
 ### 修改限制
 
 - 手动 `/facebook-post` 的 Group publishing、Marketplace、TikTok 和其他页面不由此规则改写。
 - 不新增数据库表、migration、Group selector 或 Facebook credential handling。
-- 视频流程的 `Add to your post` 容器或 Get WhatsApp messages 控件缺失、不可见或点击失败，Post/Next 缺失或不可用，或 `Post settings` 未打开时立即失败，不得继续后续点击。
+- 视频流程的 `Add to your post` 容器或 Get WhatsApp messages 控件缺失、不可见或点击失败，任一页面的 `Next`/`Post` 缺失或不可用，或 `Edit reel`/`Reel settings` 阶段未打开时立即失败，不得继续后续点击。
 
 ### Edge cases
 
-未登录、Facebook unavailable、checkpoint、缺少 media、caption 回读不匹配、Facebook DOM 改版、`Post`/`Next` action 延迟出现、Next 后未出现 `Post settings`、Account Window/page 关闭和任务取消。
+未登录、Facebook unavailable、checkpoint、缺少 media、caption 回读不匹配、Facebook DOM 改版、`Post`/`Next` action 延迟出现、首次 Next 后未出现 `Edit reel`、第二次 Next 后未出现 `Reel settings`、Account Window/page 关闭和任务取消。
 
 ### 修改后检查
 
 - `node --check src/group-post.js`、`node --check src/facebook.js`、`node --check server.js`、`node --check public/js/schedule-post.js`。
 - `node --test tests/group-post-button.test.js tests/scheduler-contract.test.js` 和完整 `node --test tests/*.test.js`。
-- Fake-page regression 必须覆盖 `What's on your mind` → Add to your post container → Get WhatsApp messages → caption → video → `Post`，以及相同前序步骤后 `Next` → `Post settings` → `Post`；同时确认不点击旧 Group controls或发送 WhatsApp 消息。
+- Fake-page regression 必须覆盖 `What's on your mind` → Add to your post container → Get WhatsApp messages → caption → video → `Post`，以及相同前序步骤后 `Next` → `Edit reel` → `Next` → `Reel settings` → `Post`；同时确认不点击旧 Group controls或发送 WhatsApp 消息。
 - 真实 Facebook 成功只能通过用户明确授权的新 controlled schedule 验证；静态测试不等于真实发布成功。
 
 ## [RULE: publish.marketplace]

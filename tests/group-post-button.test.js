@@ -675,7 +675,7 @@ test('Facebook personal-profile video publishing recognizes post/create even whe
 function createScheduledHomePage({ finalAction = 'post' } = {}) {
   const events = [];
   let composerOpen = false;
-  let settingsOpen = false;
+  let stage = 'Create post';
   let addToPostMenuOpen = false;
 
   const editor = {
@@ -703,16 +703,19 @@ function createScheduledHomePage({ finalAction = 'post' } = {}) {
   };
   const nextButton = {
     last() { return this; },
-    async count() { return finalAction === 'next' && !settingsOpen ? 1 : 0; },
-    async isVisible() { return finalAction === 'next' && !settingsOpen; },
-    async isEnabled() { return finalAction === 'next' && !settingsOpen; },
-    async click() { events.push('next-click'); settingsOpen = true; },
+    async count() { return finalAction === 'next' && stage !== 'Reel settings' ? 1 : 0; },
+    async isVisible() { return finalAction === 'next' && stage !== 'Reel settings'; },
+    async isEnabled() { return finalAction === 'next' && stage !== 'Reel settings'; },
+    async click() {
+      events.push(stage === 'Create post' ? 'next-first-click' : 'next-second-click');
+      stage = stage === 'Create post' ? 'Edit reel' : 'Reel settings';
+    },
   };
   const finalSettingsPost = {
     last() { return this; },
-    async count() { return settingsOpen ? 1 : 0; },
-    async isVisible() { return settingsOpen; },
-    async isEnabled() { return settingsOpen; },
+    async count() { return stage === 'Reel settings' ? 1 : 0; },
+    async isVisible() { return stage === 'Reel settings'; },
+    async isEnabled() { return stage === 'Reel settings'; },
     async click() { events.push('settings-post-click'); },
   };
   const addToPostContainer = {
@@ -746,10 +749,11 @@ function createScheduledHomePage({ finalAction = 'post' } = {}) {
     },
   };
   const settings = {
-    async count() { return settingsOpen ? 1 : 0; },
-    async isVisible() { return settingsOpen; },
+    async count() { return stage !== 'Create post' ? 1 : 0; },
+    async isVisible() { return stage !== 'Create post'; },
     getByRole(_role, { name }) {
       if (name instanceof RegExp && name.test('Post')) return finalSettingsPost;
+      if (name instanceof RegExp && name.test('Next')) return nextButton;
       return { last() { return { async count() { return 0; } }; } };
     },
     locator() { return editor; },
@@ -767,10 +771,13 @@ function createScheduledHomePage({ finalAction = 'post' } = {}) {
     async isVisible() { return composerOpen; },
   };
   const settingsSurface = {
-    filter() { return this; },
+    filter({ hasText }) {
+      const expectedStage = hasText instanceof RegExp && hasText.test(stage);
+      return expectedStage ? this : emptySurface;
+    },
     last() { return settings; },
-    async count() { return settingsOpen ? 1 : 0; },
-    async isVisible() { return settingsOpen; },
+    async count() { return stage !== 'Create post' ? 1 : 0; },
+    async isVisible() { return stage !== 'Create post'; },
   };
   const trigger = {
     first() { return this; },
@@ -816,7 +823,7 @@ test('scheduled Facebook video clicks WhatsApp option before the real Post contr
   assert.equal(events.includes('next-click'), false);
 });
 
-test('scheduled Facebook Home flow clicks Next and then Post in Post settings', async () => {
+test('scheduled Facebook Home flow clicks Next twice through Edit reel to Reel settings Post', async () => {
   const { page, events } = createScheduledHomePage({ finalAction: 'next' });
   const result = await runScheduledFacebookHomeSequence({
     page,
@@ -828,13 +835,14 @@ test('scheduled Facebook Home flow clicks Next and then Post in Post settings', 
   });
 
   assert.equal(result.status, 'posted');
-  assert.equal(result.finalAction, 'next-post');
+  assert.equal(result.finalAction, 'next-next-post');
   assert.deepEqual(events.filter(value => [
     'post-text-click', 'caption-editor-click', 'caption-fill', 'upload-file-input',
-    'add-to-post-click', 'get-whatsapp-click', 'next-click', 'settings-post-click',
+    'add-to-post-click', 'get-whatsapp-click', 'next-first-click', 'next-second-click', 'settings-post-click',
   ].includes(value)), [
     'post-text-click', 'add-to-post-click', 'get-whatsapp-click',
-    'caption-editor-click', 'caption-fill', 'upload-file-input', 'next-click', 'settings-post-click',
+    'caption-editor-click', 'caption-fill', 'upload-file-input',
+    'next-first-click', 'next-second-click', 'settings-post-click',
   ]);
   assert.equal(events.includes('post-click'), false);
 });

@@ -8687,3 +8687,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Live Facebook interaction is not part of this code checkpoint.
 - Rollback steps: Restore implementation and test/rule files to Git commit `3a30945`; no persistent data rollback is planned.
 - Related entries / follow-up: `LB-20261203-001`, `LB-20261203-012`, `LB-20261203-013`.
+
+## LB-20261203-015 — Handle two Next screens in Facebook reel publishing
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Facebook video publishing requires two `Next` clicks: the first opens `Edit reel`; the second opens `Reel settings` where `Post` appears.
+- Feature ID / rule IDs: Scheduled Facebook publishing; `[RULE: publish.schedule.facebook-home]`.
+- Baseline / rollback point: Git commit `bf15f53`.
+- Changed files/directories: `src/group-post.js`, `tests/group-post-button.test.js`, `CODE_RULES.md`, `LOGBOOK.md`.
+- Added or changed: After initial `Next`, confirm visible `Edit reel`, click its exact `Next`, confirm visible `Reel settings`, then click its exact `Post`.
+- Removed: None.
+- Keep: Direct `Post` branch, Add to your post → WhatsApp → caption → video order, Home/Page target, Test Mode, Account Window and fail-closed behavior.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: No schema/API change. Posting remains a real Facebook action only in Live Mode.
+- Validation performed: Regression-first targeted test failed on the old single-Next behavior; after implementation `node --check src/group-post.js` passed, the focused two-Next fake-page test passed, full `node --test tests/*.test.js` passed 182/182, and `git diff --check` passed.
+- Not verified / Needs confirmation: Live Facebook UI is not exercised by fake-page tests.
+- Rollback steps: Restore implementation and test/rule files to Git commit `bf15f53`; no persistent data rollback is planned.
+- Related entries / follow-up: `LB-20261203-001`, `LB-20261203-014`.

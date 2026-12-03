@@ -432,12 +432,13 @@ async function waitForScheduledFacebookAction(dialog, page, taskControl, timeout
 }
 
 // [RULE: publish.schedule.facebook-home]
-async function waitForScheduledFacebookPostSettings(page, taskControl, timeoutMs = 15000) {
+async function waitForScheduledFacebookStage(page, heading, taskControl, timeoutMs = 15000) {
     const deadline = Date.now() + Math.max(0, timeoutMs);
+    const stagePattern = heading instanceof RegExp ? heading : new RegExp(String(heading).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
     while (Date.now() <= deadline) {
         await taskControl?.throwIfCancelled?.();
         if (typeof page?.locator === "function") {
-            let dialog = page.locator('[role="dialog"]:visible').filter({ hasText: /Post settings/i });
+            let dialog = page.locator('[role="dialog"]:visible').filter({ hasText: stagePattern });
             if (typeof dialog?.last === "function") dialog = dialog.last();
             if (dialog && await dialog.count().catch(() => 0) > 0
                 && (!(typeof dialog.isVisible === "function") || await dialog.isVisible().catch(() => false))) {
@@ -450,7 +451,7 @@ async function waitForScheduledFacebookPostSettings(page, taskControl, timeoutMs
             break;
         }
     }
-    throw new Error("Facebook did not open Post settings after Next");
+    throw new Error(`Facebook did not open the ${String(heading)} stage`);
 }
 
 // [RULE: publish.group.home-composer-fallback]
@@ -958,18 +959,30 @@ async function runScheduledFacebookHomeSequence(data) {
     );
     await waitForFacebookStepCooldown(page, taskControl, "Scheduled Facebook Next cooldown");
 
-    const settingsDialog = await waitForScheduledFacebookPostSettings(page, taskControl);
+    const editReelDialog = await waitForScheduledFacebookStage(page, "Edit reel", taskControl);
+    const editReelNext = await findScheduledFacebookButton(editReelDialog, "Next");
+    if (!editReelNext) throw new Error("Cannot find Facebook Next button in Edit reel");
+    notifyStep("next");
+    await runFacebookStepWithLeavePageRecovery(
+        page,
+        taskControl,
+        "scheduled Facebook Edit reel Next",
+        () => clickScheduledFacebookControl(page, editReelNext, "Next")
+    );
+    await waitForFacebookStepCooldown(page, taskControl, "Scheduled Facebook Edit reel Next cooldown");
+
+    const settingsDialog = await waitForScheduledFacebookStage(page, "Reel settings", taskControl);
     const finalPost = await findScheduledFacebookButton(settingsDialog, "Post");
-    if (!finalPost) throw new Error("Cannot find Facebook Post button in Post settings");
+    if (!finalPost) throw new Error("Cannot find Facebook Post button in Reel settings");
     notifyStep("post");
     await runFacebookStepWithLeavePageRecovery(
         page,
         taskControl,
-        "scheduled Facebook Post settings Post",
+        "scheduled Facebook Reel settings Post",
         () => clickScheduledFacebookControl(page, finalPost, "Post")
     );
     await waitForFacebookStepCooldown(page, taskControl, "Scheduled Facebook final Post cooldown");
-    return { status: "posted", mediaType: hasVideo ? "video" : "media", finalAction: "next-post" };
+    return { status: "posted", mediaType: hasVideo ? "video" : "media", finalAction: "next-next-post" };
 }
 
 // [RULE: publish.schedule.facebook-home]
