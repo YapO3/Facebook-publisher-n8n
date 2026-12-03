@@ -85,7 +85,7 @@ test('Pending Post now dispatches the existing schedule row immediately', () => 
 test('n8n copy defaults its npm start entrypoint to isolated external mode', () => {
   const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
   assert.match(packageJson.scripts.start, /PUBLISHER_SCHEDULER_MODE='external'/);
-  assert.match(packageJson.scripts.start, /MYSQL_DATABASE='fb_publisher_n8n'/);
+  assert.match(packageJson.scripts.start, /MYSQL_DATABASE='fb_publisher_n8n_2'/);
 });
 
 test('external workflow sends Loop Schedules loop output to Dispatch Schedule', () => {

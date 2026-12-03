@@ -26,7 +26,7 @@ For this `FB_Publisher_n8n` project, `[RULE: local-database.authority]` is the a
 - Runtime: Node.js.
 - Framework: Express 5.
 - Browser automation: Playwright.
-- Database: XAMPP MySQL `fb_publisher_n8n` through `mysql2`; `better-sqlite3` is an in-memory runtime compatibility layer in local MySQL mode.
+- Database: XAMPP MySQL `fb_publisher_n8n_2` through `mysql2`; `better-sqlite3` is an in-memory runtime compatibility layer in local MySQL mode.
 - Frontend: static HTML pages with vanilla JavaScript and CSS.
 - External services: Facebook through the persistent Playwright browser profile; Google Sheets CSV export for motorcycle data; optional n8n poster webhook configured through environment variables.
 - There is no Laravel application, PHP code, `composer.json`, Blade view, MVC controller/model layer, migration directory or build tool confirmed in this checkout. Node tests are stored under `tests/`, but no `npm test` script is defined.
@@ -48,7 +48,7 @@ For this `FB_Publisher_n8n` project, `[RULE: local-database.authority]` is the a
 - `LOGBOOK.md`: append-only record of every system change, its affected features, retained dependencies and rollback reference.
 - `logs/`: runtime and launcher logs.
 - `n8n/`: bundled n8n workflows, scripts, prompts, local configuration, tests and non-secret model assets used by this Publisher project.
-- `fb_publisher_n8n`: MySQL database containing the five durable application tables for this n8n project.
+- `fb_publisher_n8n_2`: MySQL database containing the five durable application tables for this n8n project.
 - `start.bat`: web launcher that injects the n8n project's isolated MySQL database and external scheduler mode.
 - `stop.bat`, `stop.ps1`: scoped shutdown scripts.
 
@@ -63,7 +63,7 @@ For this `FB_Publisher_n8n` project, `[RULE: local-database.authority]` is the a
 
 ## Data and database rules
 
-- Use the XAMPP MySQL database `fb_publisher_n8n` as this project's durable database; the local SQLite handle is runtime-only in MySQL mode and is hydrated from the n8n MySQL tables.
+- Use the XAMPP MySQL database `fb_publisher_n8n_2` as this project's durable database; the local SQLite handle is runtime-only in MySQL mode and is hydrated from the n8n MySQL tables.
 - Keep JSON serialization/parsing behavior for drafts, schedules, history, groups and images compatible with existing frontend consumers.
 - Add schema changes through the existing migration mechanism and preserve existing data.
 - Do not modify `publisher.db`, `data/*.json`, `fb-profile`, uploads or the local motor cache as part of an unrelated code change.

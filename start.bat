@@ -8,7 +8,7 @@ set "PUBLISHER_OPEN_FACEBOOK=false"
 set "LOCAL_DATABASE_ONLY=1"
 set "LOCAL_DATABASE_MYSQL=1"
 set "PUBLISHER_SCHEDULER_MODE=external"
-set "MYSQL_DATABASE=fb_publisher_n8n"
+set "MYSQL_DATABASE=fb_publisher_n8n_2"
 
 where node >nul 2>nul
 if %ERRORLEVEL% neq 0 (

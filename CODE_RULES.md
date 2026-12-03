@@ -3,7 +3,7 @@
 ## Active project scope: FB_Publisher_n8n
 
 - The authoritative project is `C:\xampp_8.2\htdocs\FB_Publisher_n8n`.
-- The active runtime is web-only with `LOCAL_DATABASE_ONLY=1`, `LOCAL_DATABASE_MYSQL=1`, isolated MySQL database `fb_publisher_n8n`, port `3011` and `PUBLISHER_SCHEDULER_MODE=external`.
+- The active runtime is web-only with `LOCAL_DATABASE_ONLY=1`, `LOCAL_DATABASE_MYSQL=1`, isolated MySQL database `fb_publisher_n8n_2`, port `3011` and `PUBLISHER_SCHEDULER_MODE=external`.
 - n8n is limited to external Schedule triggering/dispatch; Node.js remains the authority for task execution, Playwright, Account Windows, History and Timeline.
 - Sections that describe `FB_Publisher_local`, shared `fb_publisher`, Lark-primary persistence or Electron startup are compatibility or historical references only unless the user explicitly re-enables them for this checkout. They must not override the active n8n configuration.
 - Historical rules remain in this file for traceability; new changes must be written against the n8n files, routes, data and runtime actually present in this checkout.
@@ -36,11 +36,11 @@ All n8n work belonging to `FB_Publisher_n8n` is developed and maintained inside 
 
 ### Purpose
 
-`FB_Publisher_n8n` is the n8n-integrated web-only Publisher project. When `LOCAL_DATABASE_ONLY=1` and `LOCAL_DATABASE_MYSQL=1`, the isolated XAMPP MySQL database `fb_publisher_n8n` is the durable authority for the five core application data areas represented by the Base tables: `Draft`, `Schedule`, `Groups`, `Account` and `History`, plus append-only plan publishing records. SQLite is runtime-only and in-memory in this mode. The separate `FB_Publisher_local` project is not this checkout's data or code authority.
+`FB_Publisher_n8n` is the n8n-integrated web-only Publisher project. When `LOCAL_DATABASE_ONLY=1` and `LOCAL_DATABASE_MYSQL=1`, the isolated XAMPP MySQL database `fb_publisher_n8n_2` is the durable authority for the five core application data areas represented by the Base tables: `Draft`, `Schedule`, `Groups`, `Account` and `History`, plus append-only plan publishing records. SQLite is runtime-only and in-memory in this mode. The separate `FB_Publisher_local` project is not this checkout's data or code authority.
 
 ### Must preserve
 
-- Existing `fb_publisher_n8n` records remain authoritative; no records are implicitly imported from `FB_Publisher_local` or another checkout.
+- Existing `fb_publisher_n8n_2` records remain authoritative; no records are implicitly imported from `fb_publisher_n8n`, `FB_Publisher_local` or another checkout.
 - Existing web routes, Draft/Schedule/History behavior, Groups/Account operations, Playwright publishing and Account Window profile management remain available.
 - Uploaded media stays inside the target project's `uploads/` directory. MySQL Draft and History rows keep `photoSource` records containing the local file path and storage origin.
 - `/images/*` remains restricted to the target project's upload directory and existing full-media preview behavior remains available.
@@ -60,7 +60,7 @@ All n8n work belonging to `FB_Publisher_n8n` is developed and maintained inside 
 - `server.js`, `src/local-database.js`, `src/mysql-local-database.js`, `src/account-window-manager.js`, `uploads/`, MySQL schema setup and the existing Account Window web routes.
 - Run syntax checks, start the web server with `LOCAL_DATABASE_ONLY=1` and `LOCAL_DATABASE_MYSQL=1`, verify `/runtime-info`, `/lark-base/status`, `/accounts`, `/groups`, `/drafts`, `/schedules` and `/history`, then perform an authorized controlled upload/MySQL read-back check.
 
-> n8n project override: this checkout uses local port `3011`, `MYSQL_DATABASE=fb_publisher_n8n` and `PUBLISHER_SCHEDULER_MODE=external`; n8n performs the external Schedule trigger/dispatch while Node.js remains the task execution authority.
+> n8n project override: this checkout uses local port `3011`, `MYSQL_DATABASE=fb_publisher_n8n_2` and `PUBLISHER_SCHEDULER_MODE=external`; n8n performs the external Schedule trigger/dispatch while Node.js remains the task execution authority.
 
 ## [RULE: accounts.selector-options]
 
@@ -2825,7 +2825,7 @@ Keep Schedule board cards in Small/compact mode. The former Schedule card-size s
 - `running` 且有 recovery marker 的 Schedule 必须继续等待显式 Resume，不得自动重播。
 - External routes 只返回 Schedule ID、runAt、status、task ID、执行状态、recovery marker 和安全错误；不得返回 snapshot、account credentials、cookies、browser profile path、password、token 或 2FA 数据。
 - External routes 必须使用 `X-Publisher-Scheduler-Secret`，缺失或错误 secret 返回 `401`；没有 secret 配置也必须拒绝请求。
-- External mode 的 MySQL 运行必须使用独立 `fb_publisher_n8n` database；误连共享 `fb_publisher` 时拒绝启动。
+- External mode 的 MySQL 运行必须使用独立 `fb_publisher_n8n_2` database；误连共享 `fb_publisher` 时拒绝启动，旧的 `fb_publisher_n8n` 不再是本 checkout 的 active authority。
 - Group Post 的 Schedule 可以没有选定 Group；此时沿用现有 personal-profile post fallback。只有 snapshot 中包含目标 Groups 时，才按 Group post 逐组发布。
 
 ### 修改限制
@@ -5017,7 +5017,7 @@ Keep the canonical FB Publisher n8n system-flow report and user manual in Lark D
 ### Must preserve
 
 - Keep both canonical documents in the project folder and update them in the same maintenance task when documented behavior changes.
-- Keep the documents aligned with the active runtime authority: local MySQL `fb_publisher_n8n`, web-only launch, external schedule dispatch, Node.js/Playwright publishing and the current n8n caption integration.
+- Keep the documents aligned with the active runtime authority: local MySQL `fb_publisher_n8n_2`, web-only launch, external schedule dispatch, Node.js/Playwright publishing and the current n8n caption integration.
 - For changes to routes, pages, database, schedule states, n8n workflow nodes, AI caption behavior, face recognition, configuration or security boundaries, update the relevant section and its diagram, then reread the Lark document to verify the result.
 - Label statements as confirmed, inference, suggestion or needs confirmation. Record the inspection date for changing runtime facts and counts.
 - Never copy `.env` values, passwords, API keys, webhook secrets, scheduler secrets, cookies, browser-profile contents, face embeddings or customer data into Lark Docs.

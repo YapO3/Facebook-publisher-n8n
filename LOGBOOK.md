@@ -8329,3 +8329,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 
 - Final validation refinement: The initial read-only pre-write snapshot showed 1,238 source rows; the final read-back showed 1,239 source rows because `account` increased from 3 to 4 while the task was in progress. This indicates a concurrent change by another runtime/user; no source `INSERT`, `UPDATE` or `DELETE` was executed by this schema-copy operation.
 - Target result remains unchanged: `fb_publisher_n8n_2` has 18 matching tables, matching columns/indexes/foreign keys, and 0 rows in every table.
+
+## LB-20261203-002 — Switch web Publisher database authority to fb_publisher_n8n_2
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 用户要求将 `FB_Publisher_n8n` 系统页面的数据库切换为 `fb_publisher_n8n_2`，并说明修改位置。
+- Feature ID / rule IDs: `local-database.authority`; `database.change-gate`; `project.logbook`
+- Baseline / rollback point: Git commit `7a112c5d05516f51da3b33be153ddf83f8041e99` on `main`; `origin` is configured. Pre-task working-tree changes are unrelated `n8n/` files and remain untouched.
+- Changed files/directories: Local `.env`; `start.bat`; `package.json`; `.env.example`; `tests/scheduler-contract.test.js`; `AGENTS.md`; `CODE_RULES.md`; `n8n/scripts/recognize_actor_face.py`; this Logbook; related Second Brain project summary.
+- Added or changed: Routed all normal and npm startup paths, local environment defaults, face-recognition fallback configuration and project documentation to `MYSQL_DATABASE=fb_publisher_n8n_2`; restarted the current Node web server so the page uses the target database.
+- Removed: None.
+- Keep: `fb_publisher_n8n` source database and its records; target schema, existing API routes, web-only launch, external scheduler, Playwright profile, uploads, JSON data and unrelated working-tree changes.
+- Remove candidates and conditions: None. Rollback requires restoring the listed configuration/documentation values to `fb_publisher_n8n` and restarting the server; do not delete either database.
+- Data/API/security/user impact: The page now reads and writes the empty target database; existing source records do not appear in the page unless separately migrated. No secrets were recorded or changed.
+- Validation performed: `node --test tests/scheduler-contract.test.js` passed 13/13; `node --check server.js` and `node --check src/mysql-local-database.js` passed; the old server was stopped and the new server started on port 3011; `/lark-base/status` reported `fb_publisher_n8n_2` as the MySQL authority; `/drafts`, `/schedules` and `/history` returned 0 items; live MySQL read-back found 18 tables and 0 rows in `fb_publisher_n8n_2` while source `fb_publisher_n8n` remained at 18 tables and 1,239 rows.
+- Not verified / Needs confirmation: A real Facebook publish, account mutation, schedule execution and canonical external documentation refresh were not performed; current tool inventory did not expose the Lark Docs connector.
+- Rollback steps: Restore `MYSQL_DATABASE=fb_publisher_n8n` in `.env`, `start.bat`, `package.json`, `.env.example`, test/default/documentation references as applicable, then restart through `stop.bat` and `start.bat`. The source and target databases remain intact.
+- Related entries / follow-up: `LB-20261203-001`; local `.env` is intentionally ignored by Git and must be set separately on any other checkout.

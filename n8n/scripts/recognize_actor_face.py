@@ -93,7 +93,7 @@ def main():
             port=int(env_value(values, "MYSQL_PORT", "3306")),
             user=env_value(values, "MYSQL_USER", "root"),
             password=env_value(values, "MYSQL_PASSWORD", ""),
-            database=env_value(values, "MYSQL_DATABASE", "fb_publisher_n8n"),
+            database=env_value(values, "MYSQL_DATABASE", "fb_publisher_n8n_2"),
         )
         cursor = db.cursor(dictionary=True)
         cursor.execute("SELECT a.id, a.name, a.whatsapp_url AS whatsappUrl, f.image_path AS imagePath FROM CaptionActorFace f JOIN CaptionActor a ON a.id=f.actor_id ORDER BY a.id, f.id")
