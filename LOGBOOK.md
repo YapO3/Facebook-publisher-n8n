@@ -8555,3 +8555,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Controlled live Facebook DOM test remains pending; final Post was not clicked.
 - Rollback steps: Revert the checkpoint commit or restore only the four listed files; no persistent data rollback is required.
 - Related entries / follow-up: `LB-20261203-007`; rerun the controlled Facebook test in Test Mode.
+
+## LB-20261203-009 — Retry Facebook home composer trigger until opened
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 用户要求必须点击 Facebook 首页的 `What's on your mind`，直到 Create post 窗口真正打开。
+- Feature ID / rule IDs: `publish.group`; `publish.group.home-composer-fallback`; `project.logbook`
+- Baseline / rollback point: Git commit `f53c4534566ecbb902f16e61dfeb32649824331d` on `main`; origin is configured. Pre-task working-tree changes are unrelated `n8n/` paths and remain untouched.
+- Changed files/directories: `src/group-post.js`; `tests/group-post-button.test.js`; `CODE_RULES.md`; this Logbook.
+- Added or changed: Added bounded retries across exact Facebook composer trigger variants with visible-modal confirmation after every click; preserve cancellation/pause and final Post pause. The trigger now supports Facebook's current `What's on your mind, CK?` text surface in addition to role and aria-label variants.
+- Removed: None.
+- Keep: Account Window routing, Facebook safety checks, home fallback scope, caption/upload/Next order and no-final-Post behavior.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: No database, credentials, browser profile, uploads or live Facebook publish should change.
+- Validation performed: `node --check src/group-post.js`; `node --check server.js`; focused `node --test tests/group-post-button.test.js` (21 passed); full `node --test tests/*.test.js` (174 passed); `git diff --check` passed. Controlled Facebook browser verification found `What's on your mind, CK?`, clicked it through the exact text locator, and confirmed the visible `Create post` modal; no `Post` action was performed.
+- Not verified / Needs confirmation: The complete live video upload flow remains pending; the final Post remains intentionally paused.
+- Rollback steps: Revert the checkpoint commit or restore only the four listed files; no persistent data rollback is expected.
+- Related entries / follow-up: `LB-20261203-008`.

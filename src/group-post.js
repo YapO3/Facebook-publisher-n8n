@@ -10,6 +10,9 @@ const VIDEO_EXTENSIONS = new Set([".mp4", ".m4v", ".mov", ".webm", ".mkv", ".avi
 const FACEBOOK_POST_CREATE_URL = "https://www.facebook.com/post/create";
 const FACEBOOK_HOME_URL = "https://www.facebook.com/";
 const FACEBOOK_STEP_COOLDOWN_MS = 1000;
+const FACEBOOK_COMPOSER_TRIGGER_MAX_ATTEMPTS = 15;
+const FACEBOOK_COMPOSER_TRIGGER_RETRY_DELAY_MS = 500;
+const FACEBOOK_COMPOSER_OPEN_WAIT_MS = 1500;
 const FACEBOOK_CAPTION_EDITOR_SELECTORS = [
     '[aria-label*="Describe your reel" i]:visible',
     '[placeholder*="Describe your reel" i]:visible',
@@ -331,9 +334,54 @@ async function clickFacebookNext(dialog, page, taskControl) {
     return { clicked: true, tag: clicked };
 }
 
-async function clickFacebookPostText(page) {
-    const composerTrigger = page
-        .locator(
+// [RULE: publish.group.home-composer-fallback]
+async function isFacebookHomeComposerOpen(page) {
+    if (typeof page?.locator !== "function") return false;
+    const dialogSelectors = [
+        '[role="dialog"][aria-modal="true"]:visible',
+        '[role="dialog"]:visible',
+    ];
+    const dialogText = /Create post|Add to your post|What's on your mind|Write something|写点什么|添加到你的帖子/i;
+    for (const selector of dialogSelectors) {
+        try {
+            let dialog = page.locator(selector);
+            if (typeof dialog?.filter === "function") dialog = dialog.filter({ hasText: dialogText });
+            if (typeof dialog?.last === "function") dialog = dialog.last();
+            if (dialog && typeof dialog.count === "function" && await dialog.count().catch(() => 0) > 0 &&
+                (!(typeof dialog.isVisible === "function") || await dialog.isVisible().catch(() => false))) {
+                return true;
+            }
+        } catch (_) {}
+    }
+    return false;
+}
+
+async function waitForFacebookHomeComposer(page, taskControl, timeoutMs = FACEBOOK_COMPOSER_OPEN_WAIT_MS) {
+    const deadline = Date.now() + Math.max(0, timeoutMs);
+    while (Date.now() <= deadline) {
+        await taskControl?.throwIfCancelled?.();
+        if (await isFacebookHomeComposerOpen(page)) return true;
+        if (typeof page?.waitForTimeout === "function") {
+            await page.waitForTimeout(Math.min(250, Math.max(1, deadline - Date.now())));
+        } else {
+            break;
+        }
+    }
+    return false;
+}
+
+function getFacebookPostTextCandidates(page) {
+    const candidates = [];
+    if (typeof page?.getByRole === "function") {
+        const roleControl = page.getByRole("button", { name: /What's on your mind|Write something|写点什么/i });
+        if (typeof roleControl?.first === "function") candidates.push(roleControl.first());
+    }
+    if (typeof page?.getByText === "function") {
+        const textControl = page.getByText(/^What's on your mind(?:,|$)|^Write something|^写点什么/i);
+        if (typeof textControl?.first === "function") candidates.push(textControl.first());
+    }
+    if (typeof page?.locator === "function") {
+        const selector = page.locator(
             '[aria-label*="Create a public post" i], ' +
             '[aria-label*="Create a post" i], ' +
             '[aria-label*="创建帖子"], ' +
@@ -341,13 +389,41 @@ async function clickFacebookPostText(page) {
             '[role="button"]:has-text("Write something"), ' +
             '[role="button"]:has-text("What\'s on your mind"), ' +
             '[role="button"]:has-text("写点什么")'
-        )
-        .first();
-    if (await composerTrigger.count().catch(() => 0) === 0 || !(await composerTrigger.isVisible().catch(() => false))) {
-        throw new Error("Cannot find Facebook post text control");
+        );
+        if (typeof selector?.first === "function") candidates.push(selector.first());
     }
-    await composerTrigger.click({ timeout: 15000 });
-    return true;
+    return candidates;
+}
+
+async function clickFacebookPostText(page, taskControl) {
+    let lastClickError = null;
+    for (let attempt = 1; attempt <= FACEBOOK_COMPOSER_TRIGGER_MAX_ATTEMPTS; attempt += 1) {
+        await taskControl?.throwIfCancelled?.();
+        await taskControl?.waitIfPaused?.("Open Facebook What's on your mind");
+        if (await isFacebookHomeComposerOpen(page)) return true;
+
+        let clicked = false;
+        for (const candidate of getFacebookPostTextCandidates(page)) {
+            if (!candidate || typeof candidate.count !== "function") continue;
+            try {
+                if (await candidate.count().catch(() => 0) === 0) continue;
+                if (typeof candidate.isVisible === "function" && !(await candidate.isVisible().catch(() => false))) continue;
+                await candidate.click({ timeout: 5000 });
+                clicked = true;
+                break;
+            } catch (error) {
+                lastClickError = error;
+            }
+        }
+
+        if (clicked && await waitForFacebookHomeComposer(page, taskControl)) return true;
+        if (attempt < FACEBOOK_COMPOSER_TRIGGER_MAX_ATTEMPTS && typeof page?.waitForTimeout === "function") {
+            console.log(`↻ Facebook What's on your mind did not open the composer; retry ${attempt + 1}/${FACEBOOK_COMPOSER_TRIGGER_MAX_ATTEMPTS}`);
+            await page.waitForTimeout(FACEBOOK_COMPOSER_TRIGGER_RETRY_DELAY_MS);
+        }
+    }
+    const suffix = lastClickError ? ` Last click error: ${lastClickError.message}` : "";
+    throw new Error(`Facebook What's on your mind did not open the Create post window after ${FACEBOOK_COMPOSER_TRIGGER_MAX_ATTEMPTS} attempts.${suffix}`);
 }
 
 // [RULE: publish.group.home-composer-fallback]
@@ -491,7 +567,7 @@ async function runLegacyFacebookPostSequence(data) {
 
     if (!isFacebookPostCreateUrl(page)) {
         notifyStep("click-post-text");
-        await runFacebookStepWithLeavePageRecovery(page, taskControl, "click post text", () => clickFacebookPostText(page));
+        await runFacebookStepWithLeavePageRecovery(page, taskControl, "click post text", () => clickFacebookPostText(page, taskControl));
         await waitForFacebookStepCooldown(page, taskControl, "Post text cooldown");
     }
     const dialog = await runFacebookStepWithLeavePageRecovery(page, taskControl, "open post composer", () => resolveFacebookComposer(page));
@@ -543,7 +619,7 @@ async function runFacebookPostSequence(data) {
 
     if (!isFacebookPostCreateUrl(page)) {
         notifyStep("click-post-text");
-        await runFacebookStepWithLeavePageRecovery(page, taskControl, "click post text", () => clickFacebookPostText(page));
+        await runFacebookStepWithLeavePageRecovery(page, taskControl, "click post text", () => clickFacebookPostText(page, taskControl));
         await waitForFacebookStepCooldown(page, taskControl, "Post text cooldown");
     }
     const dialog = await runFacebookStepWithLeavePageRecovery(page, taskControl, "open post composer", () => resolveFacebookComposer(page));

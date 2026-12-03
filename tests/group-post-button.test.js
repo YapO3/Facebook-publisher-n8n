@@ -4,6 +4,7 @@ const {
   clickFirstAvailableButton,
   clickFacebookMoreOptions,
   clickFacebookNext,
+  clickFacebookPostText,
   clickGetWhatsAppMessagesBeforeVideoUpload,
   clickKeepEditingIfLeavePageDialog,
   containsVideoMedia,
@@ -147,6 +148,33 @@ test('home composer fallback opens More options before requiring Get WhatsApp me
 
   assert.deepEqual(result, { clicked: true, tag: 'more-options' });
   assert.deepEqual(events, ['more-options-click']);
+});
+
+test('Facebook home composer trigger retries until the Create post window is visible', async () => {
+  let clickAttempts = 0;
+  let composerOpen = false;
+  const dialog = {
+    filter() { return this; },
+    last() { return this; },
+    async count() { return composerOpen ? 1 : 0; },
+    async isVisible() { return composerOpen; },
+  };
+  const trigger = {
+    first() { return this; },
+    async count() { return 1; },
+    async isVisible() { return true; },
+    async click() {
+      clickAttempts += 1;
+      if (clickAttempts >= 3) composerOpen = true;
+    },
+  };
+  const page = {
+    locator(selector) { return selector.includes('[role="dialog"]') ? dialog : trigger; },
+    waitForTimeout() {},
+  };
+
+  assert.equal(await clickFacebookPostText(page, {}), true);
+  assert.equal(clickAttempts, 3);
 });
 
 test('home composer fallback reports a missing More options control instead of throwing undefined locator errors', async () => {
@@ -495,6 +523,7 @@ test('Facebook video upload flow continues through caption and Post', async () =
 
 test('home composer fallback fills caption, uploads video, clicks Next and never clicks Post', async () => {
   const events = [];
+  let composerOpen = false;
   const editor = {
     value: '',
     async count() { return 1; },
@@ -532,7 +561,8 @@ test('home composer fallback fills caption, uploads video, clicks Next and never
     async click() { events.push('post-click'); },
   };
   const dialog = {
-    async count() { return 1; },
+    filter() { return this; },
+    async count() { return composerOpen ? 1 : 0; },
     getByRole(_role, { name }) {
       return {
         last() {
@@ -562,12 +592,12 @@ test('home composer fallback fills caption, uploads video, clicks Next and never
     async count() { return 1; },
     first() { return this; },
     async isVisible() { return true; },
-    async click() { events.push('post-text-click'); },
+    async click() { events.push('post-text-click'); composerOpen = true; },
   };
   const page = {
     url() { return 'https://www.facebook.com/'; },
     locator(selector) {
-      if (selector.includes('[role="dialog"]')) return { last() { return dialog; } };
+      if (selector.includes('[role="dialog"]')) return { filter() { return this; }, last() { return dialog; } };
       return { first() { return postText; } };
     },
     async waitForTimeout() {},
