@@ -8593,3 +8593,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Live Facebook behavior with the current account's exact DOM remains unverified; no real Facebook publish was attempted.
 - Rollback steps: Revert the checkpoint commit or restore only the four listed files; no persistent data rollback is planned.
 - Related entries / follow-up: `LB-20261203-009`.
+
+## LB-20261203-011 — Start personal video posts from home composer
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 用户要求进入 Facebook 后必须先成功点击 `What's on your mind` 并确认 `Create post`，之后才输入 caption 和上传视频。
+- Feature ID / rule IDs: `publish.group`; `publish.group.upload-sequence`; `publish.group.post-create-routing`; `publish.group.home-composer-fallback`; `project.logbook`
+- Baseline / rollback point: Git commit `0e702ed162608eb8b69d8141e0a6a8836465c860` on `main`; origin is configured. Pre-task working-tree changes are unrelated `n8n/` paths and remain untouched.
+- Changed files/directories: `src/group-post.js`; `tests/group-post-button.test.js`; `CODE_RULES.md`; this Logbook.
+- Added or changed: Personal-profile video publishing now starts at the Facebook home feed, requires the scoped `What's on your mind` click and visible composer confirmation, then runs caption → video upload → Next.
+- Removed: None.
+- Keep: Group URL publishing, `/reels/create` rejection, Account Window routing, login/checkpoint safety, cancellation/pause, position-click fallback, caption read-back, Test Mode and final Post brake.
+- Remove candidates and conditions: None.
+- Data, database, API, compatibility, security and user-visible impact: No database, credentials, browser profile, uploads or API shape changes. A failed composer click must stop before any caption or media action.
+- Validation performed: `node --check src/group-post.js`; `node --check server.js`; `node --test tests/group-post-button.test.js` (22 passed); full `node --test tests/*.test.js` (175 passed); `git diff --check` passed. Regression coverage verifies personal video targets start at Facebook home and the existing home composer sequence requires modal confirmation before caption/video actions.
+- Not verified / Needs confirmation: Live Facebook execution with the current account remains unverified; no real Post was submitted by this change.
+- Rollback steps: Revert the checkpoint commit or restore only the four listed files; no persistent data rollback is planned.
+- Related entries / follow-up: `LB-20261203-010`.

@@ -1161,10 +1161,10 @@ Keep personal-profile media publishing on Facebook's `/post/create` composer and
 
 ### 必须保留
 
-- Personal-profile targets resolve to `https://www.facebook.com/post/create` before the composer is opened.
+- Personal-profile video targets resolve to `https://www.facebook.com/` and must open the home-feed composer first; non-video personal targets retain the direct `https://www.facebook.com/post/create` route.
 - When the current page is already `/post/create`, do not click the home-feed post trigger again.
 - Group targets retain their Group URL so the Group publishing context is not lost.
-- After direct personal-profile media upload, the current page must still be `/post/create`; otherwise stop with an explicit error. The documented home-composer fallback is the only exception and stops after `Next` before final `Post`.
+- After direct non-video personal-profile media upload, the current page must still be `/post/create`; otherwise stop with an explicit error. Personal video publishing uses the home composer, must click and confirm it before caption/media actions, and stops after `Next` before final `Post`.
 - Login, checkpoint, Account Window, cancellation, pause and media-upload safety checks remain active.
 
 ### 修改限制
@@ -1188,12 +1188,12 @@ Do not replace Group URLs with `/post/create`; doing so would lose the selected 
 
 ### 功能用途
 
-当个人主页的 `/post/create` 导航失败，或 Facebook 在该 URL 返回 `This content isn't available` 页面时，使用 Facebook 首页的标准 `What's on your mind` composer 继续视频准备流程。
+个人主页视频发布从 Facebook 首页的标准 `What's on your mind` composer 开始；如果旧路径 `/post/create` 导航失败或返回 `This content isn't available`，也使用同一套首页 composer 准备流程。
 
 ### 必须保留
 
 - 只对个人主页视频目标启用；Group URL 或非视频媒体不得静默改走首页 composer。
-- 回到 `https://www.facebook.com/` 后持续寻找并点击可见的 `What's on your mind` / `Write something` 入口；每次点击后必须确认可见的 Create post modal，未打开时继续在安全次数内重试，不能只点击一次就进入下一步。若可见入口的标准 locator click 被页面遮挡或命中不稳定，可只在该入口自己的 `boundingBox` 内使用 `page.mouse.click` 重试，禁止使用固定的浏览器窗口/屏幕坐标或任意 page-level 坐标。
+- 回到 `https://www.facebook.com/` 后必须持续寻找并点击可见的 `What's on your mind` / `Write something` 入口；每次点击后必须确认可见的 Create post modal，未打开时继续在安全次数内重试，不能只点击一次就进入 caption 或视频步骤。若可见入口的标准 locator click 被页面遮挡或命中不稳定，可只在该入口自己的 `boundingBox` 内使用 `page.mouse.click` 重试，禁止使用固定的浏览器窗口/屏幕坐标或任意 page-level 坐标。
 - 在 modal 的 `Add to your post` 区域点击 More options/See more，再点击 exact `Get WhatsApp messages` 控件；该控件在此 fallback 中找不到时必须失败，不得跳过。
 - 按 caption → video upload → `Next` 的顺序执行，并在进入 `Post settings` 后返回 `ready_to_post`；不得点击最终 `Post`。
 - 保留 Account Window、登录/checkpoint、cancel/pause、Leave Page recovery、caption read-back 和 media path validation。

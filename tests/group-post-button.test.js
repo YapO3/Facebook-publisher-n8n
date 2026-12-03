@@ -251,17 +251,18 @@ test('video media detection distinguishes video from image paths', async () => {
 
 test('personal profile publishing resolves to the Facebook post/create route', async () => {
   const personal = { groupUrl: 'https://www.facebook.com/', groupName: 'Personal profile' };
+  const personalVideo = { ...personal, images: ['video.mp4'] };
   const group = { groupUrl: 'https://www.facebook.com/groups/123', groupName: 'Example Group' };
 
   assert.equal(isPersonalFacebookTarget(personal), true);
   assert.equal(isPersonalFacebookTarget(group), false);
   assert.equal(resolveFacebookPublishTargetUrl(personal), 'https://www.facebook.com/post/create');
+  assert.equal(resolveFacebookPublishTargetUrl(personalVideo), 'https://www.facebook.com/');
   assert.equal(resolveFacebookPublishTargetUrl(group), group.groupUrl);
 });
 
-test('personal video falls back to Facebook home when post/create navigation fails', async () => {
+test('personal video starts at Facebook home and requires the home composer', async () => {
   const visited = [];
-  let attempts = 0;
   const emptyDialog = {
     async count() { return 0; },
     async isVisible() { return false; },
@@ -271,8 +272,6 @@ test('personal video falls back to Facebook home when post/create navigation fai
   const page = {
     async goto(url) {
       visited.push(url);
-      attempts += 1;
-      if (attempts === 1) throw new Error('post/create navigation failed');
     },
     locator() { return emptyDialog; },
     async waitForTimeout() {},
@@ -285,15 +284,13 @@ test('personal video falls back to Facebook home when post/create navigation fai
   );
 
   assert.deepEqual(visited, [
-    'https://www.facebook.com/post/create',
     'https://www.facebook.com/',
   ]);
   assert.equal(result.facebookHomeComposerFallback, true);
 });
 
-test('personal video falls back when post/create loads Facebook content-unavailable page', async () => {
+test('legacy post/create content-unavailable detection remains available', async () => {
   const visited = [];
-  let attempts = 0;
   const emptyDialog = {
     async count() { return 0; },
     async isVisible() { return false; },
@@ -301,17 +298,11 @@ test('personal video falls back when post/create loads Facebook content-unavaila
     last() { return this; },
   };
   const page = {
-    url() { return attempts === 1 ? 'https://www.facebook.com/post/create' : 'https://www.facebook.com/'; },
+    url() { return 'https://www.facebook.com/'; },
     async goto(url) {
       visited.push(url);
-      attempts += 1;
     },
-    locator(selector) {
-      if (selector === 'body') {
-        return { async innerText() { return attempts === 1 ? "This content isn't available at the moment" : 'Facebook home'; } };
-      }
-      return emptyDialog;
-    },
+    locator() { return emptyDialog; },
     async waitForTimeout() {},
   };
 
@@ -326,7 +317,6 @@ test('personal video falls back when post/create loads Facebook content-unavaila
     locator() { return { async innerText() { return "This content isn't available at the moment"; } }; },
   }), true);
   assert.deepEqual(visited, [
-    'https://www.facebook.com/post/create',
     'https://www.facebook.com/',
   ]);
   assert.equal(result.facebookHomeComposerFallback, true);

@@ -56,8 +56,10 @@ function isPersonalFacebookTarget(data) {
 }
 
 function resolveFacebookPublishTargetUrl(data) {
-    return isPersonalFacebookTarget(data)
-        ? FACEBOOK_POST_CREATE_URL
+    return isPersonalFacebookTarget(data) && containsVideoMedia(data?.images)
+        ? FACEBOOK_HOME_URL
+        : isPersonalFacebookTarget(data)
+            ? FACEBOOK_POST_CREATE_URL
         : String(data?.groupUrl || "").trim();
 }
 
@@ -473,6 +475,9 @@ async function navigateToFacebookPublishTarget(page, data, taskControl) {
                 timeout: 60000,
             }
         ));
+        if (canUseHomeComposerFallback && targetUrl === FACEBOOK_HOME_URL) {
+            return { targetUrl, facebookHomeComposerFallback: true };
+        }
         if (canUseHomeComposerFallback && await isFacebookPostCreateUnavailable(page)) {
             return openHomeComposerFallback("is unavailable");
         }
