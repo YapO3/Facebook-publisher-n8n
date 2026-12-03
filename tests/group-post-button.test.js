@@ -177,6 +177,37 @@ test('Facebook home composer trigger retries until the Create post window is vis
   assert.equal(clickAttempts, 3);
 });
 
+test('Facebook home composer can retry at the visible trigger position after locator click fails', async () => {
+  let composerOpen = false;
+  const clicks = [];
+  const trigger = {
+    first() { return this; },
+    async count() { return 1; },
+    async isVisible() { return true; },
+    async click() { throw new Error('intercepted by the composer surface'); },
+    async boundingBox() { return { x: 600, y: 130, width: 590, height: 50 }; },
+  };
+  const dialog = {
+    filter() { return this; },
+    last() { return this; },
+    async count() { return composerOpen ? 1 : 0; },
+    async isVisible() { return composerOpen; },
+  };
+  const page = {
+    locator(selector) { return selector.includes('[role="dialog"]') ? dialog : trigger; },
+    mouse: {
+      async click(x, y, options) {
+        clicks.push({ x, y, options });
+        composerOpen = true;
+      },
+    },
+    waitForTimeout() {},
+  };
+
+  assert.equal(await clickFacebookPostText(page, {}), true);
+  assert.deepEqual(clicks, [{ x: 1072, y: 155, options: { delay: 50 } }]);
+});
+
 test('home composer fallback reports a missing More options control instead of throwing undefined locator errors', async () => {
   const missingControl = {
     last() { return this; },

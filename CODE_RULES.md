@@ -1193,7 +1193,7 @@ Do not replace Group URLs with `/post/create`; doing so would lose the selected 
 ### 必须保留
 
 - 只对个人主页视频目标启用；Group URL 或非视频媒体不得静默改走首页 composer。
-- 回到 `https://www.facebook.com/` 后持续寻找并点击可见的 `What's on your mind` / `Write something` 入口；每次点击后必须确认可见的 Create post modal，未打开时继续在安全次数内重试，不能只点击一次就进入下一步。
+- 回到 `https://www.facebook.com/` 后持续寻找并点击可见的 `What's on your mind` / `Write something` 入口；每次点击后必须确认可见的 Create post modal，未打开时继续在安全次数内重试，不能只点击一次就进入下一步。若可见入口的标准 locator click 被页面遮挡或命中不稳定，可只在该入口自己的 `boundingBox` 内使用 `page.mouse.click` 重试，禁止使用固定的浏览器窗口/屏幕坐标或任意 page-level 坐标。
 - 在 modal 的 `Add to your post` 区域点击 More options/See more，再点击 exact `Get WhatsApp messages` 控件；该控件在此 fallback 中找不到时必须失败，不得跳过。
 - 按 caption → video upload → `Next` 的顺序执行，并在进入 `Post settings` 后返回 `ready_to_post`；不得点击最终 `Post`。
 - 保留 Account Window、登录/checkpoint、cancel/pause、Leave Page recovery、caption read-back 和 media path validation。

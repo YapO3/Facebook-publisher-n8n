@@ -8574,3 +8574,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: The complete live video upload flow remains pending; the final Post remains intentionally paused.
 - Rollback steps: Revert the checkpoint commit or restore only the four listed files; no persistent data rollback is expected.
 - Related entries / follow-up: `LB-20261203-008`.
+
+## LB-20261203-010 — Add scoped home-composer position click fallback
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 用户希望 Playwright 打开的 Facebook Window 可以点击截图中红箭头所指的 `What's on your mind` 位置。
+- Feature ID / rule IDs: `publish.group`; `publish.group.home-composer-fallback`; `project.logbook`
+- Baseline / rollback point: Git commit `5ce18ea187d530e02c213081cd0a134bea04351a` on `main`; origin is configured. Pre-task working-tree changes are unrelated `n8n/` paths and remain untouched.
+- Changed files/directories: `src/group-post.js`; `tests/group-post-button.test.js`; `CODE_RULES.md`; this Logbook.
+- Added or changed: Added selector-first clicking with a fallback mouse click inside the visible composer trigger's own bounding box, followed by the existing Create post modal confirmation.
+- Removed: None.
+- Keep: Existing bounded retries, cancellation/pause checks, Account Window routing, login/checkpoint safety, home-fallback scope, caption/upload/Next order and final Post brake.
+- Remove candidates and conditions: None.
+- Data, database, API, compatibility, security and user-visible impact: No database, credentials, browser profile, uploads or API shape changes. The fallback must not use fixed browser-window/screen coordinates or arbitrary page-level coordinates.
+- Validation performed: `node --check src/group-post.js`; `node --check server.js`; `node --test tests/group-post-button.test.js` (22 passed); full `node --test tests/*.test.js` (175 passed); `git diff --check` passed. Mock flow verified locator-first behavior, bounding-box position fallback and visible composer confirmation.
+- Not verified / Needs confirmation: Live Facebook behavior with the current account's exact DOM remains unverified; no real Facebook publish was attempted.
+- Rollback steps: Revert the checkpoint commit or restore only the four listed files; no persistent data rollback is planned.
+- Related entries / follow-up: `LB-20261203-009`.

@@ -13,6 +13,8 @@ const FACEBOOK_STEP_COOLDOWN_MS = 1000;
 const FACEBOOK_COMPOSER_TRIGGER_MAX_ATTEMPTS = 15;
 const FACEBOOK_COMPOSER_TRIGGER_RETRY_DELAY_MS = 500;
 const FACEBOOK_COMPOSER_OPEN_WAIT_MS = 1500;
+const FACEBOOK_COMPOSER_POSITION_CLICK_X_RATIO = 0.8;
+const FACEBOOK_COMPOSER_POSITION_CLICK_Y_RATIO = 0.5;
 const FACEBOOK_CAPTION_EDITOR_SELECTORS = [
     '[aria-label*="Describe your reel" i]:visible',
     '[placeholder*="Describe your reel" i]:visible',
@@ -395,6 +397,22 @@ function getFacebookPostTextCandidates(page) {
     return candidates;
 }
 
+async function clickFacebookPostTextAtCandidatePosition(page, candidate) {
+    if (typeof candidate?.boundingBox !== "function" || typeof page?.mouse?.click !== "function") {
+        return false;
+    }
+    const box = await candidate.boundingBox().catch(() => null);
+    if (!box || !Number.isFinite(box.x) || !Number.isFinite(box.y) ||
+        !Number.isFinite(box.width) || !Number.isFinite(box.height) ||
+        box.width <= 0 || box.height <= 0) {
+        return false;
+    }
+    const x = box.x + box.width * FACEBOOK_COMPOSER_POSITION_CLICK_X_RATIO;
+    const y = box.y + box.height * FACEBOOK_COMPOSER_POSITION_CLICK_Y_RATIO;
+    await page.mouse.click(x, y, { delay: 50 });
+    return true;
+}
+
 async function clickFacebookPostText(page, taskControl) {
     let lastClickError = null;
     for (let attempt = 1; attempt <= FACEBOOK_COMPOSER_TRIGGER_MAX_ATTEMPTS; attempt += 1) {
@@ -408,7 +426,12 @@ async function clickFacebookPostText(page, taskControl) {
             try {
                 if (await candidate.count().catch(() => 0) === 0) continue;
                 if (typeof candidate.isVisible === "function" && !(await candidate.isVisible().catch(() => false))) continue;
-                await candidate.click({ timeout: 5000 });
+                try {
+                    await candidate.click({ timeout: 5000 });
+                } catch (error) {
+                    const positionClicked = await clickFacebookPostTextAtCandidatePosition(page, candidate).catch(() => false);
+                    if (!positionClicked) throw error;
+                }
                 clicked = true;
                 break;
             } catch (error) {
