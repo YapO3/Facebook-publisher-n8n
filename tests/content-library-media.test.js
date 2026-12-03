@@ -110,11 +110,13 @@ test('AI Social exposes a safe Google Maps link template manager', () => {
   assert.doesNotMatch(script, /N8N_CAPTION_WEBHOOK_SECRET/);
 });
 
-test('AI Social manages Actors in MySQL and resolves the selected WhatsApp link server-side', () => {
+test('AI Social manages Actors in MySQL and resolves the selected contact server-side', () => {
   assert.doesNotMatch(html, /id="captionActorTableBody"|id="captionActorName"|id="captionActorFacePanel"/);
   assert.match(tiktokHtml, /id="captionActorTableBody"/);
   assert.match(tiktokHtml, /id="captionActorEditName"/);
   assert.match(tiktokHtml, /id="captionActorEditWhatsAppUrl"/);
+  assert.match(tiktokHtml, /data-tiktok-text="actorContact"[^>]*>Contact information/);
+  assert.match(tiktokHtml, /captionActorEditWhatsAppUrl[^>]*type="text"[^>]*placeholder="Phone number, WhatsApp link, or other contact details"/);
   assert.match(script, /cl-split-button__main/);
   assert.match(script, /cl-split-button__toggle/);
   assert.match(script, /cl-split-menu/);
@@ -175,11 +177,12 @@ test('AI Social manages a tag dictionary and sends it for upper-tag selection', 
   assert.match(mysql, /await createCaptionTagTable\(\)/);
 });
 
-test('AI Social keeps same-link Actor generation valid and places Actor below the video', () => {
+test('AI Social keeps Actor contact generation valid and places Actor below the video', () => {
   assert.match(server, /const actorName = normalizeCaptionActorName\(actor\.name\)/);
-  assert.match(server, /const whatsappLine = \/\(\\bWAN-\\s\*\)https\?:\\\/\\\/\[\^\\s\]\+\/i;/);
+  assert.match(server, /const whatsappLine = \/\(\\bWAN-\\s\*\)\[\^\\r\\n\]\+\/i;/);
+  assert.match(server, /function normalizeCaptionActorContact\(value\)/);
   assert.match(server, /template\.body\.includes\('\{\{actor_contact\}\}'\)/);
-  assert.match(server, /template\.body\.replace\(whatsappLine, `\$\{actorName\}- \$\{whatsappUrl\}`\)/);
+  assert.match(server, /template\.body\.replace\(whatsappLine, `\$\{actorName\} - \$\{contact\}`\)/);
   assert.match(html, /id="socialThumbs"[\s\S]*?class="cl-social-options"[\s\S]*?class="cl-content-label cl-social-caption-field"/);
 });
 

@@ -289,6 +289,8 @@ test('Recognized actor contact replacement removes the WAN label and never keeps
   )[0].json;
   const matched = run({ status: 'matched', actorName: 'NAUFAL', actorWhatsApp: 'https://wa.me/6011' }).caption;
   assert.match(matched, /📞 NAUFAL - https:\/\/wa\.me\/6011/);
+  const phoneMatched = run({ status: 'matched', actorName: 'NAUFAL', actorWhatsApp: '011-1670 8816' }).caption;
+  assert.match(phoneMatched, /📞 NAUFAL - 011-1670 8816/);
   assert.doesNotMatch(matched, /WAN-\s+NAUFAL/);
   assert.doesNotMatch(run({ status: 'unknown', actorName: '', actorWhatsApp: '' }).caption, /default/);
   assert.match(run({ status: 'unknown', actorName: '', actorWhatsApp: '' }).caption, /PM kami/);

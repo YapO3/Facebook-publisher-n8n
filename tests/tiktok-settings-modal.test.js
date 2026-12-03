@@ -29,6 +29,8 @@ test('TikTok settings page owns the configurable caption surface', () => {
     'captionActorAddFaceButton', 'captionActorSaveButton', 'captionTagList', 'tiktokTestVideoInput', 'tiktokTestTranscriptPreview',
     'tiktokTestCaptionPreview',
   ]) assert.match(modal, new RegExp(`id="${id}"`));
+  assert.match(modal, /data-tiktok-text="actorUrl">Contact/);
+  assert.match(modal, /id="captionActorEditWhatsAppUrl"[^>]*type="text"/);
   assert.match(modal, /<div id="tiktokCaptionSettingsForm"/);
   assert.match(modal, /id="facebookAccountSetupSurface"/);
   assert.match(accountSetupPartial, /^<div id="accountSetupSurface">/);

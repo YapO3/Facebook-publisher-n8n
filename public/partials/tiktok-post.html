@@ -53,8 +53,8 @@
        <div class="tiktok-settings-section" id="tiktokSettingsPanelActors" role="tabpanel" aria-labelledby="tiktokSettingsTabActors" data-tiktok-settings-panel="actors" hidden>
          <div class="tiktok-settings-section-body">
            <div class="tiktok-settings-managed-block cl-actor-settings-block">
-             <div class="cl-section-heading"><div><div class="cl-field-label"><span data-tiktok-text="actorList">Actors</span><small data-tiktok-text="actorHelp">Each Actor supplies the WhatsApp link used during generation.</small></div></div><button type="button" class="cl-button cl-button-outline" id="addCaptionActorButton">Add actor</button></div>
-             <div class="cl-table-scroll"><table class="cl-actor-table"><thead><tr><th>Name</th><th>URL</th><th>Face</th><th class="cl-actions-col">Actions</th></tr></thead><tbody id="captionActorTableBody"></tbody></table></div>
+             <div class="cl-section-heading"><div><div class="cl-field-label"><span data-tiktok-text="actorList">Actors</span><small data-tiktok-text="actorHelp">Each Actor supplies the contact information used during generation.</small></div></div><button type="button" class="cl-button cl-button-outline" id="addCaptionActorButton">Add actor</button></div>
+             <div class="cl-table-scroll"><table class="cl-actor-table"><thead><tr><th>Name</th><th><span data-tiktok-text="actorUrl">Contact</span></th><th>Face</th><th class="cl-actions-col">Actions</th></tr></thead><tbody id="captionActorTableBody"></tbody></table></div>
              <p class="cl-template-empty" id="captionActorEmpty">No actors saved yet.</p>
            </div>
          </div>
@@ -99,7 +99,7 @@
   <div class="cl-modal cl-actor-edit-modal">
     <div class="cl-modal-header"><div><h2 id="captionActorEditTitle">Add actor</h2><p id="captionActorEditMeta">Configure the actor used by caption generation.</p></div><button type="button" class="cl-modal-close" id="captionActorEditCloseButton" aria-label="Close">×</button></div>
     <form id="captionActorEditForm">
-      <div class="cl-form-grid"><label class="tiktok-settings-field" for="captionActorEditName">Actor name<input class="cl-input" id="captionActorEditName" maxlength="100" required></label><label class="tiktok-settings-field" for="captionActorEditWhatsAppUrl">URL<input class="cl-input" id="captionActorEditWhatsAppUrl" maxlength="2048" type="url" placeholder="https://wa.me/601..." required></label></div>
+      <div class="cl-form-grid"><label class="tiktok-settings-field" for="captionActorEditName">Actor name<input class="cl-input" id="captionActorEditName" maxlength="100" required></label><label class="tiktok-settings-field" for="captionActorEditWhatsAppUrl"><span data-tiktok-text="actorContact">Contact information</span><input class="cl-input" id="captionActorEditWhatsAppUrl" maxlength="2048" type="text" placeholder="Phone number, WhatsApp link, or other contact details" required></label></div>
       <div class="cl-image-section"><div class="cl-field-label"><span>Face photos</span><small id="captionActorEditFaceStatus">Save the actor before adding face photos.</small></div><input class="cl-file-input" id="captionActorEditFaceInput" type="file" accept="image/png,image/jpeg,image/webp" multiple><button type="button" class="cl-button cl-button-outline" id="captionActorAddFaceButton" disabled>Add face photos</button><div class="cl-template-face-list" id="captionActorEditFaceList"></div></div>
       <div class="cl-modal-footer"><button type="button" class="cl-button cl-button-ghost" id="captionActorEditCancelButton">Cancel</button><button type="submit" class="cl-button cl-button-primary" id="captionActorSaveButton">Save actor</button></div>
     </form>

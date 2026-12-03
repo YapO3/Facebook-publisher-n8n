@@ -728,15 +728,10 @@ function normalizeCaptionActorName(value) {
   return name;
 }
 
-function normalizeCaptionActorWhatsAppUrl(value) {
-  const url = String(value || '').trim();
-  if (!url || url.length > MAX_CAPTION_TEMPLATE_URL_LENGTH || /[\r\n]/.test(url)) throw new Error('WhatsApp link is required and must be 2048 characters or fewer.');
-  let parsed;
-  try { parsed = new URL(url); } catch (_) { throw new Error('WhatsApp link must be a valid URL.'); }
-  if (parsed.protocol !== 'https:' || !['wa.me', 'www.wa.me'].includes(parsed.hostname.toLowerCase()) || parsed.pathname === '/') {
-    throw new Error('WhatsApp link must use an https://wa.me/... URL.');
-  }
-  return url;
+function normalizeCaptionActorContact(value) {
+  const contact = String(value || '').trim();
+  if (!contact || contact.length > MAX_CAPTION_TEMPLATE_URL_LENGTH || /[\r\n]/.test(contact)) throw new Error('Contact information is required and must be 2048 characters or fewer.');
+  return contact;
 }
 
 // [RULE: ai-caption.face-recognition]
@@ -766,12 +761,12 @@ function normalizeCaptionTag(value) {
 
 function captionTemplateForActor(template, actor) {
   const actorName = normalizeCaptionActorName(actor.name);
-  const whatsappUrl = normalizeCaptionActorWhatsAppUrl(actor.whatsappUrl);
-  const whatsappLine = /(\bWAN-\s*)https?:\/\/[^\s]+/i;
+  const contact = normalizeCaptionActorContact(actor.whatsappUrl);
+  const whatsappLine = /(\bWAN-\s*)[^\r\n]+/i;
   const body = template.body.includes('{{actor_contact}}')
-    ? template.body.replace(/\{\{actor_contact\}\}/g, `WAN- ${actorName}- ${whatsappUrl}`)
+    ? template.body.replace(/\{\{actor_contact\}\}/g, `WAN- ${actorName} - ${contact}`)
     : whatsappLine.test(template.body)
-      ? template.body.replace(whatsappLine, `${actorName}- ${whatsappUrl}`)
+      ? template.body.replace(whatsappLine, `${actorName} - ${contact}`)
       : template.body;
   return { ...template, body, actorId: actor.id, actorName: actor.name };
 }
@@ -865,7 +860,7 @@ app.post('/api/caption-actors', async (req, res) => {
     const actor = await mysqlLocalStore.saveCaptionActor({
       id: req.body?.id,
       name: normalizeCaptionActorName(req.body?.name),
-      whatsappUrl: normalizeCaptionActorWhatsAppUrl(req.body?.whatsappUrl),
+      whatsappUrl: normalizeCaptionActorContact(req.body?.whatsappUrl),
     });
     if (!actor) return res.status(404).json({ success: false, error: 'Caption actor was not found' });
     res.json({ success: true, actor });
@@ -1110,9 +1105,11 @@ async function generateAiCaption(input = {}) {
       ...(result.actorMatch.reason ? { reason: String(result.actorMatch.reason).trim() } : {}),
     }
     : undefined;
-  const actorContact = actorMatch?.status === 'matched' && actorMatch.actorName && result.actorMatch.actorWhatsApp
-    ? `${actorMatch.actorName} - ${String(result.actorMatch.actorWhatsApp).trim()}`
-    : 'PM kami untuk maklumat lanjut.';
+  const actorContact = actor
+    ? `${normalizeCaptionActorName(actor.name)} - ${normalizeCaptionActorContact(actor.whatsappUrl)}`
+    : actorMatch?.status === 'matched' && actorMatch.actorName && result.actorMatch.actorWhatsApp
+      ? `${actorMatch.actorName} - ${normalizeCaptionActorContact(result.actorMatch.actorWhatsApp)}`
+      : 'PM kami untuk maklumat lanjut.';
   // [RULE: ai-caption.tag-tree]
   const selectedTags = Array.isArray(result.tags) ? result.tags : [];
   const expandedTags = expandCaptionTagAncestors(selectedTags, tagDictionary, tagTree);

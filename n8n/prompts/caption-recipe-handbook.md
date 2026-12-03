@@ -13,7 +13,7 @@ The Publisher keeps these rules outside the editable Recipe:
 - The caption must not invent price, stock, loan approval, warranty, promotion, performance, delivery, contact or address facts that are not supported by the workflow evidence or fixed template data.
 - Tags are restricted to the approved dictionary and transcript/OCR-supported evidence.
 - Keep the three fixed bottom hashtags exactly: `#RHMOTO`, `#rhmotoripoh` and `#rhmotortuaran`.
-- Actor contact values are selected and validated by the Publisher. Never invent a phone number or WhatsApp URL.
+- Actor contact values are selected and validated by the Publisher. Never invent a phone number, link or other contact information.
 - Never paste API keys, passwords, tokens, cookies or browser-profile data into a Recipe.
 
 ## Required Recipe format

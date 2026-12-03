@@ -2397,7 +2397,7 @@ Expose the existing Social Post Add Schedule flow from the right side of the Sch
 - On `tiktok-settings.html`, `Back to Schedule Post` is shown in the upper-left above the settings card. The settings page has no bottom Back, Test configuration or Save settings button row.
 - On the Publish tab, the active `tiktok-chrome` Profile Window exposes a visible `Open Profile Window` action. It must read safe status from `GET /social-windows` and reuse `POST /social-windows/open` or `POST /social-windows/focus`; it must not expose profile paths, credentials, cookies or tokens.
 - TikTok settings use debounced automatic saving through the existing `POST /settings/tiktok-post` contract. Automatic saving preserves the existing validation and payload, does not close the page, and excludes tag search input and test file input from save triggers.
-- Actor and Tag management are separate settings tabs. Actors render as a table with Name, URL, numeric face count and an Edit/Delete split button; the main table must not render face photos. Add/Edit opens the Actor editor modal, which reuses the existing Actor and face APIs, supports multiple face-photo uploads and deletion, and keeps face photos inside the editor only. Tags render as centered bubbles below a single Add tag bar; the same input filters bubbles by matching tag text while typing, and clicking Add tag still creates a tag and restores the full list. Each bubble reserves space for its delete control, shows the red circular `×` only on hover/focus, and uses the existing tag API.
+- Actor and Tag management are separate settings tabs. Actors render as a table with Name, Contact, numeric face count and an Edit/Delete split button; the main table must not render face photos. Add/Edit opens the Actor editor modal, which reuses the existing Actor and face APIs, supports multiple face-photo uploads and deletion, and keeps face photos inside the editor only. The Actor contact field accepts phone numbers, links or other bounded contact text; URL values may remain clickable, while other values render as escaped text. Tags render as centered bubbles below a single Add tag bar; the same input filters bubbles by matching tag text while typing, and clicking Add tag still creates a tag and restores the full list. Each bubble reserves space for its delete control, shows the red circular `×` only on hover/focus, and uses the existing tag API.
 - Auto-Actor recognition, face-recognition max frames and face-recognition threshold are server-managed profile values and are not rendered as editable controls on this page. Saving the page must preserve the existing values when those controls are absent.
 - Textareas inside hidden settings tabs must be remeasured after the active panel changes so the Caption Recipe remains readable and is not clipped to one line.
 - Actor actions must render a visible `Edit` main button with a separate arrow toggle; `Delete` must be available only inside the opened arrow menu, while the existing delete confirmation and API behavior remain unchanged.
@@ -2414,7 +2414,7 @@ Expose the existing Social Post Add Schedule flow from the right side of the Sch
 - Run `node --check public/js/tiktok-post.js`, `node --check public/js/shell-router.js` and `node --test tests/schedule-calendar.test.js`.
 - Verify Schedule Post header only shows Settings and it navigates to `tiktok-settings.html`, where fixed time, switch and timeout fields are visible in a normal scrollable page surface.
 - Verify `Back to Schedule Post` is in the upper-left, the three bottom buttons are absent, and changing a settings field shows automatic saving without closing the page.
-- Verify the Actor and Tags tabs are separate; the Actor table shows Name, URL, face count and Edit/Delete split actions; the Actor editor modal loads the selected Actor, supports multiple face-photo selection and deletion; and the three server-managed face-recognition controls are absent from the page.
+- Verify the Actor and Tags tabs are separate; the Actor table shows Name, Contact, face count and Edit/Delete split actions; the Actor editor modal loads the selected Actor, accepts a phone number and a URL as contact values, supports multiple face-photo selection and deletion; and the three server-managed face-recognition controls are absent from the page.
 - Verify the Caption Recipe textarea recalculates its height after the Prompt tab becomes active and keeps multi-line content visible; verify handbook view and copy actions expose no secrets.
 - Verify each Actor row visibly shows `Edit` and an arrow button, and clicking the arrow opens a menu containing `Delete`; do not trigger Delete during UI verification.
 - Verify each Actor face photo shows a red circular `×` delete control with an accessible label; do not confirm a real face deletion during UI verification.
@@ -4768,7 +4768,7 @@ Allow the Content Library to create a Social Draft from one video, return a sepa
 - After a video is selected, generate the caption from the single fixed Markdown template; do not show a template selector or require template metadata in the browser.
 - The AI Social panel may provide `Manage template` as a navigation entry to `tiktok-settings.html`; the Content Library must not host a second template editor. The TikTok settings page owns the editable template profile, while the browser must not receive the template directory path.
 - Show a `Generate caption` button only in the new AI Social creation modal; remove it when an existing social record is opened for editing. Reuse `generateSocialCaption` for the creation flow and disable the button while the request is running.
-- Content Library manual generation requires one saved Actor; its selected Actor ID is sent to the server and the browser must not be trusted for the WhatsApp URL. TikTok Add Post may omit `actorId`; n8n performs face matching and returns an `actorMatch` summary. Save that summary with the Social Draft so the recognition result remains inspectable.
+- Content Library manual generation requires one saved Actor; its selected Actor ID is sent to the server and the browser must not be trusted for the Actor contact value. TikTok Add Post may omit `actorId`; n8n performs face matching and returns an `actorMatch` summary. Save that summary with the Social Draft so the recognition result remains inspectable.
 - Replace the `Create with AI` heading with a required user-entered title field; do not generate timestamp titles. Save `mode: social`, `extra.aiGenerated` and the generated `extra.script` through the existing Draft API; the caption remains the Draft `message`, while MySQL mirrors it in `AiSocialContent`. Scheduling is a separate action outside this Content Library modal.
 - Reopening a new AI Social modal clears the title field; the user must enter the title text. Editing an existing record still uses that record's own title.
 - Store the selected video under `uploads/video/` and persist its relative path in the Draft and `AiSocialContent` records.
@@ -4783,22 +4783,22 @@ Allow the Content Library to create a Social Draft from one video, return a sepa
 
 ### Purpose
 
-Persist the Actor label and WhatsApp link used by AI Social caption generation.
+Persist the Actor label and contact information used by AI Social caption generation.
 
 ### Must preserve
 
 - MySQL `CaptionActor` is the durable source for the Actor list in local MySQL mode; Draft sync must not delete or rebuild this table.
-- The browser may manage only Actor name and link through `/api/caption-actors`; the server validates the name and an `https://wa.me/...` URL and resolves `actorId` before calling n8n.
-- The n8n request receives a request-scoped template body with the selected Actor name and WhatsApp URL; new output is `Actor Name - WhatsApp URL` without the `WAN-` label, while the Markdown template file is never mutated by Actor selection.
-- An Actor URL may equal the existing template URL; replacement validity is determined by whether the optional placeholder or legacy `WAN-` line matched, not by whether the final body text changed.
+- The browser may manage only Actor name and contact information through `/api/caption-actors`; the server validates the name and a non-empty contact value without line breaks, bounded to 2048 characters, then resolves `actorId` before calling n8n.
+- The n8n request receives a request-scoped template body with the selected Actor name and contact information; new output is `Actor Name - contact` without the `WAN-` label, while the Markdown template file is never mutated by Actor selection.
+- An Actor contact may be a URL, phone number or other bounded contact text. Replacement validity is determined by whether the optional placeholder or legacy `WAN-` line matched, not by whether the final body text changed.
 - Actor CRUD errors must not expose database credentials, webhook secrets or template file paths.
 
 ### Validation
 
 - Initialize the MySQL table, add/edit/delete an Actor and read the rows back.
-- Reject missing/oversized names, non-HTTPS WhatsApp URLs, unknown Actor IDs and generation requests without an Actor.
-- Verify the selected Actor name and URL render without a `WAN-` prefix in the n8n request while the persisted Markdown file remains unchanged; legacy `WAN-` lines remain matchable.
-- Verify the same-link Actor case remains valid and reaches n8n instead of being reported as a missing WhatsApp link.
+- Reject missing/oversized names, empty/oversized or line-broken contact values, unknown Actor IDs and generation requests without an Actor.
+- Verify the selected Actor name and phone number or link render without a `WAN-` prefix in the n8n request while the persisted Markdown file remains unchanged; legacy `WAN-` lines remain matchable.
+- Verify the same-contact Actor case remains valid and reaches n8n instead of being reported as a missing contact value.
 
 ## [RULE: ai-caption.face-recognition]
 
@@ -4813,7 +4813,7 @@ Store local Actor reference photos and use the free local OpenCV YuNet + SFace r
 - The recognizer samples at most 12 video frames, chooses the largest clear face per frame, compares YuNet/SFace embeddings against all reference images, and returns a fixed `matched`, `unknown` or `error` JSON contract. Matching requires at least two valid frames, at least 60% winner share and the configured cosine threshold; uncertain/multiple/low-confidence/no-face cases are `unknown`.
 - Face recognition runs locally through n8n `Execute Command`; no video embedding or face image is sent to Gemini, and no secrets are embedded in workflow commands or JSON.
 - The normal `start.bat` path must start n8n through `n8n/start-n8n.ps1` so the active webhook process has the restricted `n8n/temp/local-subtitles` file-access allowlist required by `Write Video For Face Recognition`; do not run this workflow against a generic n8n process.
-- A matched Actor may replace the optional `{{actor_contact}}` placeholder or the legacy template `WAN-` contact line. New matched output is `Actor Name - WhatsApp URL` without `WAN-`. Unknown/error results must keep the caption usable but replace an included contact placeholder/line with generic contact text and never use an unrelated Actor URL; if the Recipe omits the placeholder, no Actor contact block is added.
+- A matched Actor may replace the optional `{{actor_contact}}` placeholder or the legacy template `WAN-` contact line. New matched output is `Actor Name - contact information` without `WAN-`, including phone numbers. Unknown/error results must keep the caption usable but replace an included contact placeholder/line with generic contact text and never use an unrelated Actor contact; if the Recipe omits the placeholder, no Actor contact block is added.
 - TikTok Add Post stores the returned `actorMatch` summary in Draft `extra`; existing `AiSocialContent.metadata` mirrors the same summary through the existing Draft-to-MySQL sync. Content Library manual Actor selection remains unchanged.
 
 ### Validation
@@ -4951,7 +4951,7 @@ Load fixed caption formulas from the dedicated Markdown template directory and r
 - Verify valid Caption Recipes compile into the existing prompt/template fields, unknown variables are rejected, `{{opening}}` renders, optional `{{tags}}` and `{{actor_contact}}` are omitted when absent, and the three fixed hashtags remain unchanged.
 - Verify the template API does not expose the full Markdown body or template path, invalid URLs are rejected, and a saved Google Maps URL appears in the next rendered caption without changing other fixed blocks.
 - Verify the n8n AI node receives text/template context only and has no credential secret in the workflow JSON.
-- Verify the request-scoped Actor WhatsApp URL changes only the included `{{actor_contact}}`/legacy `WAN-` line, renders the matched name without a `WAN-` prefix and does not alter the fixed template file; verify the read-only handbook endpoint returns no paths or secrets.
+- Verify the request-scoped Actor contact value changes only the included `{{actor_contact}}`/legacy `WAN-` line, renders the matched name and phone number or link without a `WAN-` prefix and does not alter the fixed template file; verify the read-only handbook endpoint returns no paths or secrets.
 - Verify dictionary tags are used only in the upper `{{tags}}` block and the three literal bottom hashtags remain unchanged.
 
 ## [RULE: ui.caption-tags-demo]

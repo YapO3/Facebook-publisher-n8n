@@ -362,8 +362,6 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Validation performed: Read-only source/target schema checks; source `web_rh_motor_ver3.models` had 140 rows; target had 35 tags with no duplicate groups; backup contained 35 rows; transaction inserted 144 tags from 156 unique normalized candidates and skipped 12 existing values; final target count is 179; read-back confirmed all inserted tags exist, all inserted tags are lowercase, there are no case-insensitive duplicate groups, source row count remains 140, and `GET /api/caption-tags` returned HTTP 200 with 179 tags including `#lc135fiv8`, `#lc135fiv9`, `#gobi250` and `#v13r`.
 - Not verified / Needs confirmation: No live caption-generation request or TikTok publication was performed using the expanded dictionary.
 - Rollback steps: Use `backups/LB-20261118-026-before/caption-tags-before.json` to identify the 144 inserted rows and delete only those rows by ID/tag, or restore the table from that backup with project downtime if required; no source database changes.
-- Related entries / follow-up: None.
-
 ## LB-20261117-031 — Dispatch Retry Post now immediately
 
 - Date/time: 2026-11-17 17:25 Asia/Kuala_Lumpur
@@ -8367,3 +8365,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Real tag editing/deletion from the browser and Facebook publishing were not performed; no other application records were migrated.
 - Rollback steps: Stop the app, remove only rows from target `CaptionTagConnection`, `CaptionTagTree` and `CaptionTag` in dependency order, then re-read target counts; source database remains unchanged.
 - Related entries / follow-up: `LB-20261203-001`; `LB-20261203-002`.
+
+## LB-20261203-001 — Allow Actor contact information beyond URLs
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Allow the Actor contact field to accept phone numbers and other contact information, then return that value in generated captions instead of requiring a WhatsApp URL.
+- Feature ID / rule IDs: `ai-caption.actors`, `ai-caption.face-recognition`; `POST /api/caption-actors`; Actor editor and caption contact rendering.
+- Baseline / rollback point: `main` working tree before this checkpoint; pre-task unrelated changes remain in `n8n/` and are not part of this change.
+- Changed files/directories: Actor settings markup and controller, Content Library modal copy, server contact validation/rendering, n8n caption contact replacement, tests, `CODE_RULES.md`.
+- Added or changed: Renamed the visible field to Contact information, accepted non-empty safe contact text, preserved legacy URL compatibility and clickability, rendered phone-number contacts as text, and covered phone-number caption output.
+- Removed: None planned.
+- Keep: Existing `CaptionActor` storage column/API field compatibility, Actor ID resolution, face recognition, template placeholder behavior, and URL clickability for URL values.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: Existing stored URLs remain valid. New contact values are bounded and reject line breaks; no credentials or secrets are involved.
+- Validation performed: `node --check server.js`; `node --check public/js/tiktok-post.js`; `node --check public/js/content-library.js`; `node --test tests/*.test.js` (163 passed); targeted Actor/content tests (31 passed); n8n workflow tests (17 passed); workflow JSON parse; read-only browser check of the Actor tab and Add actor modal.
+- Not verified / Needs confirmation: No real Actor was saved and no caption was published. Pre-existing unrelated `n8n/` working-tree changes were kept out of this checkpoint. Commit and remote push pending.
+- Rollback steps: Restore baseline commit `1595844692eab58fd30ccc5694ccfed22814c9f9` for this checkpoint's files, preserving the unrelated pre-task working-tree changes separately; no database migration or user data deletion is planned.
+- Related entries / follow-up: None.
