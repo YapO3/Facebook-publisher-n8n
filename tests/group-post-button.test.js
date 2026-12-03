@@ -715,12 +715,12 @@ function createScheduledHomePage({ finalAction = 'post' } = {}) {
     async isEnabled() { return settingsOpen; },
     async click() { events.push('settings-post-click'); },
   };
-  const moreOptionsButton = {
+  const addToPostContainer = {
     last() { return this; },
     async count() { return composerOpen && !addToPostMenuOpen ? 1 : 0; },
     async isVisible() { return composerOpen && !addToPostMenuOpen; },
     async isEnabled() { return composerOpen && !addToPostMenuOpen; },
-    async click() { events.push('more-options-click'); addToPostMenuOpen = true; },
+    async click() { events.push('add-to-post-click'); addToPostMenuOpen = true; },
   };
   const whatsappButton = {
     first() { return this; },
@@ -735,13 +735,13 @@ function createScheduledHomePage({ finalAction = 'post' } = {}) {
     getByRole(_role, { name }) {
       if (name instanceof RegExp && name.test('Post')) return postButton;
       if (name instanceof RegExp && name.test('Next')) return nextButton;
-      if (name instanceof RegExp && name.test('More')) return moreOptionsButton;
       if (name instanceof RegExp && name.test('Get WhatsApp messages')) return whatsappButton;
       return { last() { return { async count() { return 0; } }; } };
     },
     locator(selector) {
       if (selector === 'input[type="file"]') return { last() { return fileInput; } };
       if (selector.includes('Get WhatsApp messages')) return { first() { return whatsappButton; } };
+      if (selector === '[aria-label="Add to your post"]') return { last() { return addToPostContainer; } };
       return editor;
     },
   };
@@ -808,9 +808,9 @@ test('scheduled Facebook video clicks WhatsApp option before the real Post contr
   assert.equal(result.status, 'posted');
   assert.deepEqual(events.filter(value => [
     'post-text-click', 'caption-editor-click', 'caption-fill', 'upload-file-input',
-    'post-click', 'more-options-click', 'get-whatsapp-click', 'next-click', 'settings-post-click',
+    'post-click', 'add-to-post-click', 'get-whatsapp-click', 'next-click', 'settings-post-click',
   ].includes(value)), [
-    'post-text-click', 'more-options-click', 'get-whatsapp-click',
+    'post-text-click', 'add-to-post-click', 'get-whatsapp-click',
     'caption-editor-click', 'caption-fill', 'upload-file-input', 'post-click',
   ]);
   assert.equal(events.includes('next-click'), false);
@@ -831,9 +831,9 @@ test('scheduled Facebook Home flow clicks Next and then Post in Post settings', 
   assert.equal(result.finalAction, 'next-post');
   assert.deepEqual(events.filter(value => [
     'post-text-click', 'caption-editor-click', 'caption-fill', 'upload-file-input',
-    'more-options-click', 'get-whatsapp-click', 'next-click', 'settings-post-click',
+    'add-to-post-click', 'get-whatsapp-click', 'next-click', 'settings-post-click',
   ].includes(value)), [
-    'post-text-click', 'more-options-click', 'get-whatsapp-click',
+    'post-text-click', 'add-to-post-click', 'get-whatsapp-click',
     'caption-editor-click', 'caption-fill', 'upload-file-input', 'next-click', 'settings-post-click',
   ]);
   assert.equal(events.includes('post-click'), false);

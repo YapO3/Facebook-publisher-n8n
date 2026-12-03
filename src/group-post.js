@@ -287,6 +287,24 @@ async function clickFacebookMoreOptions(dialog, page, taskControl) {
     return { clicked: true, tag: clicked };
 }
 
+// [RULE: publish.schedule.facebook-home]
+async function clickFacebookAddToYourPost(dialog, page, taskControl) {
+    const controls = [];
+    if (typeof dialog?.locator === "function") {
+        const container = dialog.locator('[aria-label="Add to your post"]');
+        if (typeof container?.last === "function") controls.push(container.last());
+    }
+    const clicked = await clickFirstAvailableButton(
+        controls.map(loc => ({ loc, tag: "add-to-your-post" })),
+        { timeout: 10000 }
+    );
+    if (!clicked) throw new Error("Cannot find Facebook Add to your post control");
+    await taskControl?.throwIfCancelled?.();
+    await taskControl?.waitIfPaused?.("Facebook Add to your post");
+    await waitForFacebookStepCooldown(page, taskControl, "Facebook Add to your post cooldown");
+    return { clicked: true, tag: clicked };
+}
+
 // [RULE: publish.group.whatsapp-step]
 async function clickGetWhatsAppMessagesBeforeVideoUpload(dialog, page, taskControl, options = {}) {
     const label = /^Get WhatsApp messages$/i;
@@ -881,7 +899,7 @@ async function runScheduledFacebookHomeSequence(data) {
             page,
             taskControl,
             "open scheduled Facebook Add to your post menu",
-            () => clickFacebookMoreOptions(dialog, page, taskControl)
+            () => clickFacebookAddToYourPost(dialog, page, taskControl)
         );
         await runFacebookStepWithLeavePageRecovery(
             page,

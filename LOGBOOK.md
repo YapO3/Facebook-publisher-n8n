@@ -8668,3 +8668,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Live Facebook UI sequence requires a later controlled scheduled run; no post will be submitted during this checkpoint.
 - Rollback steps: Restore the changed implementation and rule/test files to Git commit `907bb4d`; no persistent data rollback is planned.
 - Related entries / follow-up: `LB-20261203-001`, `LB-20261203-012`.
+
+## LB-20261203-014 — Click Add to your post container for scheduled video
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: The Facebook composer three-dot control is not reliably clickable; use its visible `Add to your post` container, then click `Get WhatsApp messages` before caption and video.
+- Feature ID / rule IDs: Scheduled Facebook publishing; `[RULE: publish.schedule.facebook-home]`.
+- Baseline / rollback point: Git commit `3a30945`.
+- Changed files/directories: `src/group-post.js`, `tests/group-post-button.test.js`, `CODE_RULES.md`, `LOGBOOK.md`.
+- Added or changed: Locate and click the composer `[aria-label="Add to your post"]` container in scheduled video flow instead of clicking the ellipsis button; update tests and rules.
+- Removed: None.
+- Keep: WhatsApp option click, caption/video order, Post/Next branches, Account Window, Test Mode and all other scheduled behavior.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: No schema/API change; no post submission or WhatsApp message is sent by selecting this composer option.
+- Validation performed: Regression-first targeted tests failed on the old ellipsis locator; after the change `node --check src/group-post.js` passed, targeted `node --test tests/group-post-button.test.js tests/scheduler-contract.test.js` passed 41/41, full `node --test tests/*.test.js` passed 182/182, and `git diff --check` passed.
+- Not verified / Needs confirmation: Live Facebook interaction is not part of this code checkpoint.
+- Rollback steps: Restore implementation and test/rule files to Git commit `3a30945`; no persistent data rollback is planned.
+- Related entries / follow-up: `LB-20261203-001`, `LB-20261203-012`, `LB-20261203-013`.
