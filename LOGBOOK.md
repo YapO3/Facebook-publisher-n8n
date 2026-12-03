@@ -8348,3 +8348,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: A real Facebook publish, account mutation, schedule execution and canonical external documentation refresh were not performed; current tool inventory did not expose the Lark Docs connector.
 - Rollback steps: Restore `MYSQL_DATABASE=fb_publisher_n8n` in `.env`, `start.bat`, `package.json`, `.env.example`, test/default/documentation references as applicable, then restart through `stop.bat` and `start.bat`. The source and target databases remain intact.
 - Related entries / follow-up: `LB-20261203-001`; local `.env` is intentionally ignored by Git and must be set separately on any other checkout.
+
+## LB-20261203-003 — Copy CaptionTag data to fb_publisher_n8n_2
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 用户要求把 `fb_publisher_n8n` 中的 tags 数据搬到当前已切换的 `fb_publisher_n8n_2`。
+- Feature ID / rule IDs: `local-database.authority`; `database.change-gate`; `project.logbook`
+- Baseline / rollback point: Git commit `6ded90856804bc0e6cb082857e7a332b7fd01fb4` on `main`; `origin` is configured. Pre-task working-tree changes are unrelated `n8n/` files and remain untouched.
+- Changed files/directories: MySQL data in `fb_publisher_n8n_2.CaptionTag`, `CaptionTagConnection` and `CaptionTagTree`; this Logbook.
+- Added or changed: Copied 179 `CaptionTag` rows, 3 `CaptionTagConnection` rows and 179 `CaptionTagTree` rows, preserving IDs and foreign-key relationships; the target tables were verified empty before the write.
+- Removed: None.
+- Keep: All source tags and all non-tags data in both databases; schema, indexes, foreign keys, application configuration and unrelated working-tree changes.
+- Remove candidates and conditions: None. Rollback requires deleting only the newly copied rows from the three target tag tables after confirming no later target-tag edits exist.
+- Data/API/security/user impact: The switched web page now has the source tag dictionary and tag relationships; no other application records were copied. No secrets were recorded.
+- Validation performed: Source/target row-by-row comparisons matched for all three tables; target foreign-key orphan checks returned 0 for connections and tree; after restart, `/lark-base/status` reported `fb_publisher_n8n_2` and the live APIs returned 179 tags, 179 tree nodes and 3 connections.
+- Not verified / Needs confirmation: Real tag editing/deletion from the browser and Facebook publishing were not performed; no other application records were migrated.
+- Rollback steps: Stop the app, remove only rows from target `CaptionTagConnection`, `CaptionTagTree` and `CaptionTag` in dependency order, then re-read target counts; source database remains unchanged.
+- Related entries / follow-up: `LB-20261203-001`; `LB-20261203-002`.
