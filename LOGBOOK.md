@@ -2,6 +2,25 @@
 
 This is the append-only record of changes to the Facebook Publisher system. The operating rules are defined in `AGENTS.md` section 22.
 
+## LB-20261203-002 — Pause live Lark synchronization workflows
+
+- Date/time: 2026-12-03 11:44 MYT
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 暂停 n8n 同步到 Lark 的 workflow，只保留 n8n 服务与 Facebook Publisher 运行。
+- Feature ID / rule IDs: `lark-drive.base-metadata-sync`; `lark-base.drive-folder-sync`; `lark-base.tiktok-bridge`; `lark-base.sa-inventory-sync`; `schedule.external-dispatch`; `project.logbook`
+- Baseline / rollback point: Git commit `7ed732c3610a39f2120b87469f0cda5a3006b514` on `main`; unrelated pre-existing changes under `n8n/` and untracked `n8n/scripts/`/`n8n/workflows/` paths were preserved and not staged.
+- Changed files/directories: Live bundled n8n workflow state; `LOGBOOK.md`.
+- Added or changed: Unpublished the live workflows `Lark Drive PENDING to Base Metadata Sync`, `Lark Base to Drive Folder Sync`, `Lark Base TikTok Pending Ingress`, `Lark Base TikTok Pending Poll` and `Lark Base SA Inventory to Drive Folders`. Kept `FB Publisher External Schedule Orchestrator`, `AI Social Caption - RH Gemini Video`, the non-Lark `Schedule Video to Threads Facebook TikTok` workflow, the n8n server and the Publisher service running.
+- Removed: None; workflow definitions and execution history were retained.
+- Keep: n8n listener on port `5678`, Publisher web service on port `3011`, local MySQL authority, Facebook Playwright publishing, external Schedule dispatch and non-Lark caption/social workflows.
+- Remove candidates and conditions: None. Re-publish a specific Lark workflow only after an explicit request and review of its current scope.
+- Data/API/security/user impact: Stops new production executions and Lark synchronization side effects from the five paused workflows. No database, Drive/Base record, credential, upload, Facebook profile or execution history was deleted or modified.
+- Validation performed: n8n Workflows page read back all five Lark workflows as unpublished and the retained workflows as published; after waiting through a 30-second polling interval, the latest execution list showed continuing successful `FB Publisher External Schedule Orchestrator` executions and no new Lark execution; `GET http://127.0.0.1:5678/healthz` returned 200; Publisher `/runtime-info` returned web mode on port 3011; `/lark-base/status` returned local-database mode with Lark disabled; listeners on ports 5678 and 3011 remained present.
+- Not verified / Needs confirmation: The older non-Lark `Schedule Video to Threads Facebook TikTok` workflow still has an existing error execution and was intentionally retained because its editor shows Google Sheets and direct social API nodes rather than Lark synchronization.
+- Rollback steps: In n8n Workflows, open each named workflow and choose Publish to restore its previous active state; restore the documentation change from Git commit `7ed732c3610a39f2120b87469f0cda5a3006b514` only if the log entry itself must be reverted. No destructive rollback was performed.
+- Related entries / follow-up: `LB-20261202-002`; keep the five Lark workflows unpublished until explicitly re-enabled.
+
 ## LB-20261203-001 — Raise quick-upload video limit and expose upload errors
 
 - Date/time: 2026-12-03 Asia/Kuala_Lumpur
