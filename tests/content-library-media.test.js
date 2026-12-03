@@ -136,8 +136,11 @@ test('AI Social manages Actors in MySQL and resolves the selected contact server
 test('Actor face examples use a separate constrained upload API and table', () => {
   assert.match(tiktokHtml, /id="captionActorEditFaceInput"[^>]*accept="image\/png,image\/jpeg,image\/webp"[^>]*multiple/);
   assert.match(tiktokHtml, /id="captionActorEditFaceList"/);
+  assert.match(tiktokHtml, /id="captionFacePreviewModal"/);
   assert.match(script, /async function uploadCaptionActorFaces\(files\)/);
   assert.match(script, /for \(const file of files\)/);
+  assert.match(script, /function openCaptionFacePreview\(url/);
+  assert.match(script, /data-preview-caption-face-url/);
   assert.match(script, /fetch\('\/api\/caption-actors\/' \+ encodeURIComponent\(actor\.id\) \+ '\/faces'/);
   assert.match(script, /fetch\('\/api\/caption-actor-faces\/' \+ encodeURIComponent\(id\)/);
   assert.match(server, /if \(path\.basename\(name\) !== name \|\| name\.includes\('\.\.'\)\)/);

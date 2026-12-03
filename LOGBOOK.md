@@ -8460,3 +8460,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: No real Actor was saved and no caption was published. Pre-existing unrelated `n8n/` working-tree changes were kept out of this checkpoint. Checkpoint commit `cf26d11909f003aa7ed672ec206327210b25a635` was pushed to `origin/main`.
 - Rollback steps: Restore baseline commit `1595844692eab58fd30ccc5694ccfed22814c9f9` for this checkpoint's files, preserving the unrelated pre-task working-tree changes separately; no database migration or user data deletion is planned.
 - Related entries / follow-up: None.
+
+## LB-20261203-004 — Add clickable Actor face-photo preview
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 用户要求 Actor 编辑窗口里的照片可以点击放大查看。
+- Feature ID / rule IDs: `ui.tiktok-post-page`; `ui.tiktok-settings-surface`; Actor face-photo editor.
+- Baseline / rollback point: Current `main` working tree before this checkpoint; unrelated `n8n/` changes remain untouched.
+- Changed files/directories: `public/js/content-library.js`; `public/css/content-library.css`; `public/partials/tiktok-post.html`; `tests/content-library-media.test.js`; this Logbook.
+- Added or changed: Added a clickable face-photo preview lightbox with close button, backdrop close and `Escape` handling.
+- Removed: None.
+- Keep: Existing face upload, delete confirmation, delete API, actor API, modal fields and face-photo storage behavior.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: Presentation-only frontend change; no API, database, credentials or user data changes.
+- Validation performed: `node --check public/js/content-library.js`; `node --test tests/content-library-media.test.js` (23 passed); local browser check at `http://localhost:3011/tiktok-settings.html` confirmed clicking a face photo opens `captionFacePreviewModal`; no upload, delete or publish action was triggered; `git diff --check` passed.
+- Not verified / Needs confirmation: Full browser cross-device testing and real publishing were not performed.
+- Rollback steps: Revert the checkpoint commit or restore only the listed files to their pre-change versions; no persistent data rollback is required.
+- Related entries / follow-up: None.
