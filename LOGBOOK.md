@@ -8498,3 +8498,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: User's controlled browser test remains pending; live Facebook DOM behavior is not verified.
 - Rollback steps: Disable Test Mode through the existing Publisher setting or `POST /settings/testmode` with `{ "on": false }`; no data rollback is required.
 - Related entries / follow-up: None.
+
+## LB-20261203-006 — Add home-composer fallback before Facebook Post
+
+- Date/time: 2026-12-03 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 用户要求个人主页导航到 `/post/create` 失败后回到 Facebook 首页，打开 `What's on your mind`，通过 More options → `Get WhatsApp messages` 准备 caption 和视频，点击 `Next` 后停在 Post settings，不点击最终 `Post`。
+- Feature ID / rule IDs: `publish.group`; `publish.group.upload-sequence`; `publish.group.whatsapp-step`; `publish.group.post-create-routing`; `publish.group.home-composer-fallback`; `publish.group.leave-page-recovery`; `project.logbook`
+- Baseline / rollback point: Git commit `955e61547f06a9981861db4cddd8e99a2b6ae0e0` on `main`; origin is configured. Pre-task working-tree changes are unrelated `n8n/` paths and remain untouched. Timing note: this planned entry was recorded after the initial source edit; all related source changes remain isolated in this checkpoint.
+- Changed files/directories: `src/group-post.js`; `tests/group-post-button.test.js`; `CODE_RULES.md`; this Logbook.
+- Added or changed: Added a video-only personal-profile fallback after `/post/create` navigation failure; scoped More options and required WhatsApp control; caption → video upload → Next sequence; final Post is intentionally skipped.
+- Removed: None.
+- Keep: Group URLs and direct `/post/create` flow, Account Window routing, login/checkpoint safety, cancellation/pause, Leave Page recovery, caption verification, media validation, and existing Test Mode behavior.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: No database, credentials, browser profile, uploads or external Facebook publish were changed. The fallback can leave the Account Window at Facebook Post settings with the final Post button untouched.
+- Validation performed: `node --check src/group-post.js`; `node --check server.js`; `node --test tests/group-post-button.test.js` (18 passed); full `node --test tests/*.test.js` (171 passed); `git diff --check` passed. Mock flow verified navigation fallback, More options, required WhatsApp control, caption → upload → Next order and no final Post click.
+- Not verified / Needs confirmation: Controlled live Facebook DOM test remains pending; no real publish was attempted.
+- Rollback steps: Revert the checkpoint commit or restore only the four listed files to their pre-task versions; no persistent data rollback is required.
+- Related entries / follow-up: `LB-20261203-005`.

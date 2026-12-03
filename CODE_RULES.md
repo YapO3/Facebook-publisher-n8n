@@ -989,7 +989,7 @@ Facebook DOM and anti-automation behavior can change outside this project.
 - 先点击 post-text control，再解析当前 composer。
 - 视频媒体在 `setInputFiles` 前必须尝试点击当前 composer 内 exact accessible-name 的 `Get WhatsApp messages` 控件；如果当前 composer 没有该控件，跳过此可选步骤并继续上传；图片-only 发布不增加此步骤。
 - 视频和图片都直接使用当前 composer 内的 file input 上传。
-- 上传完成后输入并回读 caption；Live Mode 点击最终 `Post` 并返回 `posted`，Test Mode 返回 `ready_to_post`；当前流程不抓取 permalink。
+- 上传完成后输入并回读 caption；direct composer 的 Live Mode 点击最终 `Post` 并返回 `posted`，Test Mode 返回 `ready_to_post`；`/post/create` 导航失败时的 home-composer fallback 按 caption → video → `Next` 执行后返回 `ready_to_post`，不点击最终 `Post`；当前流程不抓取 permalink。
 - 保留 cancellation、pause、Leave Page recovery、media path validation、login 和 checkpoint safety。
 - 普通 Facebook 步骤之间使用 1 秒 cooldown；视频交给 Facebook 后不等待 progressbar 完成，直接进入 caption 流程。
 
@@ -1131,7 +1131,7 @@ Support Facebook's full-page `facebook.com/post/create` composer in addition to 
 
 - Detect the standard visible dialog first.
 - Detect the full-page composer by the `/post/create` URL or visible `Create reel` / `Describe your reel...` signal and use the page body as the scoped composer surface.
-- Direct personal-profile publishing to `https://www.facebook.com/post/create`; never intentionally navigate to `/reels/create`.
+- Direct personal-profile publishing to `https://www.facebook.com/post/create`; never intentionally navigate to `/reels/create`. The explicit home-composer fallback is allowed only after that navigation fails and only for video preparation.
 - If Facebook changes the current URL to `/reels/create`, stop visibly and do not continue media or post actions on that route.
 - Reuse the same media upload, cancellation, pause, caption read-back and test-mode safety gates for both composer types.
 
@@ -1164,7 +1164,7 @@ Keep personal-profile media publishing on Facebook's `/post/create` composer and
 - Personal-profile targets resolve to `https://www.facebook.com/post/create` before the composer is opened.
 - When the current page is already `/post/create`, do not click the home-feed post trigger again.
 - Group targets retain their Group URL so the Group publishing context is not lost.
-- After personal-profile media upload, the current page must still be `/post/create`; otherwise stop with an explicit error.
+- After direct personal-profile media upload, the current page must still be `/post/create`; otherwise stop with an explicit error. The documented home-composer fallback is the only exception and stops after `Next` before final `Post`.
 - Login, checkpoint, Account Window, cancellation, pause and media-upload safety checks remain active.
 
 ### 修改限制
@@ -1177,6 +1177,38 @@ Do not replace Group URLs with `/post/create`; doing so would lose the selected 
 - `node --test tests/group-post-button.test.js`。
 - Full `node --test tests/*.test.js` suite.
 - Controlled browser check that a personal-profile video starts at `/post/create` and never completes on `/reels/create`.
+
+## [RULE: publish.group.home-composer-fallback]
+
+### 对应代码
+
+- File: `src/group-post.js`
+- Function: `clickFacebookMoreOptions`, `clickGetWhatsAppMessagesBeforeVideoUpload`, `clickFacebookNext`, `runFacebookPostSequence`, `postToFacebookGroup`
+- Route: `/facebook-post` through `postToFacebookGroup`
+
+### 功能用途
+
+当个人主页的 `/post/create` 导航失败时，使用 Facebook 首页的标准 `What's on your mind` composer 继续视频准备流程。
+
+### 必须保留
+
+- 只对个人主页视频目标启用；Group URL 或非视频媒体不得静默改走首页 composer。
+- 回到 `https://www.facebook.com/` 后点击可见的 `What's on your mind`，解析当前 Create post modal。
+- 在 modal 的 `Add to your post` 区域点击 More options/See more，再点击 exact `Get WhatsApp messages` 控件；该控件在此 fallback 中找不到时必须失败，不得跳过。
+- 按 caption → video upload → `Next` 的顺序执行，并在进入 `Post settings` 后返回 `ready_to_post`；不得点击最终 `Post`。
+- 保留 Account Window、登录/checkpoint、cancel/pause、Leave Page recovery、caption read-back 和 media path validation。
+
+### 修改限制
+
+- 不得把 Group 发布改成个人主页发布。
+- 不得把 `/reels/create` 当作 fallback 或继续流程。
+- 不得用 page-level 的任意按钮代替 scoped More options、Get WhatsApp messages、Next 控件。
+
+### 修改后检查
+
+- `node --check src/group-post.js`。
+- `node --test tests/group-post-button.test.js`。
+- Controlled browser check: force `/post/create` navigation failure, verify home-feed fallback reaches Post settings after `Next`, and verify final `Post` is not clicked.
 
 ## [RULE: publish.group.leave-page-recovery]
 

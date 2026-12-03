@@ -8,6 +8,7 @@ const {
 
 const VIDEO_EXTENSIONS = new Set([".mp4", ".m4v", ".mov", ".webm", ".mkv", ".avi"]);
 const FACEBOOK_POST_CREATE_URL = "https://www.facebook.com/post/create";
+const FACEBOOK_HOME_URL = "https://www.facebook.com/";
 const FACEBOOK_STEP_COOLDOWN_MS = 1000;
 const FACEBOOK_CAPTION_EDITOR_SELECTORS = [
     '[aria-label*="Describe your reel" i]:visible',
@@ -234,8 +235,39 @@ async function clickPostAfterCaptionCheck(dialog, expectedText, candidates, opti
     return clickFirstAvailableButton(candidates, options);
 }
 
+// [RULE: publish.group.home-composer-fallback]
+async function clickFacebookMoreOptions(dialog, page, taskControl) {
+    const moreName = /^(More options|See more|More)$/i;
+    const controls = [];
+    if (typeof dialog?.getByRole === "function") {
+        controls.push(dialog.getByRole("button", { name: moreName }).last());
+    }
+    if (typeof dialog?.locator === "function") {
+        controls.push(dialog.locator(
+            'button[aria-label="More options" i], button[aria-label="See more" i], button[aria-label="More" i], ' +
+            '[role="button"][aria-label="More options" i], [role="button"][aria-label="See more" i], [role="button"][aria-label="More" i]'
+        ).last());
+        if (typeof dialog.getByText === "function") {
+            const addToPost = dialog.getByText(/^Add to your post$/i).last();
+            if (await addToPost.count().catch(() => 0) > 0) {
+                const row = addToPost.locator("..");
+                controls.push(row.locator('button:visible, [role="button"]:visible').last());
+            }
+        }
+    }
+    const clicked = await clickFirstAvailableButton(
+        controls.map(loc => ({ loc, tag: "more-options" })),
+        { timeout: 10000 }
+    );
+    if (!clicked) throw new Error("Cannot find Facebook Add to your post More options button");
+    await taskControl?.throwIfCancelled?.();
+    await taskControl?.waitIfPaused?.("Facebook Add to your post More options");
+    await waitForFacebookStepCooldown(page, taskControl, "Facebook More options cooldown");
+    return { clicked: true, tag: clicked };
+}
+
 // [RULE: publish.group.whatsapp-step]
-async function clickGetWhatsAppMessagesBeforeVideoUpload(dialog, page, taskControl) {
+async function clickGetWhatsAppMessagesBeforeVideoUpload(dialog, page, taskControl, options = {}) {
     const label = /^Get WhatsApp messages$/i;
     const controls = [];
     if (typeof dialog?.getByRole === "function") {
@@ -251,12 +283,38 @@ async function clickGetWhatsAppMessagesBeforeVideoUpload(dialog, page, taskContr
         { timeout: 10000 }
     );
     if (!clicked) {
+        if (options.required === true) {
+            throw new Error("Cannot find Facebook Get WhatsApp messages control");
+        }
         return { clicked: false, skipped: true, tag: "" };
     }
     await taskControl?.throwIfCancelled?.();
     await taskControl?.waitIfPaused?.("Get WhatsApp messages");
     await waitForFacebookStepCooldown(page, taskControl, "Get WhatsApp messages cooldown");
     return { clicked: true, skipped: false, tag: clicked };
+}
+
+// [RULE: publish.group.home-composer-fallback]
+async function clickFacebookNext(dialog, page, taskControl) {
+    const nextName = /^Next$/i;
+    const controls = [];
+    if (typeof dialog?.getByRole === "function") {
+        controls.push(dialog.getByRole("button", { name: nextName }).last());
+    }
+    if (typeof dialog?.locator === "function") {
+        controls.push(dialog.locator(
+            'button:visible, [role="button"]:visible'
+        ).filter({ hasText: nextName }).last());
+    }
+    const clicked = await clickFirstAvailableButton(
+        controls.map(loc => ({ loc, tag: "next" })),
+        { timeout: 10000 }
+    );
+    if (!clicked) throw new Error("Cannot find Facebook Next button");
+    await taskControl?.throwIfCancelled?.();
+    await taskControl?.waitIfPaused?.("Facebook Next");
+    await waitForFacebookStepCooldown(page, taskControl, "Facebook Next cooldown");
+    return { clicked: true, tag: clicked };
 }
 
 async function clickFacebookPostText(page) {
@@ -276,6 +334,33 @@ async function clickFacebookPostText(page) {
     }
     await composerTrigger.click({ timeout: 15000 });
     return true;
+}
+
+// [RULE: publish.group.home-composer-fallback]
+async function navigateToFacebookPublishTarget(page, data, taskControl) {
+    const targetUrl = resolveFacebookPublishTargetUrl(data);
+    console.log("Opening in account window: " + targetUrl);
+    try {
+        await runFacebookStepWithLeavePageRecovery(page, taskControl, "open Facebook target", () => page.goto(
+            targetUrl,
+            {
+                waitUntil: "domcontentloaded",
+                timeout: 60000,
+            }
+        ));
+        return { targetUrl, facebookHomeComposerFallback: false };
+    } catch (error) {
+        if (!isPersonalFacebookTarget(data) || !containsVideoMedia(data.images)) throw error;
+        console.log("⚠️ Facebook /post/create navigation failed; falling back to the home-feed composer");
+        await runFacebookStepWithLeavePageRecovery(page, taskControl, "open Facebook home fallback", () => page.goto(
+            FACEBOOK_HOME_URL,
+            {
+                waitUntil: "domcontentloaded",
+                timeout: 60000,
+            }
+        ));
+        return { targetUrl, facebookHomeComposerFallback: true };
+    }
 }
 
 // [RULE: publish.group.leave-page-recovery]
@@ -443,6 +528,50 @@ async function runFacebookPostSequence(data) {
     const dialog = await runFacebookStepWithLeavePageRecovery(page, taskControl, "open post composer", () => resolveFacebookComposer(page));
     await waitForFacebookStepCooldown(page, taskControl, "Composer cooldown");
 
+    if (data.facebookHomeComposerFallback === true) {
+        if (!hasVideo) {
+            throw new Error("Facebook home composer fallback requires a video media file");
+        }
+        await runFacebookStepWithLeavePageRecovery(
+            page,
+            taskControl,
+            "open Add to your post menu",
+            () => clickFacebookMoreOptions(dialog, page, taskControl)
+        );
+        await runFacebookStepWithLeavePageRecovery(
+            page,
+            taskControl,
+            "Get WhatsApp messages",
+            () => clickGetWhatsAppMessagesBeforeVideoUpload(dialog, page, taskControl, { required: true })
+        );
+
+        notifyStep("caption");
+        await runFacebookStepWithLeavePageRecovery(
+            page,
+            taskControl,
+            "caption entry",
+            () => enterFacebookCaption(page, dialog, data, expectedCaption)
+        );
+
+        notifyStep("upload-video");
+        await runFacebookStepWithLeavePageRecovery(
+            page,
+            taskControl,
+            "video upload",
+            () => uploadFacebookMedia(page, dialog, filePaths, taskControl)
+        );
+
+        notifyStep("next");
+        await runFacebookStepWithLeavePageRecovery(
+            page,
+            taskControl,
+            "Next",
+            () => clickFacebookNext(dialog, page, taskControl)
+        );
+        console.log("⏸️ Facebook home composer fallback reached Post settings; final Post click intentionally skipped");
+        return { status: "ready_to_post", mediaType: "video", finalAction: "post_paused" };
+    }
+
     if (hasVideo) {
         await runFacebookStepWithLeavePageRecovery(
             page,
@@ -562,18 +691,7 @@ async function postToFacebookGroup(data) {
     try {
         data.taskControl?.throwIfCancelled?.();
         await data.taskControl?.waitIfPaused?.("Group task page preparation");
-        const targetUrl = resolveFacebookPublishTargetUrl(data);
-        console.log(
-            "Opening in account window: " +
-            targetUrl
-        );
-        await runFacebookStepWithLeavePageRecovery(page, data.taskControl, "open Facebook target", () => page.goto(
-            targetUrl,
-            {
-                waitUntil: "domcontentloaded",
-                timeout: 60000,
-            }
-        ));
+        const { targetUrl, facebookHomeComposerFallback } = await navigateToFacebookPublishTarget(page, data, data.taskControl);
 
         await waitForFacebookStepCooldown(page, data.taskControl, "Facebook target cooldown");
 
@@ -627,7 +745,9 @@ async function postToFacebookGroup(data) {
 
 
         console.log("🪜 Facebook upload flow: Account Window ready; running active composer sequence");
-        const sequenceResult = await runFacebookPostSequence(data);
+        const sequenceResult = await runFacebookPostSequence(
+            facebookHomeComposerFallback ? { ...data, facebookHomeComposerFallback: true } : data
+        );
         if (!['posted', 'ready_to_post'].includes(sequenceResult.status)) {
             throw new Error("Facebook publishing flow returned an unexpected result");
         }
@@ -652,6 +772,8 @@ async function postToFacebookGroup(data) {
 
 module.exports = {
     clickFirstAvailableButton,
+    clickFacebookMoreOptions,
+    clickFacebookNext,
     clickPostAfterCaptionCheck,
     clickGetWhatsAppMessagesBeforeVideoUpload,
     clickFacebookPostText,
@@ -663,6 +785,7 @@ module.exports = {
     resolveFacebookComposer,
     isFacebookPostCreateUrl,
     isPersonalFacebookTarget,
+    navigateToFacebookPublishTarget,
     resolveFacebookPublishTargetUrl,
     runLegacyFacebookPostSequence,
     runFacebookPostSequence,

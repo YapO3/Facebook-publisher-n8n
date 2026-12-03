@@ -2,12 +2,15 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const {
   clickFirstAvailableButton,
+  clickFacebookMoreOptions,
+  clickFacebookNext,
   clickGetWhatsAppMessagesBeforeVideoUpload,
   clickKeepEditingIfLeavePageDialog,
   containsVideoMedia,
   clickPostAfterCaptionCheck,
   isFacebookPostCreateUrl,
   isPersonalFacebookTarget,
+  navigateToFacebookPublishTarget,
   resolveFacebookPublishTargetUrl,
   resolveFacebookComposer,
   runFacebookStepWithLeavePageRecovery,
@@ -120,6 +123,48 @@ test('missing Get WhatsApp messages control is skipped before video upload', asy
   assert.deepEqual(result, { clicked: false, skipped: true, tag: '' });
 });
 
+test('home composer fallback opens More options before requiring Get WhatsApp messages', async () => {
+  const events = [];
+  const moreButton = {
+    async count() { return 1; },
+    async isVisible() { return true; },
+    async click() { events.push('more-options-click'); },
+  };
+  const dialog = {
+    async count() { return 1; },
+    getByRole(_role, { name }) {
+      return {
+        last() {
+          return name instanceof RegExp && name.test('More options') ? moreButton : { async count() { return 0; } };
+        },
+      };
+    },
+    locator() { return { last() { return { async count() { return 0; } }; } }; },
+  };
+
+  const result = await clickFacebookMoreOptions(dialog, { waitForTimeout: async () => {} }, {});
+
+  assert.deepEqual(result, { clicked: true, tag: 'more-options' });
+  assert.deepEqual(events, ['more-options-click']);
+});
+
+test('home composer fallback fails when Get WhatsApp messages is unavailable', async () => {
+  const missingControl = {
+    first() { return this; },
+    async count() { return 0; },
+    async isVisible() { return false; },
+  };
+  const dialog = {
+    getByRole() { return missingControl; },
+    locator() { return missingControl; },
+  };
+
+  await assert.rejects(
+    () => clickGetWhatsAppMessagesBeforeVideoUpload(dialog, { waitForTimeout: async () => {} }, {}, { required: true }),
+    /Cannot find Facebook Get WhatsApp messages control/,
+  );
+});
+
 test('video media detection distinguishes video from image paths', async () => {
   assert.equal(containsVideoMedia(['uploads/photo.jpg']), false);
   assert.equal(containsVideoMedia(['uploads/video/demo.mp4']), true);
@@ -134,6 +179,38 @@ test('personal profile publishing resolves to the Facebook post/create route', a
   assert.equal(isPersonalFacebookTarget(group), false);
   assert.equal(resolveFacebookPublishTargetUrl(personal), 'https://www.facebook.com/post/create');
   assert.equal(resolveFacebookPublishTargetUrl(group), group.groupUrl);
+});
+
+test('personal video falls back to Facebook home when post/create navigation fails', async () => {
+  const visited = [];
+  let attempts = 0;
+  const emptyDialog = {
+    async count() { return 0; },
+    async isVisible() { return false; },
+    filter() { return this; },
+    last() { return this; },
+  };
+  const page = {
+    async goto(url) {
+      visited.push(url);
+      attempts += 1;
+      if (attempts === 1) throw new Error('post/create navigation failed');
+    },
+    locator() { return emptyDialog; },
+    async waitForTimeout() {},
+  };
+
+  const result = await navigateToFacebookPublishTarget(
+    page,
+    { groupUrl: 'https://www.facebook.com/', groupName: 'Personal profile', images: ['video.mp4'] },
+    {},
+  );
+
+  assert.deepEqual(visited, [
+    'https://www.facebook.com/post/create',
+    'https://www.facebook.com/',
+  ]);
+  assert.equal(result.facebookHomeComposerFallback, true);
 });
 
 test('reels/create is not accepted as the Facebook post composer', async () => {
@@ -354,6 +431,106 @@ test('Facebook video upload flow continues through caption and Post', async () =
   assert.equal(events.includes('post-click'), true);
   assert.deepEqual(waits, [1000, 1000, 1000, 1000, 1000, 1000]);
 
+});
+
+test('home composer fallback fills caption, uploads video, clicks Next and never clicks Post', async () => {
+  const events = [];
+  const editor = {
+    value: '',
+    async count() { return 1; },
+    first() { return this; },
+    nth() { return this; },
+    async isVisible() { return true; },
+    async click() { events.push('caption-editor-click'); },
+    async fill(value) { this.value = value; events.push('caption-fill'); },
+    async inputValue() { return this.value; },
+    async innerText() { return this.value; },
+    async textContent() { return this.value; },
+  };
+  const fileInput = {
+    async count() { return 1; },
+    async setInputFiles() { events.push('upload-file-input'); },
+  };
+  const moreButton = {
+    async count() { return 1; },
+    async isVisible() { return true; },
+    async click() { events.push('more-options-click'); },
+  };
+  const whatsappButton = {
+    async count() { return 1; },
+    async isVisible() { return true; },
+    async click() { events.push('get-whatsapp-click'); },
+  };
+  const nextButton = {
+    async count() { return 1; },
+    async isVisible() { return true; },
+    async click() { events.push('next-click'); },
+  };
+  const postButton = {
+    async count() { return 1; },
+    async isVisible() { return true; },
+    async click() { events.push('post-click'); },
+  };
+  const dialog = {
+    async count() { return 1; },
+    getByRole(_role, { name }) {
+      return {
+        last() {
+          if (name instanceof RegExp && name.test('More options')) return moreButton;
+          if (name instanceof RegExp && name.test('Get WhatsApp messages')) return whatsappButton;
+          if (name instanceof RegExp && name.test('Next')) return nextButton;
+          if (name instanceof RegExp && name.test('Post')) return postButton;
+          return { async count() { return 0; } };
+        },
+        first() {
+          return this.last();
+        },
+      };
+    },
+    locator(selector) {
+      if (selector === 'input[type="file"]') return { last() { return fileInput; } };
+      return {
+        first() { return editor; },
+        nth() { return editor; },
+        filter() { return this; },
+        last() { return { async count() { return 0; } }; },
+        async count() { return 1; },
+      };
+    },
+  };
+  const postText = {
+    async count() { return 1; },
+    first() { return this; },
+    async isVisible() { return true; },
+    async click() { events.push('post-text-click'); },
+  };
+  const page = {
+    url() { return 'https://www.facebook.com/'; },
+    locator(selector) {
+      if (selector.includes('[role="dialog"]')) return { last() { return dialog; } };
+      return { first() { return postText; } };
+    },
+    async waitForTimeout() {},
+  };
+
+  const result = await require('../src/group-post').runFacebookPostSequence({
+    page,
+    images: ['video.mp4'],
+    message: 'A',
+    autoPost: true,
+    facebookHomeComposerFallback: true,
+    onFacebookPostStep(step) { events.push(step); },
+  });
+
+  assert.equal(result.status, 'ready_to_post');
+  assert.deepEqual(events.filter(value => [
+    'post-text-click', 'more-options-click', 'get-whatsapp-click', 'caption',
+    'caption-fill', 'upload-video', 'upload-file-input', 'next', 'next-click', 'post-click',
+  ].includes(value)), [
+    'post-text-click', 'more-options-click', 'get-whatsapp-click', 'caption',
+    'caption-fill', 'upload-video', 'upload-file-input', 'next', 'next-click',
+  ]);
+  assert.equal(events.includes('post-click'), false);
 });
 
 test('Facebook personal-profile video publishing recognizes post/create even when the UI says Create reel', async () => {
