@@ -76,12 +76,19 @@ test('Shared quick-upload dropzone does not route Facebook input clicks to TikTo
 test('Pending drag overlay separates TikTok and Facebook targets', () => {
   const schedulePage = read('public/js/schedule-post.js');
   const tiktokPage = read('public/js/tiktok-post.js');
+  const scheduleCss = read('public/css/schedule.css');
   assert.match(schedulePage, /data-quick-upload-platform="tiktok"/);
   assert.match(schedulePage, /data-quick-upload-platform="facebook"/);
   assert.match(schedulePage, /data-quick-upload-platform="both"/);
   assert.match(schedulePage, /Drop videos here for TikTok/);
   assert.match(schedulePage, /Drop videos here for Facebook/);
   assert.match(schedulePage, /Drop videos here for TikTok \+ Facebook/);
+  const targetOrder = [...schedulePage.matchAll(/data-quick-upload-platform="(facebook|tiktok|both)"/g)].map(match => match[1]);
+  assert.deepEqual(targetOrder, ['facebook', 'tiktok', 'both']);
+  assert.match(scheduleCss, /\.tiktok-quick-dropzone\{grid-template-columns:minmax\(0,1fr\);grid-template-rows:repeat\(3,minmax\(0,1fr\)\) auto\}/);
+  assert.match(scheduleCss, /\.tiktok-quick-dropzone__target--facebook\{grid-column:1;grid-row:1\}/);
+  assert.match(scheduleCss, /\.tiktok-quick-dropzone__target--tiktok\{grid-column:1;grid-row:2\}/);
+  assert.match(scheduleCss, /\.tiktok-quick-dropzone__target--both\{grid-column:1;grid-row:3\}/);
   assert.match(tiktokPage, /closest\('\[data-quick-upload-platform\]'\)/);
   assert.match(tiktokPage, /platform === 'both' \? \['tiktok', 'facebook'\]/);
 });

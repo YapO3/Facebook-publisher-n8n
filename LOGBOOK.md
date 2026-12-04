@@ -8858,3 +8858,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: None for this layout adjustment; no publish or card action was triggered.
 - Rollback steps: Revert this checkpoint commit to restore the recorded baseline; no persistent data rollback is needed.
 - Related entries / follow-up: `LB-20261204-005`.
+
+## LB-20261204-008 — Stack Pending upload targets vertically
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Arrange the Pending drag-and-drop targets as three vertical layers in the order Facebook, TikTok, Facebook + TikTok.
+- Feature ID / rule IDs: Schedule Post; `[RULE: ui.tiktok-post-page]`; `[RULE: tiktok.quick-upload]`
+- Baseline / rollback point: Git commit `e8854e090a4b098be57d36121afddb4662ce3bf5`.
+- Changed files/directories: `public/js/schedule-post.js`, `public/css/schedule.css`, `tests/tiktok-quick-upload.test.js`, `CODE_RULES.md`, `LOGBOOK.md`.
+- Added or changed: Reordered the existing Pending overlay targets into one column: Facebook, TikTok, then Facebook + TikTok. The existing per-platform data attributes, handlers and shared file-type status remain in place.
+- Removed: None.
+- Keep: Each target's existing platform identifier, event handling, upload flow, viewport cap, status row and separate Add buttons.
+- Remove candidates and conditions: None.
+- Data, database, API, compatibility, security and user-visible impact: UI-only reordering; no upload behavior or API changes.
+- Validation performed: `node --check server.js`, `node --check public/js/tiktok-post.js`, `node --check public/js/schedule-post.js`; `node --test tests/*.test.js` (184 passed); `git diff --check`; read-only browser measurements at 1920px and 1280px confirmed three vertically ordered targets, and at 780px after scrolling confirmed all targets/status fit inside the visible overlay with no horizontal overflow. No file was dropped and no upload/publish action was triggered.
+- Not verified / Needs confirmation: Actual upload processing was not exercised; target identifiers and event routing were verified unchanged by source and tests.
+- Rollback steps: Revert this checkpoint commit to restore the recorded baseline; no persistent data rollback is needed.
+- Related entries / follow-up: `LB-20261204-005` and existing quick-upload rules.

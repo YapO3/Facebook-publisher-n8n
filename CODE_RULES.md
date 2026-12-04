@@ -2573,8 +2573,7 @@ Keep the standalone TikTok settings page visually consistent across Publish, Pro
 
 - Verify the selected account list, selected account and linked Groups are returned by `GET /settings/tiktok-post`.
 - Verify invalid time, invalid account IDs, invalid Group IDs and missing selectable accounts return explicit `400` responses.
-- The Pending drag overlay must render separate upper TikTok and lower Facebook targets; dropping on a target must call only that platform's existing quick-upload flow. The Add TikTok post and Add Facebook post buttons remain separate picker entry points.
-- The Pending drag overlay also has a right-side combined TikTok + Facebook target; dropping one video there must reuse both existing platform quick-upload flows and create one TikTok task plus one Facebook task.
+- The Pending drag overlay renders three vertical targets in this order: Facebook, TikTok, then Facebook + TikTok. Dropping on either single-platform target must call only that platform's existing quick-upload flow; dropping on the combined target must reuse both existing flows. The Add TikTok post and Add Facebook post buttons remain separate picker entry points.
 
 ## [RULE: tiktok.quick-upload]
 
@@ -2622,7 +2621,7 @@ Keep the standalone TikTok settings page visually consistent across Publish, Pro
 
 依赖现有 `/upload` media validation、`/api/ai-caption` Actor/caption bridge、`POST /schedules` snapshot validation、TikTok settings、Schedule board rendering、MySQL Schedule synchronization 和 external scheduler。
 
-Dropzone layout verification must include a short and tall Pending board, page scroll positions, and viewport resize; the visible overlay must remain inside the viewport without changing its existing upload targets or handlers。
+Dropzone layout verification must include Facebook, TikTok and combined targets stacked in that order, a short and tall Pending board, page scroll positions, and viewport resize; the visible overlay must remain inside the viewport without changing its existing upload targets or handlers。
 
 运行 `node --check server.js`、`node --check public/js/tiktok-post.js`、`node --check public/js/schedule-post.js`、`node --test tests/*.test.js`，并通过浏览器验证 Dropzone、Pending card、失败 quick-upload 的 Retry caption/Remove、编辑同步和 Content Library/Draft/AiSocialContent 数量不增加。
 
