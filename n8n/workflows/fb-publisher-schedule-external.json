@@ -34,7 +34,7 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "return [{ json: { base_url: 'http://127.0.0.1:3011', due_limit: 20, poll_interval_seconds: 5, max_poll_attempts: 1 } }];"
+        "jsCode": "return [{ json: { base_url: 'http://127.0.0.1:3012', due_limit: 20, poll_interval_seconds: 5, max_poll_attempts: 1 } }];"
       },
       "id": "configuration",
       "name": "Configuration",

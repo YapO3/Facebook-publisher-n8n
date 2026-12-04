@@ -2,6 +2,25 @@
 
 This is the append-only record of changes to the Facebook Publisher system. The operating rules are defined in `AGENTS.md` section 22.
 
+## LB-20261204-001 — Isolate n8n_2 Publisher port and dispatcher
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Blocked
+- Request/reason: Run the standalone `FB_Publisher_n8n_2` project and its schedule dispatcher alongside the source Publisher using distinct workflow and Publisher endpoint configuration.
+- Feature ID / rule IDs: `n8n.source-authority`; `schedule.external-dispatch`; `local-database.authority`; `project.logbook`
+- Baseline / rollback point: Git commit `a22802872a4bdaf73c5b676e7af929c014b58138` on `codex/schedule-post-copy`.
+- Changed files/directories: `start.bat`, `stop.ps1`, `.env.example`, `README.md`, `AGENTS.md`, `CODE_RULES.md`, `n8n/workflows/README.md`, `n8n/workflows/fb-publisher-schedule-external.json`, `tests/standalone-schedule-copy.test.js`, and this Logbook.
+- Added or changed: Moved the target Publisher from port `3011` to `3012`; updated the target dispatcher endpoint and documentation; documented a separate scheduler credential for this project; retained the isolated `fb_publisher_n8n_3` database.
+- Removed: None.
+- Keep: Source Publisher on port `3011`, source workflow and database, target workflow identity, external scheduler API contract, target MySQL data and all user media/profiles.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: Target Publisher successfully started on `3012` and reported web mode. `/scheduler/due` without authentication returned `401`. No Facebook/TikTok publication was triggered. No credential or secret values were added to tracked files.
+- Validation performed: Workflow JSON parsed with 18 nodes and inactive state; `node --check server.js` passed; `/runtime-info` returned HTTP 200 on port `3012`; listeners were present on both `3011` and `3012`; unauthenticated scheduler access returned HTTP 401. The standalone copy test passed. `node --test tests/*.test.js` exited 1 with failures caused by existing standalone-incompatible tests referencing removed files/features, including `public/partials/content-library.html`, `public/tiktok-post.html` and social-publisher routes.
+- Not verified / Needs confirmation: The n8n REST API returned `401`, and the browser page did not expose usable workflow UI state, so the new workflow was not imported into the live n8n instance; a dedicated scheduler credential was not created/bound, and end-to-end dual-workflow execution is not verified. The current project `.env` scheduler secret was not read or changed.
+- Rollback steps: Revert this checkpoint commit to restore the target project configuration to port `3011`; stop the target server on `3012` first. This does not alter the source project or target database data.
+- Related entries / follow-up: Import `n8n/workflows/fb-publisher-schedule-external.json` as a separate workflow in the signed-in n8n UI, create and bind a dedicated HTTP-header credential using the target project's scheduler secret, then verify both workflows independently before enabling concurrent dispatch.
+
 ## LB-20261203-005 — Prepare standalone Grok caption workflow
 
 - Date/time: 2026-12-03 Asia/Kuala_Lumpur

@@ -21,7 +21,7 @@ For this standalone copy, `[RULE: local-database.authority]` is active against `
 
 ## Web-only UI surface
 
-- This n8n project is started through `start.bat` or `node --use-system-ca server.js` and is verified through its Express web URL on port `3011`.
+- This n8n project is started through `start.bat` or `node --use-system-ca server.js` and is verified through its Express web URL on port `3012`; the source Publisher may concurrently use port `3011`.
 - The active launch path is web-only with `PUBLISHER_LAUNCH_MODE=web`; do not add an Electron startup path.
 - Account Window profile management remains a web-controlled Playwright feature and must be checked through its existing web routes.
 

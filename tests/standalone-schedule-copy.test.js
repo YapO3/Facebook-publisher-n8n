@@ -28,14 +28,14 @@ test('Schedule Post pages declare their retained shared resources', () => {
   assert.match(settings, /js\/caption-tag-tree\.js/);
 });
 
-test('n8n dispatcher targets port 3011 and starts inactive', () => {
+test('n8n dispatcher targets the isolated port 3012 and starts inactive', () => {
   const workflow = JSON.parse(fs.readFileSync(path.join(root, 'n8n/workflows/fb-publisher-schedule-external.json'), 'utf8'));
   assert.equal(workflow.active, false);
   assert.equal(workflow.name, 'FB Publisher n8n_2 Schedule Dispatcher');
   assert.ok(workflow.nodes.some(node => node.name === 'Get Due Schedules' && String(node.parameters.url).includes('/scheduler/due')));
   assert.ok(workflow.nodes.some(node => node.name === 'Dispatch Schedule' && String(node.parameters.url).includes('/scheduler/dispatch')));
   assert.ok(workflow.nodes.some(node => node.name === 'Poll Schedule Status' && String(node.parameters.url).includes('/scheduler/status/')));
-  assert.match(JSON.stringify(workflow), /127\.0\.0\.1:3011/);
+  assert.match(JSON.stringify(workflow), /127\.0\.0\.1:3012/);
 });
 
 test('target runtime configuration names the isolated database', () => {
@@ -45,6 +45,8 @@ test('target runtime configuration names the isolated database', () => {
   assert.equal(packageJson.scripts.start, 'node --use-system-ca server.js');
   assert.match(envExample, /MYSQL_DATABASE=fb_publisher_n8n_3/);
   assert.match(launcher, /MYSQL_DATABASE=fb_publisher_n8n_3/);
+  assert.match(launcher, /PORT=3012/);
+  assert.match(launcher, /PUBLISHER_PORT=3012/);
   assert.doesNotMatch(launcher, /start-n8n\.ps1/);
 });
 

@@ -2,8 +2,8 @@
 
 This worktree is an independent, simplified Schedule Post system. Simplified means fewer public pages and bundled modules; the retained backend, Playwright publishing flows, Account Window behavior, scheduling, history and media behavior remain aligned with the source project baseline. Its only public page entry points are:
 
-- `http://127.0.0.1:3011/schedule-post.html`
-- `http://127.0.0.1:3011/tiktok-settings.html`
+- `http://127.0.0.1:3012/schedule-post.html`
+- `http://127.0.0.1:3012/tiktok-settings.html`
 
 The target uses MySQL database `fb_publisher_n8n_3`. It starts with no accounts, schedules, drafts, history, Facebook profiles, uploads or cookies. Only the source caption tag dictionary, tag tree and tag connections are copied by `scripts/setup-schedule-database.js`.
 
@@ -14,10 +14,10 @@ The two project launchers are independent. Each launcher changes into its own `%
 1. Copy `.env.example` to `.env` and set the scheduler secret and any existing n8n caption webhook values.
 2. Install the locked dependencies with `npm ci`. `better-sqlite3` requires a compatible native build toolchain on Windows.
 3. Run `start.bat` or `npm start`.
-4. Open `http://127.0.0.1:3011/schedule-post.html`.
+4. Open `http://127.0.0.1:3012/schedule-post.html`.
 5. In Schedule Settings → Facebook, add the user's Facebook account, open its Account Window and complete login/checkpoint/2FA manually.
 
-The bundled schedule dispatcher is `n8n/workflows/fb-publisher-schedule-external.json`. Import it into the existing n8n instance, bind the existing scheduler HTTP-header credential, and manually enable only this dispatcher or the source project's dispatcher—never both while using port `3011`.
+The bundled schedule dispatcher is `n8n/workflows/fb-publisher-schedule-external.json`. Import it into the existing n8n instance as a separate workflow, bind a dedicated scheduler HTTP-header credential using this project's `PUBLISHER_SCHEDULER_SECRET`, then enable it. This copy listens on port `3012`; the source project remains on `3011`, so both dispatchers can run concurrently against their own Publishers.
 
 ## Database setup
 

@@ -2,7 +2,7 @@ $ErrorActionPreference = 'SilentlyContinue'
 $projectRoot = $PSScriptRoot
 $pidFile = Join-Path $projectRoot 'logs\server.pid'
 
-foreach ($port in @(3011)) {
+foreach ($port in @(3012)) {
     try { Invoke-WebRequest -Uri "http://localhost:$port/shutdown" -UseBasicParsing -TimeoutSec 3 | Out-Null } catch {}
 }
 Start-Sleep -Seconds 2
