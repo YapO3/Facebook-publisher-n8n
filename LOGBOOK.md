@@ -9046,3 +9046,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: No live AI webhook or social publish was run; the actual provider execution path remains unverified.
 - Rollback steps: Restore the listed files from Git commit `e411c4dfefe68e39ea8285ebc38f99d71ddfd7a9`; no database rollback is expected.
 - Related entries / follow-up: `LB-20261204-015`; preserve unrelated pre-existing n8n worktree modifications.
+
+## LB-20261204-017 — Create tags-only migration ZIP
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Move this system to another device without retaining application data, while preserving the tag tables for WhatsApp transfer.
+- Feature ID / rule IDs: Migration package; `[RULE: ai-caption.tags]`; `[RULE: ai-caption.tag-tree]`; `[RULE: ai-caption.tag-connections]`; project logbook
+- Baseline / rollback point: Git commit `c413eb4d0200adac8e9b219007e82787e8c62ff5`; pre-task unrelated n8n changes remain untouched.
+- Changed files/directories: `tmp/FB_Publisher_n8n_tags_only_2026-12-04_Codex_final.zip`; local staging directory `tmp/FB_Publisher_n8n_tags_only_2026-12-04/`; this logbook entry.
+- Added or changed: Created a 274-file, approximately 38.35 MB clean source package with `.env.example`, `MIGRATION-README.md`, `CODEX-INSTALL.md`, portable n8n tool-path defaults and `database/tags-only.sql`. The SQL contains 179 `CaptionTag` rows, 179 `CaptionTagTree` rows and 3 `CaptionTagConnection` rows.
+- Removed: No source or user data will be deleted. The package will omit local secrets, Facebook profiles, uploads, logs, backups, dependencies, runtime databases and other application data.
+- Keep: Application source, tests, workflows, prompts, package manifests, launch scripts and the three tag-related tables needed by the Tags feature.
+- Remove candidates and conditions: None from the authoritative project; omitted files are excluded only from the migration ZIP.
+- Data/API/security/user impact: New device starts without existing accounts, posts, schedules, groups, history, actors or media; tag dictionary/tree/connections remain available. No secrets will be packaged.
+- Validation performed: Read-only source database inspection; tag SQL imported into temporary MySQL database `fb_publisher_tags_check_20261204` and read back with matching counts, then the temporary database was removed; package scan found no forbidden runtime/data paths; final archive scan found zero forbidden entries; archive extraction produced the same 274 files and matching SQL SHA-256; `node --check server.js`; `node --check src/mysql-local-database.js`; `node --test tests/caption-tag-tree.test.js` passed 3/3.
+- Not verified / Needs confirmation: New-device MySQL import and live Facebook/n8n operation cannot be verified on this device package alone. The generated local verification extraction directory remains under `tmp/verify-tags-only-2026-12-04` because the environment blocked recursive cleanup; it is not included in the ZIP.
+- Rollback steps: Delete only the generated local migration artifacts under `tmp/`; the source checkout and database remain unchanged. No source data was deleted.
+- Related entries / follow-up: None.
