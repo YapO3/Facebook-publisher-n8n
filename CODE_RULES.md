@@ -4873,7 +4873,7 @@ Persist the Actor label and contact information used by AI Social caption genera
 
 - MySQL `CaptionActor` is the durable source for the Actor list in local MySQL mode; Draft sync must not delete or rebuild this table.
 - The browser may manage only Actor name and contact information through `/api/caption-actors`; the server validates the name and a non-empty contact value without line breaks, bounded to 2048 characters, then resolves `actorId` before calling n8n.
-- The n8n request receives a request-scoped template body with the selected Actor name and contact information; new output is `Actor Name - contact` without the `WAN-` label, while the Markdown template file is never mutated by Actor selection.
+- The n8n request receives a request-scoped template body with the selected Actor name and contact information; new output is `Actor Name - contact` without the `WAN-` label, while the Markdown template file is never mutated by Actor selection. Caption Recipes may use independent `{{actor_name}}` and `{{actorWhatsApp}}` values while the legacy combined `{{actor_contact}}` remains supported.
 - An Actor contact may be a URL, phone number or other bounded contact text. Replacement validity is determined by whether the optional placeholder or legacy `WAN-` line matched, not by whether the final body text changed.
 - The reserved `unknown` Actor is initialized with the generic contact `011-1670 8816`, is returned as the first Actor row, and is protected from deletion or renaming; only its contact may be edited and it must not receive face photos.
 - Actor CRUD errors must not expose database credentials, webhook secrets or template file paths.
@@ -4900,7 +4900,7 @@ Store local Actor reference photos and use the free local OpenCV YuNet + SFace r
 - For short appearances, one sampled frame meeting the cosine threshold is sufficient only when exactly one Actor qualifies. If more than one Actor qualifies, return `unknown` to avoid assigning the wrong contact.
 - Face recognition runs locally through n8n `Execute Command`; no video embedding or face image is sent to Gemini, and no secrets are embedded in workflow commands or JSON.
 - The normal `start.bat` path must start n8n through `n8n/start-n8n.ps1` so the active webhook process has the restricted `n8n/temp/local-subtitles` file-access allowlist required by `Write Video For Face Recognition`; do not run this workflow against a generic n8n process.
-- A matched Actor may replace the optional `{{actor_contact}}` placeholder or the legacy template `WAN-` contact line. New matched output is `Actor Name - contact information` without `WAN-`, including phone numbers. Automatic results with `actorMatch.status === 'unknown'` or an empty `actorMatch.actorName` must use the protected `unknown` Actor contact, keeping the caption usable and never using an unrelated recognized Actor contact; if the Recipe omits the placeholder, no Actor contact block is added.
+- A matched Actor may replace the optional `{{actor_contact}}` placeholder or the legacy template `WAN-` contact line. New split placeholders `{{actor_name}}` and `{{actorWhatsApp}}` are rendered independently. New matched output is `Actor Name - contact information` without `WAN-`, including phone numbers. Automatic results with `actorMatch.status === 'unknown'` or an empty `actorMatch.actorName` must use an empty Actor name and the protected `unknown` Actor contact, keeping the caption usable and never using an unrelated recognized Actor contact; if the Recipe omits the placeholder, no Actor contact block is added.
 - TikTok Add Post stores the returned `actorMatch` summary in Draft `extra`; existing `AiSocialContent.metadata` mirrors the same summary through the existing Draft-to-MySQL sync. Content Library manual Actor selection remains unchanged.
 
 ### Validation
@@ -5024,7 +5024,7 @@ Load fixed caption formulas from the dedicated Markdown template directory and r
 - Keep the single server-side template ID allowlisted and never expose the template directory path. The active profile may expose the editable caption body through the TikTok settings page because that page is now the configuration authority.
 - Pass the fixed template content to n8n only after server-side template ID resolution.
 - Accept the single Caption Recipe with exactly one `=== CAPTION STYLE ===` section and one `=== CAPTION TEMPLATE ===` section; compile it into the existing `captionPrompt` and `templateBody` fields before n8n dispatch.
-- Allow only `{{opening}}`, optional `{{tags}}` and optional `{{actor_contact}}`; require `{{opening}}`, reject unknown variables during settings save, and insert deduplicated dictionary/video-supported tags only at `{{tags}}`.
+- Allow only `{{opening}}`, optional `{{tags}}`, optional legacy `{{actor_contact}}`, and optional independent `{{actor_name}}`/`{{actorWhatsApp}}`; require `{{opening}}`, reject unknown variables during settings save, and insert deduplicated dictionary/video-supported tags only at `{{tags}}`. When the protected unknown fallback is used, `{{actor_name}}` is empty and `{{actorWhatsApp}}` is the editable generic contact.
 - Keep `{{opening}}` natural and evidence-supported; the generator may return 1–3 short paragraphs and must not be constrained to a fixed hook/context/value formula.
 - Keep the three literal fixed hashtags `#RHMOTO`, `#rhmotoripoh` and `#rhmotortuaran` unchanged and present in every saved Recipe.
 - Expose only safe template metadata and the current Google Maps URL through `GET /api/ai-caption-template`; the TikTok settings API owns the editable template profile. The legacy template endpoint may update only the Google Maps URL line and must accept only a bounded `http` or `https` URL.
@@ -5035,10 +5035,10 @@ Load fixed caption formulas from the dedicated Markdown template directory and r
 
 - Verify the template list contains only allowlisted Markdown files and does not expose absolute paths or raw file contents.
 - Verify valid, missing, traversal and oversized template IDs return the expected result.
-- Verify valid Caption Recipes compile into the existing prompt/template fields, unknown variables are rejected, `{{opening}}` renders, optional `{{tags}}` and `{{actor_contact}}` are omitted when absent, and the three fixed hashtags remain unchanged.
+- Verify valid Caption Recipes compile into the existing prompt/template fields, unknown variables are rejected, `{{opening}}` renders, optional `{{tags}}`, `{{actor_contact}}`, `{{actor_name}}` and `{{actorWhatsApp}}` are omitted when absent, and the three fixed hashtags remain unchanged.
 - Verify the template API does not expose the full Markdown body or template path, invalid URLs are rejected, and a saved Google Maps URL appears in the next rendered caption without changing other fixed blocks.
 - Verify the n8n AI node receives text/template context only and has no credential secret in the workflow JSON.
-- Verify the request-scoped Actor contact value changes only the included `{{actor_contact}}`/legacy `WAN-` line, renders the matched name and phone number or link without a `WAN-` prefix and does not alter the fixed template file; verify the read-only handbook endpoint returns no paths or secrets.
+- Verify the request-scoped Actor contact value changes only the included Actor placeholders/legacy `WAN-` line, renders the matched name and phone number or link without a `WAN-` prefix, renders only the phone/contact for the protected unknown fallback, and does not alter the fixed template file; verify the read-only handbook endpoint returns no paths or secrets.
 - Verify dictionary tags are used only in the upper `{{tags}}` block and the three literal bottom hashtags remain unchanged.
 
 ## [RULE: ui.caption-tags-demo]

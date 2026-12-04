@@ -90,7 +90,8 @@ test('Caption templates use fixed Markdown structure with variables and automati
   assert.match(sales, /name: RH Motor Fixed Structure/);
   assert.match(sales, /\{\{opening\}\}/);
   assert.match(sales, /😎[\s\S]*✅MUKA Rm0[\s\S]*DOCUMENT RINGKAS[\s\S]*PENGHANTARAN SELURUH MALAYSIA/);
-  assert.match(sales, /\{\{actor_contact\}\}/);
+  assert.match(sales, /\{\{actor_name\}\}/);
+  assert.match(sales, /\{\{actorWhatsApp\}\}/);
   assert.match(sales, /https:\/\/share\.google\/zXnW5Tqp0fnAy3skV/);
   assert.match(sales, /\{\{tags\}\}/);
 });
@@ -198,6 +199,8 @@ test('AI Social keeps Actor contact generation valid and places Actor below the 
   assert.match(server, /function normalizeCaptionActorContact\(value\)/);
   assert.match(server, /template\.body\.includes\('\{\{actor_contact\}\}'\)/);
   assert.match(server, /template\.body\.replace\(whatsappLine, `\$\{actorName\} - \$\{contact\}`\)/);
+  assert.match(server, /actor_name/);
+  assert.match(server, /actorWhatsApp/);
   assert.match(html, /id="socialThumbs"[\s\S]*?class="cl-social-options"[\s\S]*?class="cl-content-label cl-social-caption-field"/);
 });
 

@@ -780,7 +780,15 @@ function captionTemplateForActor(template, actor) {
     : whatsappLine.test(template.body)
       ? template.body.replace(whatsappLine, `${actorName} - ${contact}`)
       : template.body;
-  return { ...template, body: body.replace(/\{\{actor\}\}/g, actorName), actorId: actor.id, actorName: actor.name };
+  return {
+    ...template,
+    body: body
+      .replace(/\{\{actor\}\}/g, actorName)
+      .replace(/\{\{actor_name\}\}/g, actorName)
+      .replace(/\{\{actorWhatsApp\}\}/g, contact),
+    actorId: actor.id,
+    actorName: actor.name,
+  };
 }
 
 function updateCaptionTemplateGoogleMapsUrl(id, value) {
@@ -1132,25 +1140,30 @@ async function generateAiCaption(input = {}) {
   const shouldUseUnknownActor = autoActor && (actorMatch?.status === 'unknown' || !actorMatch?.actorName);
   const unknownActor = shouldUseUnknownActor ? await mysqlLocalStore.getUnknownCaptionActor() : null;
   if (shouldUseUnknownActor && !unknownActor) throw captionRequestError('The protected unknown Actor is missing', 503);
-  const actorContact = actor
-    ? `${normalizeCaptionActorName(actor.name)} - ${normalizeCaptionActorContact(actor.whatsappUrl)}`
-    : actorMatch?.status === 'matched' && actorMatch.actorName && result.actorMatch.actorWhatsApp
-      ? `${actorMatch.actorName} - ${normalizeCaptionActorContact(result.actorMatch.actorWhatsApp)}`
-      : unknownActor
-        ? `${normalizeCaptionActorName(unknownActor.name)} - ${normalizeCaptionActorContact(unknownActor.whatsappUrl)}`
-        : 'PM kami untuk maklumat lanjut.';
   const captionActorName = actor
     ? normalizeCaptionActorName(actor.name)
-    : actorMatch?.status === 'matched' && actorMatch.actorName ? normalizeCaptionActorName(actorMatch.actorName) : unknownActor ? normalizeCaptionActorName(unknownActor.name) : '';
+    : actorMatch?.status === 'matched' && actorMatch.actorName ? normalizeCaptionActorName(actorMatch.actorName) : '';
+  const actorWhatsApp = actor
+    ? normalizeCaptionActorContact(actor.whatsappUrl)
+    : actorMatch?.status === 'matched' && actorMatch.actorName && result.actorMatch.actorWhatsApp
+      ? normalizeCaptionActorContact(result.actorMatch.actorWhatsApp)
+      : unknownActor
+        ? normalizeCaptionActorContact(unknownActor.whatsappUrl)
+        : '';
+  const actorContact = captionActorName && actorWhatsApp
+    ? `${captionActorName} - ${actorWhatsApp}`
+    : actorWhatsApp || 'PM kami untuk maklumat lanjut.';
   // [RULE: ai-caption.tag-tree]
   const selectedTags = Array.isArray(result.tags) ? result.tags : [];
   const expandedTags = expandCaptionTagAncestors(selectedTags, tagDictionary, tagTree);
   const captionWithAncestors = injectExpandedCaptionTags(caption, selectedTags, expandedTags);
   const captionWithActorContact = unknownActor ? replaceGenericCaptionContact(captionWithAncestors, actorContact) : captionWithAncestors;
-  const renderedCaption = renderGeneratedCaption(captionWithActorContact, {
+  const captionSource = result?.opening || result?.variables?.opening ? result : captionWithActorContact;
+  const renderedCaption = renderGeneratedCaption(captionSource, {
     templateBody: template.body,
     tags: expandedTags,
     actorName: captionActorName,
+    actorWhatsApp,
     actorContact,
   });
   const safeCaption = renderedCaption || caption || 'Jom singgah ke RH Motor untuk melihat pilihan kenderaan yang sesuai.';

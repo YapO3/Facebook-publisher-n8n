@@ -33,7 +33,7 @@ Place the fixed caption layout, CTA and other approved text here.
 
 {{actor}}
 
-{{actor_contact}}
+{{actor_name}} - {{actorWhatsApp}}
 ```
 
 ## Allowed variables
@@ -41,7 +41,9 @@ Place the fixed caption layout, CTA and other approved text here.
 - `{{opening}}` is required. The workflow generates it from the video evidence.
 - `{{tag}}` is optional. If present, the workflow inserts only approved, evidence-supported tags. Legacy `{{tags}}` is also accepted.
 - `{{actor}}` is optional and contains the recognized Actor's name.
-- `{{actor_contact}}` is optional and contains the recognized Actor contact string, or safe generic contact text when no Actor is confirmed.
+- `{{actor_name}}` is optional and contains the recognized Actor's name. It is empty for the protected unknown fallback.
+- `{{actorWhatsApp}}` is optional and contains the selected Actor's phone number or contact URL. For the protected unknown fallback it contains only the editable generic contact.
+- `{{actor_contact}}` remains supported for compatibility and contains the combined `Actor Name - contact` string, or only the generic contact when no Actor is confirmed.
 
 Do not create other `{{variables}}`. The Settings page rejects unknown variables instead of silently removing them. Keep `#RHMOTO`, `#rhmotoripoh` and `#rhmotortuaran` exactly as written.
 
@@ -74,7 +76,9 @@ Preserve these fixed rules:
 - Keep {{opening}} in the template.
 - Use {{tag}} only when the requested caption layout should display approved evidence-supported tags. Legacy `{{tags}}` remains supported.
 - Use {{actor}} only when the requested caption layout should display the recognized Actor's name.
-- Use {{actor_contact}} only when the requested caption layout should display the Publisher-managed Actor contact block.
+- Use {{actor_name}} only when the requested caption layout should display the recognized Actor's name.
+- Use {{actorWhatsApp}} only when the requested caption layout should display the Publisher-managed Actor phone number or contact URL.
+- Use {{actor_contact}} only for the legacy combined Actor contact block.
 - Do not create any other {{variables}}.
 
 Current Caption Recipe:

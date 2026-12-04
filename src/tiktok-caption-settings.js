@@ -25,7 +25,7 @@ const DEFAULT_FALLBACK_OPENING = [
 
 const CAPTION_RECIPE_STYLE_MARKER = '=== CAPTION STYLE ===';
 const CAPTION_RECIPE_TEMPLATE_MARKER = '=== CAPTION TEMPLATE ===';
-const CAPTION_RECIPE_VARIABLES = new Set(['opening', 'tag', 'tags', 'actor', 'actor_contact']);
+const CAPTION_RECIPE_VARIABLES = new Set(['opening', 'tag', 'tags', 'actor', 'actor_contact', 'actor_name', 'actorWhatsApp']);
 const CAPTION_RECIPE_FIXED_TAGS = ['#RHMOTO', '#rhmotoripoh', '#rhmotortuaran'];
 
 function invalidCaptionRecipe(message) {
@@ -160,9 +160,13 @@ function normalizeProvider(value, fallback, capability) {
   return PROVIDER_CATALOG.some(item => item.id === provider && (!capability || item[capability] === true)) ? provider : fallback;
 }
 
+function migrateLegacyActorContactPlaceholder(value) {
+  return String(value || '').replace(/📞[ \t]*\{\{actor_contact\}\}/g, '📞 {{actor_name}} - {{actorWhatsApp}}');
+}
+
 function normalizeCaptionProfile(input = {}, fallback = DEFAULT_TIKTOK_CAPTION_PROFILE) {
   const source = input && typeof input === 'object' ? input : {};
-  const normalizedTemplateBody = promptValue(source.templateBody, fallback.templateBody)
+  const normalizedTemplateBody = migrateLegacyActorContactPlaceholder(promptValue(source.templateBody, fallback.templateBody))
     .replace(/WAN-\s+https:\/\/wa\.me\/601116498816\b/i, '{{actor_contact}}');
   const result = {
     id: stringValue(source.id, fallback.id).slice(0, PROFILE_MAX_LENGTH),
@@ -179,7 +183,7 @@ function normalizeCaptionProfile(input = {}, fallback = DEFAULT_TIKTOK_CAPTION_P
     captionModel: stringValue(source.captionModel, fallback.captionModel).slice(0, MODEL_MAX_LENGTH),
     captionFallbackModels: modelList(source.captionFallbackModels, fallback.captionFallbackModels),
     captionPrompt: promptValue(source.captionPrompt, fallback.captionPrompt),
-    captionRecipe: promptValue(source.captionRecipe, fallback.captionRecipe || ''),
+    captionRecipe: migrateLegacyActorContactPlaceholder(promptValue(source.captionRecipe, fallback.captionRecipe || '')),
     captionTemperature: boundedNumber(source.captionTemperature, 0, 2, fallback.captionTemperature),
     captionMaxOutputTokens: boundedInteger(source.captionMaxOutputTokens, 1, 32768, fallback.captionMaxOutputTokens),
     responseFormat: 'json',

@@ -9027,3 +9027,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: A live AI webhook generation with a real unknown-face video was not run; no real social post was published. The fallback path is covered by source regression assertions and runtime wiring, but provider execution remains unverified.
 - Rollback steps: Restore the changed project files from Git commit `636a59e147a28e21c07635c2d831c9de53de3b06`; if the startup initializer has inserted `unknown`, restore the CaptionActor row from a pre-change database backup or remove only that seeded row after verifying no dependent face rows exist.
 - Related entries / follow-up: `LB-20261204-011`; existing caption workflow changes remain separate.
+
+## LB-20261204-016 — Split Caption Recipe Actor name and contact variables
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Keep `{{actor_contact}}` compatible while adding independent `{{actor_name}}` and `{{actorWhatsApp}}` variables, so an unknown automatic Actor match renders only the generic phone contact instead of the literal name `unknown`.
+- Feature ID / rule IDs: AI Social Caption; `[RULE: ai-caption.actors]`; `[RULE: ai-caption.face-recognition]`; `[RULE: ai-caption.templates]`; `[RULE: ai-caption.generation]`
+- Baseline / rollback point: Git commit `e411c4dfefe68e39ea8285ebc38f99d71ddfd7a9`; unrelated pre-task n8n changes remain untouched.
+- Changed files/directories: `src/caption-output.js`, `src/tiktok-caption-settings.js`, `server.js`, `public/js/tiktok-post.js`, `n8n/prompts/caption-templates/rh-motor-sales.md`, `n8n/prompts/caption-recipe-handbook.md`, `tests/caption-output.test.js`, `tests/caption-recipe.test.js`, `tests/content-library-media.test.js`, `CODE_RULES.md`, `LOGBOOK.md`.
+- Added or changed: Added split Actor name/contact placeholders and final server-side rendering support; kept the legacy combined placeholder; made the default template use the split placeholders; added automatic migration for the existing default contact line, regression coverage and updated project rules/UI help text.
+- Removed: None planned.
+- Keep: Existing Actor CRUD, protected unknown Actor, legacy Caption Recipe behavior, n8n request/response shapes, fixed hashtags, unrelated worktree changes and all publishing flows.
+- Remove candidates and conditions: None.
+- Data, database, API, compatibility, security and user-visible impact: No database schema or API shape change. Existing `{{actor_contact}}` Recipes remain accepted, while the active default contact line is migrated in memory to the split variables. Unknown captions show only the configured phone contact when the split placeholders are used. No secrets or user content were added.
+- Validation performed: `node --check server.js`, `node --check src/caption-output.js`, `node --check src/tiktok-caption-settings.js`, `node --check public/js/tiktok-post.js`; focused tests 33/33 passed; full project tests 185 passed with one pre-existing unrelated `tests/tiktok-settings-modal.test.js` failure caused by its broad no-Chinese assertion against existing `tiktokPostCopy.zh`; `git diff --check`; server restart; read-only `/settings/tiktok-post` returned split `templateBody` and `captionRecipe`; read-only Actor API kept `unknown` first with contact `011-1670 8816` and faceCount 0; browser Prompt settings visibly showed `📞 {{actor_name}} - {{actorWhatsApp}}`.
+- Not verified / Needs confirmation: No live AI webhook or social publish was run; the actual provider execution path remains unverified.
+- Rollback steps: Restore the listed files from Git commit `e411c4dfefe68e39ea8285ebc38f99d71ddfd7a9`; no database rollback is expected.
+- Related entries / follow-up: `LB-20261204-015`; preserve unrelated pre-existing n8n worktree modifications.

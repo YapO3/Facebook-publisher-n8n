@@ -17,3 +17,12 @@ test('plain caption removes model diagnostic noise', () => {
   const caption = renderGeneratedCaption('"#rhmotoripoh" -> exists in dict "#wmoto" -> exists in dict\n\n😎\n\nTunggu apa lagi!');
   assert.equal(caption, '😎\n\nTunggu apa lagi!');
 });
+
+test('split Actor variables omit the unknown name but keep its contact', () => {
+  const caption = renderGeneratedCaption({ opening: ['Hook paragraph'] }, {
+    templateBody: '{{opening}}\n📞 {{actor_name}} - {{actorWhatsApp}}',
+    actorName: '',
+    actorWhatsApp: '011-1670 8816',
+  });
+  assert.equal(caption, 'Hook paragraph\n📞 011-1670 8816');
+});
