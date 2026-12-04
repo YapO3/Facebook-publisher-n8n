@@ -8802,6 +8802,25 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Rollback steps: Restore changed files to Git commit `3bc611a79a00839a270456c94a6f30ceb01e92bc`; no persistent data rollback is needed.
 - Related entries / follow-up: `LB-20261204-002`.
 
+## LB-20261204-004 — Add isolated OpenAI caption workflow
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Create a new AI caption workflow for this project using the OpenAI API instead of Gemini, while keeping the current Gemini production workflow unchanged.
+- Feature ID / rule IDs: AI Social Caption; `[RULE: ai-caption.openai-workflow]`; `[RULE: n8n.source-authority]`
+- Baseline / rollback point: Git commit `3bc611a79a00839a270456c94a6f30ceb01e92bc`.
+- Changed files/directories: `n8n/workflows/ai-social-caption-openai.json`, `n8n/workflows/ai-social-caption-openai.test.mjs`, `n8n/CODE_RULES.md`, `LOGBOOK.md`.
+- Added or changed: Add an inactive, separately testable OpenAI caption workflow with a distinct webhook path; use local ASR/OCR for video evidence and send only text evidence to an n8n `openAiApi` credential.
+- Removed: None.
+- Keep: Existing Gemini workflow, production `ai-social-caption` webhook, Publisher settings, local transcription contract, caption template structure, approved-tag filtering and Actor response compatibility.
+- Remove candidates and conditions: None.
+- Data, database, API, compatibility, security and user-visible impact: No database or production endpoint change; the new test webhook remains inactive until imported, credential-bound and deliberately tested. Secret key must remain in n8n credential storage and must not enter source, logs or prompts.
+- Validation performed: Created and connection-tested the new n8n credential `RH Motor OpenAI Caption` without exposing its key; imported and saved `AI Social Caption - RH OpenAI (Test)` with `active=false` and webhook path `ai-social-caption-openai-test`; confirmed n8n auto-bound the new credential; `node --test n8n/workflows/*.test.mjs` passed 56/56; `node --test tests/*.test.js` passed 184/184; `node --check server.js`; workflow JSON parse and secret-like scan passed.
+- Not verified / Needs confirmation: No real OpenAI caption request or test-video execution was run, so model access during workflow execution, prompt quality, quota and the returned live caption contract remain to be confirmed. The workflow is intentionally not Published/active and production settings were not changed.
+- Rollback steps: Delete only the new workflow/test/rule changes or restore them to Git commit `3bc611a79a00839a270456c94a6f30ceb01e92bc`; do not change or delete the existing Gemini workflow or user data.
+- Related entries / follow-up: Existing Gemini caption entries and the n8n API/model configuration manual.
+
 ## LB-20261204-005 — Compact Schedule Post Pending header
 
 - Date/time: 2026-12-04 Asia/Kuala_Lumpur

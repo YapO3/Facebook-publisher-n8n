@@ -1,0 +1,130 @@
+{
+  "name": "AI Social Caption - RH OpenAI (Test)",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "ai-social-caption-openai-test", "responseMode": "responseNode", "options": {} },
+      "id": "ai-caption-openai-webhook",
+      "name": "OpenAI Test Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [ -1120, 0 ],
+      "webhookId": "ai-social-caption-openai-test-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// [RULE: ai-caption.openai-workflow]\nconst input = $input.first()?.json || {};\nconst body = input.body || input;\nconst expected = String($env.N8N_CAPTION_WEBHOOK_SECRET || '');\nconst headers = input.headers && typeof input.headers === 'object' ? input.headers : {};\nconst supplied = String(headers['x-caption-webhook-secret'] || headers['X-Caption-Webhook-Secret'] || '');\nif (expected && supplied !== expected) throw new Error('Invalid caption webhook secret');\nconst media = Array.isArray(body.media) ? body.media : [];\nif (media.length !== 1 || String(media[0]?.kind || '').toLowerCase() !== 'video' || !media[0]?.url) throw new Error('AI Social Content requires exactly one video with a URL');\nconst template = body.template && typeof body.template === 'object' ? body.template : null;\nif (!template?.id || !template?.body) throw new Error('Caption template is required');\nconst captionProfile = body.captionProfile && typeof body.captionProfile === 'object' ? body.captionProfile : {};\nreturn [{ json: { media: [media[0]], autoActor: body.autoActor === true, platforms: Array.isArray(body.platforms) ? body.platforms : [], captionProfile, style: captionProfile.style || body.style || 'rh-malaysian-malay', n8nProjectRoot: String(body.n8nProjectRoot || $env.N8N_PROJECT_ROOT || '').trim(), template: { id: String(template.id), name: String(template.name || template.id), description: String(template.description || ''), fixedTags: Array.isArray(template.fixedTags) ? template.fixedTags.map(tag => String(tag).trim()).filter(Boolean) : [], tagDictionary: Array.isArray(template.tagDictionary) ? [...new Set(template.tagDictionary.map(tag => String(tag).trim()).filter(Boolean))] : [], body: String(template.body) } } }];"
+      },
+      "id": "ai-caption-openai-validate",
+      "name": "Validate OpenAI Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [ -900, 0 ]
+    },
+    {
+      "parameters": { "fieldToSplitOut": "media", "include": "allOtherFields", "options": {} },
+      "id": "ai-caption-openai-split",
+      "name": "Split Media",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [ -680, 0 ]
+    },
+    {
+      "parameters": { "url": "={{$json.media.url}}", "options": { "response": { "response": { "responseFormat": "file", "outputPropertyName": "media" } } } },
+      "id": "ai-caption-openai-download",
+      "name": "Download Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [ -460, 0 ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// [RULE: ai-caption.openai-workflow]\nconst item = $input.first();\nconst safeId = String($execution.id || Date.now()).replace(/[^A-Za-z0-9_-]/g, '_');\nconst root = String(item.json.n8nProjectRoot || $env.N8N_PROJECT_ROOT || '').trim();\nif (!root) throw new Error('N8N_PROJECT_ROOT is not configured. Start n8n with start-n8n.ps1.');\nconst directory = root.replace(/[\\\\/]+$/, '') + '\\\\temp\\\\local-subtitles';\nreturn [{ json: { ...item.json, localVideoPath: `${directory}\\\\ai-social-openai-${safeId}.mp4`, transcriptionOutputDirectory: directory }, binary: item.binary }];"
+      },
+      "id": "ai-caption-openai-path",
+      "name": "Prepare Local Video Path",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [ -240, 0 ]
+    },
+    {
+      "parameters": { "fileName": "={{$json.localVideoPath}}", "dataPropertyName": "media", "options": {} },
+      "id": "ai-caption-openai-write-video",
+      "name": "Write Video To Temp",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [ -20, 0 ]
+    },
+    {
+      "parameters": {
+        "executeOnce": true,
+        "command": "={{'powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"' + ($env.N8N_PROJECT_ROOT || $json.n8nProjectRoot) + '\\\\scripts\\\\local-transcribe-script.ps1\" -InputVideoPath \"' + $json.localVideoPath + '\" -OutputDirectory \"' + $json.transcriptionOutputDirectory + '\" -ModelPath \"' + ($json.captionProfile?.localWhisperModelPath || $env['WHISPER_MODEL_' + String($json.captionProfile?.localWhisperModel || 'small').toUpperCase().replace(/[^A-Z0-9-]/g, '_') + '_PATH'] || $env.WHISPER_MODEL_PATH || '') + '\" -FFmpegPath \"' + ($json.captionProfile?.localFfmpegPath || $env.FFMPEG_PATH || '') + '\" -Language \"' + ($json.captionProfile?.localAsrLanguage || 'auto') + '\" -QueueSeconds ' + Number($json.captionProfile?.whisperQueueSeconds || 30)}}"
+      },
+      "id": "ai-caption-openai-transcribe",
+      "name": "Execute Local Transcription",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [ 200, 0 ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// [RULE: ai-caption.openai-workflow]\nconst request = $('Validate OpenAI Request').first().json;\nconst text = String($json.stdout || '').replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/g, '').trim();\nlet parsed;\ntry { parsed = JSON.parse(text); } catch (_) { throw new Error('Local transcription returned invalid JSON.'); }\nif (parsed.status !== 'success' || !parsed.script) throw new Error('Local transcription did not return a script.');\nconst clean = value => String(value || '').replace(/\\r/g, '').split(/\\n{2,}/).map(line => line.replace(/\\n/g, ' ').replace(/\\s+/g, ' ').trim()).filter(Boolean).join('\\n\\n');\nconst spokenScript = clean(parsed.script);\nconst subtitleScript = clean(parsed.subtitleScript || '');\nconst script = [spokenScript, subtitleScript ? 'Visible subtitle/OCR text:\\n' + subtitleScript : ''].filter(Boolean).join('\\n\\n');\nconst template = request.template;\nconst variableNames = [...new Set([...String(template.body).matchAll(/\\{\\{([A-Za-z0-9_]+)\\}\\}/g)].map(match => match[1]).filter(name => !['opening', 'tags'].includes(name)))];\nconst prompt = [\n  'Generate the dynamic opening for a RH Motor Malaysian Malay caption.',\n  'Return JSON only: {\\\"title\\\":\\\"\\\",\\\"type\\\":\\\"audience_use_case\\\",\\\"opening\\\":[\\\"paragraph 1\\\",\\\"paragraph 2\\\",\\\"paragraph 3\\\"],\\\"variables\\\":{},\\\"tags\\\":[],\\\"openingAnalysis\\\":[],\\\"confidence\\\":0.0}.',\n  'Write exactly three short, natural Malaysian Malay paragraphs. Use only facts explicitly supported by the transcript or visible subtitle/OCR text.',\n  'Do not invent price, stock, loan, warranty, promotion, mileage, model year, performance, delivery promise, contact details, address or other sales claims.',\n  'Choose every applicable tag only from this approved dictionary and return no invented tags: ' + JSON.stringify(template.tagDictionary),\n  'Fill only these template variables when evidence supports them: ' + JSON.stringify(variableNames),\n  'The original video binary is not sent to OpenAI; transcript/OCR text is the only evidence available.',\n  'Transcript and OCR evidence:\\n' + script,\n].join('\\n\\n');\nreturn [{ json: { ...request, script, spokenScript, subtitleScript, variableNames, prompt } }];"
+      },
+      "id": "ai-caption-openai-prompt",
+      "name": "Prepare OpenAI Caption Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [ 420, 0 ]
+    },
+    {
+      "parameters": {
+        "resource": "text",
+        "operation": "message",
+        "modelId": "={{$json.captionProfile?.captionModel || 'gpt-4o-mini'}}",
+        "messages": { "values": [ { "content": "={{($json.captionProfile?.captionPrompt ? String($json.captionProfile.captionPrompt) + '\\n' : '') + $json.prompt}}" } ] },
+        "options": { "responseFormat": "json_object" }
+      },
+      "id": "ai-caption-openai-model",
+      "name": "Generate Caption with OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [ 640, 0 ],
+      "continueOnFail": true,
+      "credentials": { "openAiApi": { "id": "", "name": "RH Motor OpenAI Caption" } }
+    },
+    {
+      "parameters": {
+        "jsCode": "// [RULE: ai-caption.openai-workflow]\nconst source = $('Prepare OpenAI Caption Prompt').first().json;\nfunction parseCandidate(value) {\n  if (typeof value !== 'string') return value;\n  const text = value.trim().replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '');\n  try { return JSON.parse(text); } catch (_) { const start = text.indexOf('{'); const end = text.lastIndexOf('}'); if (start >= 0 && end > start) { try { return JSON.parse(text.slice(start, end + 1)); } catch (_) {} } return null; }\n}\nfunction findResult(value, depth = 0) {\n  if (depth > 6 || value == null) return null;\n  if (typeof value === 'string') return findResult(parseCandidate(value), depth + 1);\n  if (typeof value !== 'object') return null;\n  if (value.opening || value.variables || value.tags || value.title) return value;\n  for (const key of ['output', 'text', 'content', 'message', 'response', 'result', 'data', 'json']) { const found = findResult(value[key], depth + 1); if (found) return found; }\n  for (const child of Object.values(value)) { const found = findResult(child, depth + 1); if (found) return found; }\n  return null;\n}\nconst extracted = findResult($json) || {};\nconst fallback = Array.isArray(source.captionProfile?.fallbackOpening) && source.captionProfile.fallbackOpening.length === 3 ? source.captionProfile.fallbackOpening.map(value => String(value).trim()).filter(Boolean) : ['Ada yang sedang cari motor yang sesuai untuk kegunaan harian?', 'Jom tengok video ini untuk faham apa yang dikongsikan.', 'Tonton sampai habis dan PM kami untuk maklumat lanjut.'];\nconst generated = Array.isArray(extracted.opening) ? extracted.opening.map(value => String(value).replace(/\\s+/g, ' ').trim()).filter(Boolean) : [];\nconst opening = generated.length === 3 ? generated : fallback;\nconst normalizeTag = value => String(value || '').trim().replace(/^#+/, '').replace(/[^\\p{L}\\p{N}_-]+/gu, '');\nconst dictionary = (source.template.tagDictionary || []).map(normalizeTag).filter(Boolean);\nconst allowed = new Set(dictionary.map(value => value.toLowerCase()));\nconst evidence = String(source.script || '').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, '');\nconst supported = value => { const tag = normalizeTag(value); const compact = tag.toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ''); return Boolean(compact && evidence.includes(compact)); };\nconst aiTags = Array.isArray(extracted.tags) ? extracted.tags : [];\nconst tags = [...new Set([...source.template.fixedTags, ...aiTags].map(normalizeTag).filter(value => allowed.has(value.toLowerCase()) && supported(value)).map(value => '#' + value))];\nconst replacements = { opening: opening.join('\\n\\n'), tags: tags.join(' ') };\nconst caption = String(source.template.body).replace(/\\{\\{([A-Za-z0-9_]+)\\}\\}/g, (_, name) => Object.prototype.hasOwnProperty.call(replacements, name) ? replacements[name] : String(extracted.variables?.[name] || '')).replace(/\\n{3,}/g, '\\n\\n').trim();\nconst confidence = Number(extracted.confidence);\nreturn [{ json: { success: true, provider: 'openai', model: String(source.captionProfile?.captionModel || 'gpt-4o-mini'), title: String(extracted.title || source.template.name || 'AI Social Content'), script: source.script, caption, templateId: source.template.id, tags, type: String(extracted.type || 'audience_use_case'), opening, openingAnalysis: Array.isArray(extracted.openingAnalysis) ? extracted.openingAnalysis : [], confidence: Number.isFinite(confidence) ? Math.min(1, Math.max(0, confidence)) : 0.2, fallbackUsed: generated.length !== 3, actorMatch: { status: 'unknown' } } }];"
+      },
+      "id": "ai-caption-openai-normalize",
+      "name": "Render OpenAI Caption Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [ 860, 0 ]
+    },
+    {
+      "parameters": { "respondWith": "json", "responseBody": "={{$json}}", "options": {} },
+      "id": "ai-caption-openai-response",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [ 1080, 0 ]
+    }
+  ],
+  "connections": {
+    "OpenAI Test Webhook": { "main": [ [ { "node": "Validate OpenAI Request", "type": "main", "index": 0 } ] ] },
+    "Validate OpenAI Request": { "main": [ [ { "node": "Split Media", "type": "main", "index": 0 } ] ] },
+    "Split Media": { "main": [ [ { "node": "Download Video", "type": "main", "index": 0 } ] ] },
+    "Download Video": { "main": [ [ { "node": "Prepare Local Video Path", "type": "main", "index": 0 } ] ] },
+    "Prepare Local Video Path": { "main": [ [ { "node": "Write Video To Temp", "type": "main", "index": 0 } ] ] },
+    "Write Video To Temp": { "main": [ [ { "node": "Execute Local Transcription", "type": "main", "index": 0 } ] ] },
+    "Execute Local Transcription": { "main": [ [ { "node": "Prepare OpenAI Caption Prompt", "type": "main", "index": 0 } ] ] },
+    "Prepare OpenAI Caption Prompt": { "main": [ [ { "node": "Generate Caption with OpenAI", "type": "main", "index": 0 } ] ] },
+    "Generate Caption with OpenAI": { "main": [ [ { "node": "Render OpenAI Caption Response", "type": "main", "index": 0 } ] ] },
+    "Render OpenAI Caption Response": { "main": [ [ { "node": "Respond to Webhook", "type": "main", "index": 0 } ] ] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "versionId": "ai-caption-openai-test-v1",
+  "meta": { "templateCredsSetupCompleted": false },
+  "tags": []
+}

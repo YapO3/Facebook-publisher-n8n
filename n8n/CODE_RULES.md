@@ -252,3 +252,36 @@ Synchronize direct `.mp4` files in the configured Lark Drive `PENDING` folder in
 - Parse the workflow JSON and run `node --test workflows/lark-drive-pending-to-base.test.mjs`.
 - Run the script once with `--dry-run` against the configured Drive folder and Base table.
 - With a real test file, verify one Base record is created with `ID=RHM_YYYYMMDD_NNN`, `THEME`, `MOTOR MODEL`, `SA`, `EDITED DATE` equal to the Drive upload date, `DRIVE LINK`, `STATUS=PENDING`, one `VIDEO` attachment and one `THUMBNAIL` attachment; run it again and verify no duplicate is created.
+
+## [RULE: ai-caption.openai-workflow]
+
+### Purpose
+
+Provide a separate, inactive OpenAI caption adapter for safe testing without changing the active Gemini workflow or the production `ai-social-caption` webhook.
+
+### Inputs and outputs
+
+- Input: the existing Publisher caption request with exactly one video URL, the server-resolved caption template, caption profile and optional webhook secret.
+- Video evidence: local FFmpeg/Whisper ASR and local subtitle/OCR script. The original video binary must not be sent to OpenAI.
+- Output: Publisher-compatible `success`, `provider`, `model`, `title`, `script`, `caption`, `templateId`, `tags`, `type`, `opening`, `openingAnalysis`, `confidence`, `fallbackUsed` and `actorMatch` fields.
+
+### Must preserve
+
+- Use a distinct test path `ai-social-caption-openai-test`; keep the workflow `active=false` until the user deliberately imports, binds and tests it.
+- Bind only the new n8n `openAiApi` credential named `RH Motor OpenAI Caption`; do not reuse the legacy `OpenAI account` credential and never put the API key in workflow JSON, prompts, command arguments or logs.
+- Keep webhook-secret validation, one-video validation, local project path handling, the existing local transcription JSON contract and the fixed caption template structure.
+- Send transcript/OCR text and approved template context to the OpenAI text node; do not connect video binary to that node.
+- Keep approved tag filtering evidence-based and preserve the generic `actorMatch.status=unknown` response until local Actor recognition is explicitly added to this adapter.
+- Do not change Publisher settings, the active Gemini workflow, production webhook ownership, schedules or Facebook/TikTok publishing as part of this adapter.
+
+### Dependencies and limitations
+
+- n8n must have the new `RH Motor OpenAI Caption` credential configured with the user-created OpenAI API key; the key must remain inside n8n credential storage.
+- n8n must have `N8N_PROJECT_ROOT`, `NODES_EXCLUDE=[]`, the local FFmpeg/Whisper configuration and the built-in `Execute Command` and `Write Binary File` nodes enabled.
+- The default text model is `gpt-4o-mini`; a validated `captionProfile.captionModel` may override it. Model access, quota, JSON output behavior and the real test-video response remain unverified until a live n8n execution succeeds.
+
+### Required checks
+
+- Parse `workflows/ai-social-caption-openai.json` and run `node --test workflows/ai-social-caption-openai.test.mjs`.
+- Run the full n8n workflow test set and the project Node test set; scan workflow source for secret-like values.
+- In n8n, create or select only `RH Motor OpenAI Caption`, run its credential/provider test, then call the distinct test webhook with a safe video and confirm the response contract, OpenAI provider/model, evidence-backed caption and no schedule/publish side effect.
