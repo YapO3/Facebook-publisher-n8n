@@ -180,7 +180,7 @@ Bridge the configured Lark Base `Table 3` to the local Publisher/n8n Auto Post P
 - Keep `public/schedule-post.html` and the legacy `public/tiktok-post.html` compatibility route, visible Schedule Post behavior and existing API response contracts unchanged; long caption calls may use the Publisher's job endpoints.
 - Create TikTok or Facebook schedules as Pending only during this integration; never call a real TikTok or Facebook publish worker from the bridge.
 - Accept only the configured Base/table and field IDs. Do not silently fall back to the legacy Lark schema.
-- Validate the independent webhook secret, reject missing/invalid payloads, enforce the shared `PUBLISHER_MAX_VIDEO_MB` video limit (default 100 MB) and write visible `Failed`/`Last Error` state on errors.
+- Validate the independent webhook secret, reject missing/invalid payloads, enforce the shared `PUBLISHER_MAX_VIDEO_MB` video limit (default 300 MB) and write visible `Failed`/`Last Error` state on errors.
 - Use record ID and Publisher Schedule ID idempotency guards so repeated webhook delivery or polling cannot create duplicate schedules or attachments.
 - Keep Lark app credentials, Base credentials and webhook secrets in the Windows User environment or n8n credential storage; never place values in workflow JSON, source, logs or tests.
 

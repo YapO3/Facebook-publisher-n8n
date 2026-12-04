@@ -8744,3 +8744,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Another module's integration is not included; live Facebook UI is not part of this checkpoint.
 - Rollback steps: Restore implementation/test/rule files to Git commit `f668ae2`; no persistent data rollback is planned.
 - Related entries / follow-up: `LB-20261203-001`, `LB-20261203-015`.
+
+## LB-20261204-001 — Set upload timeout and video size baseline
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Verify and adjust the upload/request timeout to 10 minutes and allow video files below or equal to 300 MB.
+- Feature ID / rule IDs: Media upload; `[RULE: media.upload]`; `[RULE: media.upload-validation]`; `[RULE: lark-base.pending-bridge]`
+- Baseline / rollback point: Git commit `e9214ba437d67796ee02c41f5eb35a193b9a78a1`.
+- Changed files/directories: `server.js`, `src/media-validation.js`, `.env.example`, `tests/media-validation.test.js`, `n8n/workflows/ai-social-caption-gemini-video.json`, `n8n/workflows/ai-social-caption-gemini-video.test.mjs`, `CODE_RULES.md`, `n8n/CODE_RULES.md`, `n8n/workflows/README.md`, `LOGBOOK.md`.
+- Added or changed: Set the Publisher HTTP request/socket timeout to 10 minutes; raised the shared default decoded video limit to 300 MB; set the active Gemini video download, resumable-upload initialization and bytes-upload nodes to 10 minutes; added regression coverage and aligned project/n8n documentation.
+- Removed: None.
+- Keep: Base64 upload contract, upload path boundary, file signature validation, image 20 MB limit, bridge idempotency and scheduled worker timeout behavior.
+- Remove candidates and conditions: None.
+- Data, database, API, compatibility, security and user-visible impact: No schema or endpoint shape change; larger uploads use more memory and disk while remaining constrained to the existing uploads directory and validation rules.
+- Validation performed: `node --check server.js`; `node --check src/media-validation.js`; JSON parse and timeout readback for the three Gemini HTTP nodes; `node --test tests/media-validation.test.js tests/scheduler-contract.test.js` (16 passed); `node --test n8n/workflows/ai-social-caption-gemini-video.test.mjs` (17 passed); full `node --test tests/*.test.js` (184 passed); `git diff --check`.
+- Not verified / Needs confirmation: A real 300 MB upload and live Gemini execution were not performed. The running Publisher/n8n processes must be restarted before the new configuration is active.
+- Rollback steps: Restore the changed files to Git commit `e9214ba437d67796ee02c41f5eb35a193b9a78a1`; do not alter unrelated pre-existing `n8n/` worktree changes.
+- Related entries / follow-up: Recheck the exact active `.env` value after implementation; it currently has no `PUBLISHER_MAX_VIDEO_MB` override.

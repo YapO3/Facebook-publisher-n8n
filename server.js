@@ -75,6 +75,7 @@ process.on('exit', () => startupLock?.release());
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const HTTP_REQUEST_TIMEOUT_MS = 10 * 60 * 1000;
 const N8N_CAPTION_WEBHOOK_URL = String(process.env.N8N_CAPTION_WEBHOOK_URL || '').trim();
 const N8N_CAPTION_WEBHOOK_SECRET = String(process.env.N8N_CAPTION_WEBHOOK_SECRET || '').trim();
 const CAPTION_TEMPLATE_DIR = path.resolve(String(process.env.N8N_CAPTION_TEMPLATE_DIR || path.join(BASE_DIR, 'n8n', 'prompts', 'caption-templates')).trim());
@@ -7602,7 +7603,7 @@ function buildMarketplaceHistoryExtra(body, account) {
 async function startServer() {
   try {
     await larkPrimaryReadyPromise;
-    app.listen(PORT, () => {
+    const httpServer = app.listen(PORT, () => {
       startupLock?.release();
       origLog(`🚀 Server running at http://localhost:${PORT}`);
       if (LAUNCH_MODE === 'web' && OPEN_FACEBOOK_ON_WEB_START) {
@@ -7614,6 +7615,8 @@ async function startServer() {
         void loadDeferredLarkRuntime();
       }
     });
+    httpServer.requestTimeout = HTTP_REQUEST_TIMEOUT_MS;
+    httpServer.timeout = HTTP_REQUEST_TIMEOUT_MS;
   } catch (error) {
     startupLock?.release();
     const runtimeLabel = LOCAL_DATABASE_ONLY

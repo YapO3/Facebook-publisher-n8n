@@ -51,7 +51,7 @@
               "outputPropertyName": "media"
             }
           },
-          "timeout": 120000
+          "timeout": 600000
         }
       },
       "id": "ai-caption-gemini-download",
@@ -176,7 +176,8 @@
               "fullResponse": true,
               "neverError": true
             }
-          }
+          },
+          "timeout": 600000
         }
       },
       "id": "ai-caption-gemini-start-upload",
@@ -241,7 +242,8 @@
               "fullResponse": true,
               "neverError": true
             }
-          }
+          },
+          "timeout": 600000
         }
       },
       "id": "ai-caption-gemini-upload-bytes",

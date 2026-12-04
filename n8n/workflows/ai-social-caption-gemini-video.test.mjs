@@ -35,8 +35,10 @@ test('Gemini workflow keeps the existing upload path and adds local face recogni
   assert.equal(nodeByName('Download Video Binary')?.retryOnFail, true);
   assert.equal(nodeByName('Download Video Binary')?.maxTries, 3);
   assert.equal(nodeByName('Download Video Binary')?.waitBetweenTries, 1000);
-  assert.equal(nodeByName('Download Video Binary')?.parameters.options.timeout, 120000);
+  assert.equal(nodeByName('Download Video Binary')?.parameters.options.timeout, 600000);
+  assert.equal(nodeByName('Start Gemini File Upload')?.parameters.options.timeout, 600000);
   assert.equal(nodeByName('Upload Video Bytes to Gemini')?.parameters.contentType, 'binaryData');
+  assert.equal(nodeByName('Upload Video Bytes to Gemini')?.parameters.options.timeout, 600000);
   assert.equal(nodeByName('Extract Caption Variables')?.type, 'n8n-nodes-base.httpRequest');
   assert.equal(nodeByName('Analyze Video with Gemini')?.parameters.url, "={{'https://generativelanguage.googleapis.com/v1beta/models/' + $json.geminiModel + ':generateContent'}}");
   assert.equal(nodeByName('Extract Caption Variables')?.parameters.url, "={{'https://generativelanguage.googleapis.com/v1beta/models/' + $json.geminiModel + ':generateContent'}}");
