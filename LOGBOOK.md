@@ -8934,3 +8934,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: A full live n8n OpenAI caption request was not executed, so the OpenAI credential/provider quota, final caption response and end-to-end webhook response remain unverified. No production publish action is part of this fix.
 - Rollback steps: Restore `LOGBOOK.md`, `n8n/CODE_RULES.md` and `n8n/scripts/local-transcribe-script.ps1` from Git commit `10d6fa4`, then remove the added `n8n/scripts/local-transcribe-script.test.mjs`; do not touch pre-existing modified n8n files or user data.
 - Related entries / follow-up: `LB-20261204-009`; n8n learning record updated at `C:\Users\User\Documents\Obsidian\知识仓库\wiki\topics\n8n 学习记录.md`.
+
+## LB-20261204-011 — Accept a unique short-appearance Actor candidate
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Let brief face appearances match when at least one sampled face frame identifies a unique Actor; retain `unknown` when multiple Actor candidates match.
+- Feature ID / rule IDs: AI Social Caption; `[RULE: ai-caption.face-recognition]`
+- Baseline / rollback point: Git commit `1aa322596fc26c0ccb3d8c9dce05083c045ddb7a`.
+- Changed files/directories: `n8n/scripts/recognize_actor_face.py`, `n8n/scripts/actor_match.py`, `n8n/scripts/test_actor_match.py`, `CODE_RULES.md`, `LOGBOOK.md`.
+- Added or changed: Replaced the winner-share ratio gate with unique-candidate selection using the existing cosine threshold; a single qualifying frame is accepted when no other Actor qualifies. Multiple qualifying Actors remain `unknown`.
+- Removed: The 60% frame-consistency acceptance requirement.
+- Keep: Existing 12-frame sampling, YuNet/SFace models, cosine threshold, local-only processing, JSON shape, temporary-video cleanup and generic-contact fallback.
+- Remove candidates and conditions: None.
+- Data, database, API, compatibility, security and user-visible impact: No schema or write-path change; a unique brief match can now populate Actor contact, while multiple qualifying Actors remain `unknown`.
+- Validation performed: `py -3 n8n/scripts/test_actor_match.py -v` (4 passed); Python `py_compile` passed; Gemini/OpenAI workflow tests passed 24/24; `git diff --check` passed. On a temporary copy of the supplied 58.62-second, 2160×3840, 60-fps video, the recognizer returned `status=matched`, `actorName=SUFI`, `confidence=0.7957`, `framesAnalyzed=6`, `matchedFrames=2`; the source video SHA-256 was unchanged and the temporary copy was cleaned.
+- Not verified / Needs confirmation: No full n8n webhook/caption request or real Facebook/TikTok publish was run. No user post was published.
+- Rollback steps: Restore `CODE_RULES.md`, `LOGBOOK.md` and `n8n/scripts/recognize_actor_face.py` from Git commit `1aa3225`, then remove `n8n/scripts/actor_match.py` and `n8n/scripts/test_actor_match.py`.
+- Related entries / follow-up: `LB-20261204-010` and the supplied n8n execution `#289022`.

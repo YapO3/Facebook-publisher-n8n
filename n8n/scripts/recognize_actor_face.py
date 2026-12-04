@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+from actor_match import select_actor_candidate
 
 
 def emit(payload):
@@ -162,29 +163,12 @@ def main():
             observations.append((best_actor, best_score))
         capture.release()
 
-        usable = len(observations)
-        if usable < 2:
-            emit(unknown("Fewer than two usable face frames", framesAnalyzed=usable))
+        selection = select_actor_candidate(observations, args.threshold)
+        if selection["status"] != "matched":
+            emit(unknown(selection["reason"], framesAnalyzed=selection.get("framesAnalyzed", 0)))
             return 0
-        per_actor = {}
-        for actor_id, score in observations:
-            if score >= float(args.threshold):
-                per_actor.setdefault(actor_id, []).append(score)
-        if not per_actor:
-            emit(unknown("No reliable Actor match", framesAnalyzed=usable))
-            return 0
-        ranked = sorted(per_actor.items(), key=lambda item: (len(item[1]), sum(item[1]) / len(item[1])), reverse=True)
-        winner_id, winner_scores = ranked[0]
-        if len(ranked) > 1:
-            second_id, second_scores = ranked[1]
-            if len(winner_scores) == len(second_scores) and abs(sum(winner_scores) / len(winner_scores) - sum(second_scores) / len(second_scores)) < 0.03:
-                emit(unknown("Multiple Actors have similar face scores", framesAnalyzed=usable))
-                return 0
-        if len(winner_scores) < 2 or len(winner_scores) / usable < 0.6:
-            emit(unknown("Actor match did not reach the frame-consistency threshold", framesAnalyzed=usable, matchedFrames=len(winner_scores)))
-            return 0
-        info = actor_info[winner_id]
-        emit({"status": "matched", "actorId": winner_id, **info, "confidence": round(sum(winner_scores) / len(winner_scores), 4), "framesAnalyzed": usable, "matchedFrames": len(winner_scores)})
+        info = actor_info[selection["actorId"]]
+        emit({"status": "matched", **selection, **info})
         return 0
     except Exception as error:
         emit({"status": "error", "actorId": None, "actorName": "", "actorWhatsApp": "", "confidence": 0, "reason": "Face recognition failed: " + str(error)[:200]})

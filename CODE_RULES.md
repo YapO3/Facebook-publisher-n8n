@@ -4888,13 +4888,14 @@ Persist the Actor label and contact information used by AI Social caption genera
 
 ### Purpose
 
-Store local Actor reference photos and use the free local OpenCV YuNet + SFace recognizer for TikTok Add Post automatic Actor matching.
+Store local Actor reference photos and use the free local OpenCV YuNet + SFace recognizer for AI Social Caption automatic Actor matching.
 
 ### Must preserve
 
 - `CaptionActorFace` is initialized idempotently in the local MySQL database and stores only `actor_id`, a relative `actor-faces/...` path and timestamps; image bytes remain under `uploads/actor-faces/`.
 - An Actor may have multiple reference images. The face management API accepts only validated PNG/JPG/WEBP image content, rejects traversal, unknown Actors and files above 8 MB, and deletes the constrained file when its row or Actor is deleted.
-- The recognizer samples at most 12 video frames, chooses the largest clear face per frame, compares YuNet/SFace embeddings against all reference images, and returns a fixed `matched`, `unknown` or `error` JSON contract. Matching requires at least two valid frames, at least 60% winner share and the configured cosine threshold; uncertain/multiple/low-confidence/no-face cases are `unknown`.
+- The recognizer samples at most 12 video frames, chooses the largest clear face per frame, compares YuNet/SFace embeddings against all reference images, and returns a fixed `matched`, `unknown` or `error` JSON contract. A single frame meeting the configured cosine threshold makes that Actor a candidate; return `matched` when exactly one Actor is a candidate, and `unknown` when no Actor or multiple Actors qualify. Do not require a minimum matched-frame count or winner-share ratio.
+- For short appearances, one sampled frame meeting the cosine threshold is sufficient only when exactly one Actor qualifies. If more than one Actor qualifies, return `unknown` to avoid assigning the wrong contact.
 - Face recognition runs locally through n8n `Execute Command`; no video embedding or face image is sent to Gemini, and no secrets are embedded in workflow commands or JSON.
 - The normal `start.bat` path must start n8n through `n8n/start-n8n.ps1` so the active webhook process has the restricted `n8n/temp/local-subtitles` file-access allowlist required by `Write Video For Face Recognition`; do not run this workflow against a generic n8n process.
 - A matched Actor may replace the optional `{{actor_contact}}` placeholder or the legacy template `WAN-` contact line. New matched output is `Actor Name - contact information` without `WAN-`, including phone numbers. Unknown/error results must keep the caption usable but replace an included contact placeholder/line with generic contact text and never use an unrelated Actor contact; if the Recipe omits the placeholder, no Actor contact block is added.
@@ -4904,7 +4905,7 @@ Store local Actor reference photos and use the free local OpenCV YuNet + SFace r
 
 - Verify `CaptionActorFace` exists after MySQL initialization and read back multiple reference rows, face-counts, deletion and Actor cascade behavior.
 - Reject non-image content, traversal names, unknown Actors and oversized images; keep database rows and files consistent after deletion.
-- Verify registered, unregistered, no-face and ambiguous multi-person videos return the expected match/unknown result; recognizer failures return `error` and clean temporary video files.
+- Verify a unique single-frame/short-appearance candidate is matched, multiple Actor candidates and no-face videos remain `unknown`, and recognizer failures return `error` and clean temporary video files.
 - Verify the Gemini workflow path is `Download Video Binary → Prepare Face Match Path → Write Video For Face Recognition → Recognize Main Actor → Normalize Face Recognition → Prepare Gemini File Upload`, and that matched/unknown contact rendering and `actorMatch` response are correct.
 
 ## [RULE: ai-caption.generation]
