@@ -1072,9 +1072,6 @@ body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pend
   align-content: start;
   scrollbar-gutter: stable;
 }
-body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending .schedule-post-card {
-  width: 100%;
-}
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--running {
   grid-column: 1;
   grid-row: 2;
@@ -1094,7 +1091,12 @@ body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--done
 }
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--running .schedule-post-card,
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--done .schedule-post-card {
-  width: 100%;
+  width: var(--queue-card-width, 240px);
+  max-width: 100%;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--done .schedule-column__body {
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--queue-card-width, 240px), 100%), var(--queue-card-width, 240px)));
+  justify-content: start;
 }
 @media (max-width: 960px) {
   body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout {

@@ -181,6 +181,9 @@ test('Schedule Post places Pending beside the calendar and keeps the queue secti
     scheduleCss,
     /\.schedule-column--running \.schedule-column__body,[\s\S]*\.schedule-column--done \.schedule-column__body\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s,
   );
+  assert.match(scheduleCss, /\.schedule-column--running \.schedule-post-card,[\s\S]*\.schedule-column--done \.schedule-post-card\s*\{[^}]*width:\s*var\(--queue-card-width,\s*240px\)/s);
+  assert.match(scheduleCss, /\.schedule-column--done \.schedule-column__body\s*\{[^}]*grid-template-columns:\s*repeat\(auto-fill,[\s\S]*var\(--queue-card-width,\s*240px\)/s);
+  assert.doesNotMatch(scheduleCss, /\.schedule-column--pending \.schedule-post-card\s*\{[^}]*width:\s*100%/s);
   assert.match(scheduleCss, /@media \(max-width: 960px\)[\s\S]*\.schedule-post-layout\s*\{\s*display:\s*block/);
   assert.match(schedulePage, /if \(normalizedKey === 'pending'\) return 1/);
   assert.match(schedulePage, /normalizedKey === 'running' \|\| normalizedKey === 'done' \? 1 : 2/);

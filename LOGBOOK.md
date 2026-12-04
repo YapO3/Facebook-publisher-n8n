@@ -8782,3 +8782,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Real live data containing many Pending items was not used to visually exercise the internal scrollbar; no real publish action was triggered.
 - Rollback steps: Restore task files to Git commit `1718e25102a2b4bf74997ffb2528bd94905c2c25`; no persistent data rollback is needed.
 - Related entries / follow-up: None.
+
+## LB-20261204-003 — Keep Schedule Post cards at the reference size
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Match all Schedule Post cards to the compact card size shown in the user's screenshot.
+- Feature ID / rule IDs: Schedule Post; `[RULE: schedule.card-density]`; `[RULE: ui.tiktok-post-page]`
+- Baseline / rollback point: Git commit `3bc611a79a00839a270456c94a6f30ceb01e92bc`.
+- Changed files/directories: `public/css/schedule.css`, `tests/schedule-calendar.test.js`, `CODE_RULES.md`, `LOGBOOK.md`.
+- Added or changed: Use the existing 240 by 280 CSS-pixel card dimensions without stretching cards to fill their status grid tracks; Finished automatically packs fixed-width cards while Running remains two columns.
+- Removed: None.
+- Keep: Running's two-card row, Pending's single-card row, Finished's available row density, Expand/Collapse, and the existing Failed/Stopped layout.
+- Remove candidates and conditions: None.
+- Data, database, API, compatibility, security and user-visible impact: CSS-only sizing adjustment; no persistent data or API changes.
+- Validation performed: `node --check public/js/schedule-post.js`; `node --test tests/schedule-calendar.test.js` (7 passed); `node --test tests/*.test.js` (184 passed); browser measured Pending and Finished cards at 240 × 280 CSS px, verified Finished fixed-width four-column packing and Running's two-column grid, 780px viewport without horizontal overflow, and no page errors; `git diff --check`.
+- Not verified / Needs confirmation: No Running Schedule card was present in the read-only browser data, so its actual card dimensions were not measured; its CSS uses the same fixed 240 × 280 dimensions. No publish action was triggered.
+- Rollback steps: Restore changed files to Git commit `3bc611a79a00839a270456c94a6f30ceb01e92bc`; no persistent data rollback is needed.
+- Related entries / follow-up: `LB-20261204-002`.

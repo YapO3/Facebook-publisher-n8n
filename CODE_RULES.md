@@ -2463,7 +2463,8 @@ Expose the existing Social Post Add Schedule flow from the right side of the Sch
 - Settings 使用 accessible switch 控制是否跳过 `Content check lite`，并显示对应的等待策略。
 - 只在 TikTok route 移除三个 header buttons；`schedule.html` 与 Social Post 不改变。
 - TikTok Schedule Post 桌面布局中，Calendar 占左侧两列、Pending 位于右侧一列；下一行 Running 占一列、Finished 占两列。Running 与 Finished 同行等高。
-- TikTok Pending 每行显示一张 card，区域高度跟随 Calendar，超出的 cards 在 Pending 内滚动；Running 和 Finished 每行显示两张 card。
+- TikTok Pending 每行显示一张 card，区域高度跟随 Calendar，超出的 cards 在 Pending 内滚动；Running 每行显示两张 card，Finished 使用固定 card 宽度自动排布。
+- Pending、Running、Finished 的 card 保持统一紧凑尺寸 `240 × 280` CSS px，不随状态栏剩余宽度拉伸；Running 保持两列，Finished 按固定 card 宽度自动排满可用列。
 - 收合时 Pending 显示两张 card，Running 与 Finished 各显示一行（两张 card）；展开后显示该区域所有 cards。Calendar、Pending、Running、Finished 均由同一个三列布局对齐。
 - 960px 及以下按单列堆叠主区域；Running/Finished cards 在窄屏按通用响应式规则降为两列或一列。Failed 和 Stopped 保持 full-width recovery 区域及原有 card 布局。
 - Failed 和 Stopped 不属于这次布局调整；窄屏仍按单列显示。
