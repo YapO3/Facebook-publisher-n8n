@@ -8819,3 +8819,16 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Valid video caption generation, n8n provider credential availability and live Facebook/TikTok publishing remain unverified; the test used no media and did not exercise provider credentials. The 9 unrelated suite failures are not fixed in this checkpoint.
 - Rollback steps: Stop the target Publisher, remove the target-local `.env` or remove only `N8N_CAPTION_WEBHOOK_URL`, then restart. Tracked code/data rollback is not required.
 - Related entries / follow-up: Existing caption webhook entries in `LOGBOOK.md`; do not copy the source checkout `.env`.
+
+### Amendment — Follow-up to LB-20261204-004: restore n8n file access
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Finding: After the Publisher webhook was configured, n8n execution `286079` failed at `Write Video For Face Recognition` with `Access to the file is not allowed.` The workflow had not reached Gemini. The n8n launcher already defines `N8N_RESTRICT_FILE_ACCESS_TO` for its `temp\local-subtitles` directory, but the running n8n process was not using that launch environment.
+- Action: Stopped only the verified n8n Node process listening on port 5678, relaunched it through the existing `C:\Users\User\Documents\ChatGPT\n8n\start-n8n.ps1`, and confirmed the replacement listener returned HTTP 200 from `/healthz`.
+- Data/API/security/user impact: No workflow, project source, database, schedule or media was changed. The failed execution had processed a local video only through the blocked file-write node; this recovery did not resend video to Gemini or publish anything.
+- Validation performed: n8n listener PID changed from 28380 to 30748; `/healthz` returned HTTP 200. A successful real-video caption retry remains for the user to initiate from the Schedule Post card.
+- Not verified / Needs confirmation: File write and Gemini caption generation after restart have not yet been exercised with the saved media. User should click `Retry caption` on the failed card and review the resulting status.
+- Rollback steps: If n8n must be stopped, stop only the current process listening on port 5678; restart through the same existing launcher to restore its configured environment.
+- Related entries: `LB-20261204-004`.
