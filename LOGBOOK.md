@@ -97,6 +97,25 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Rollback steps: Restore the changed files from commit `42f536a`, restart the Publisher, and set `PUBLISHER_MAX_VIDEO_MB=100` explicitly if the old limit is required. No media or database rollback is expected.
 - Related entries / follow-up: None.
 
+## LB-20261204-018 — Package OpenAI caption test workflow
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Provide `AI Social Caption - RH OpenAI (Test)` as a separate ZIP for transfer through WhatsApp.
+- Feature ID / rule IDs: `[RULE: ai-caption.openai-workflow]`; migration package; project logbook
+- Baseline / rollback point: Git commit `e91f7f5c99e14a2f0f3ff05e64b8ab8b93873dc3`; unrelated pre-task n8n changes remain untouched.
+- Changed files/directories: `tmp/AI-Social-Caption-RH-OpenAI-Test_2026-12-04_final.zip`; local staging directory `tmp/AI-Social-Caption-RH-OpenAI-Test_2026-12-04_bundle/`; this logbook entry.
+- Added or changed: Created a 9-file, approximately 36.1 MB standalone workflow bundle containing the OpenAI test workflow, regression test, local transcription/face-recognition scripts, portable ASR config, face-recognition models and `CODEX-IMPORT.md`.
+- Removed: None from the authoritative project; no workflow source or credentials will be changed.
+- Keep: Workflow name, inactive test state, webhook path `ai-social-caption-openai-test`, credential reference and existing response contract.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: Package must contain no `.env`, API key, n8n credential value, Facebook profile or user data.
+- Validation performed: Workflow JSON parsed with name `AI Social Caption - RH OpenAI (Test)`, inactive state, webhook path `ai-social-caption-openai-test` and model `gpt-6-luna`; `node --test n8n/workflows/ai-social-caption-openai.test.mjs` passed 11/11; bundle scan found no `.env`, credentials, database or runtime data; archive scan found zero forbidden entries; extraction produced the same 9 files and matching workflow SHA-256.
+- Not verified / Needs confirmation: Receiving-device n8n credential binding and live provider execution are not verified by packaging alone. The generated local verification extraction directory remains under `tmp/verify-openai-workflow-2026-12-04` because the environment blocked recursive cleanup; it is not included in the ZIP.
+- Rollback steps: Delete only the generated local artifact under `tmp/`; source workflow and original data remain unchanged. No source workflow was modified.
+- Related entries / follow-up: `LB-20261204-014`.
+
 ## LB-20261202-002 — Remove unused Lark Drive/Base video intake workflow
 
 - Date/time: 2026-12-02 Asia/Kuala_Lumpur
