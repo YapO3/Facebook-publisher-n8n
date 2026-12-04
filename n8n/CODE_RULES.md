@@ -262,7 +262,7 @@ Provide a separate, inactive OpenAI caption adapter for safe testing without cha
 
 ### Inputs and outputs
 
-- Input: the existing Publisher caption request with exactly one video URL, the server-resolved caption template, caption profile and optional webhook secret.
+- Input: the existing Publisher caption request with exactly one video URL, the server-resolved caption template, the Recipe prompt and local transcription settings; provider/model profile fields are ignored.
 - Video evidence: local FFmpeg/Whisper ASR and local subtitle/OCR script. The original video binary must not be sent to OpenAI.
 - Output: Publisher-compatible `success`, `provider`, `model`, `title`, `script`, `caption`, `templateId`, `tags`, `type`, `opening`, `openingAnalysis`, `confidence`, `fallbackUsed` and `actorMatch` fields.
 
@@ -270,9 +270,9 @@ Provide a separate, inactive OpenAI caption adapter for safe testing without cha
 
 - Use a distinct test path `ai-social-caption-openai-test`; keep the workflow `active=false` until the user deliberately imports, binds and tests it.
 - Bind only the new n8n `openAiApi` credential named `RH Motor OpenAI Caption`; do not reuse the legacy `OpenAI account` credential and never put the API key in workflow JSON, prompts, command arguments or logs.
-- Keep webhook-secret validation, one-video validation, local project path handling, the existing local transcription JSON contract and the fixed caption template structure. Use the saved `captionProfile.captionPrompt` to create a script-grounded opening; never substitute the fixed fallback opening when the model response is invalid.
+- Keep webhook-secret validation, one-video validation, local project path handling, the existing local transcription JSON contract and the fixed caption template structure. Whitelist only `captionPrompt`, `style`, `localWhisperModelPath`, `localWhisperModel`, `localFfmpegPath`, `localAsrLanguage` and `whisperQueueSeconds` from the incoming caption profile. Do not read or forward `captionProvider`, `captionModel` or provider fallback models. Use the saved `captionProfile.captionPrompt` to create a script-grounded opening; never substitute the fixed fallback opening when the model response is invalid.
 - Keep the caption path staged: `Prepare OpenAI Caption Prompt` formats transcript/OCR evidence and the extraction instructions; `Generate Caption with OpenAI` receives the saved Recipe prompt once; `Normalize OpenAI Caption Variables` parses provider response envelopes and validates the dynamic opening; `Merge Script-Supported Tags` merges only approved, evidence-backed tags; `Render OpenAI Caption Template` fills the fixed layout; then `Apply Recognized Actor Contact` fills local Actor values.
-- Send transcript/OCR text and approved template context to the OpenAI text node; do not connect video binary to that node. Provider/model errors and missing or invalid 1–3 paragraph openings must fail visibly; do not use a fixed generic opening.
+- Send transcript/OCR text and approved template context to the OpenAI text node; do not connect video binary to that node. Pin this workflow to OpenAI `gpt-6-luna` and the `RH Motor OpenAI Caption` credential; do not add Gemini, another provider/agent, cross-provider model selection or provider fallback. OpenAI errors and missing or invalid 1–3 paragraph openings must fail visibly; do not use a fixed generic opening.
 - Keep approved tag filtering evidence-based. Accept `tag` for the template variable and `tags` as a legacy alias while preserving the Publisher-compatible `tags` array. Support `{{opening}}`, `{{tag}}`, `{{actor}}` and `{{actor_contact}}`; retain `{{tags}}` compatibility. The model supplies only opening/tags. Actor values come only from the local recognition branch `Download Video → Prepare Face Match Path → Write Video For Face Recognition → Recognize Main Actor → Normalize Face Recognition` before local transcription. Populate `{{actor}}` from the matched Actor name and `{{actor_contact}}` from the local contact replacement contract (`Actor Name - WhatsApp URL`); unknown/error matches use a blank Actor name and generic contact text when those placeholders are present.
 - Do not change Publisher settings, the active Gemini workflow, production webhook ownership, schedules or Facebook/TikTok publishing as part of this adapter.
 
@@ -280,7 +280,7 @@ Provide a separate, inactive OpenAI caption adapter for safe testing without cha
 
 - n8n must have the new `RH Motor OpenAI Caption` credential configured with the user-created OpenAI API key; the key must remain inside n8n credential storage.
 - n8n must have `N8N_PROJECT_ROOT`, `NODES_EXCLUDE=[]`, the local FFmpeg/Whisper configuration and the built-in `Execute Command` and `Write Binary File` nodes enabled.
-- The default OpenAI text model is `gpt-4o-mini`; only an OpenAI-compatible `captionProfile.captionModel` may override it. Live execution `#292337` verified the default model, local transcription, Actor match, tag filtering and template rendering. The current Publisher profile is Gemini-based (`gemini-3.6-flash`) and produced a visible resource-not-found error when passed to the OpenAI adapter in execution `#292250`; do not treat that Gemini model ID as an OpenAI model configuration.
+- The OpenAI text model is fixed at `gpt-6-luna`; no incoming caption profile can override it. OpenAI's model catalog includes GPT-6 Luna; verify current API access with the configured credential when testing. Prior live execution `#292337` verified local transcription, Actor match, tag filtering and template rendering on the earlier default model. The current Publisher profile is Gemini-based and previously caused a visible resource-not-found error when its model was passed through; this adapter must discard provider/model/fallback fields at validation.
 
 ### Required checks
 

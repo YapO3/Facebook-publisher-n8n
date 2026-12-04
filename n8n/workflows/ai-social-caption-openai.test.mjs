@@ -36,7 +36,7 @@ test('OpenAI caption generation receives text evidence only', () => {
   assert.equal(model?.continueOnFail, true);
   assert.equal(model?.credentials?.openAiApi?.name, 'RH Motor OpenAI Caption');
   assert.equal(model?.credentials?.openAiApi?.id, '');
-  assert.match(model?.parameters.modelId || '', /gpt-4o-mini/);
+  assert.equal(model?.parameters.modelId, 'gpt-6-luna');
   assert.match(model?.parameters.messages?.values?.[0]?.content || '', /captionProfile\.captionPrompt/);
   assert.match(model?.parameters.messages?.values?.[0]?.content || '', /extractionPrompt/);
   assert.doesNotMatch(prompt?.parameters.jsCode || '', /captionProfile\?\.captionPrompt/);
@@ -46,7 +46,36 @@ test('OpenAI caption generation receives text evidence only', () => {
   assert.doesNotMatch(model?.parameters.messages?.values?.[0]?.content || '', /binary|media\.data/i);
 });
 
-test('OpenAI workflow uses the same local Python face-recognition branch as Gemini', () => {
+test('OpenAI adapter ignores cross-provider profile and pins its own model', () => {
+  const validate = nodeByName('Validate OpenAI Request').parameters.jsCode;
+  const model = nodeByName('Generate Caption with OpenAI');
+  const body = {
+    media: [{ kind: 'video', url: 'http://localhost/video.mp4' }],
+    captionProfile: {
+      captionProvider: 'gemini',
+      captionModel: 'gemini-3.6-flash',
+      captionFallbackModels: ['gemini-3.5-flash-lite'],
+      captionPrompt: 'Saved Recipe prompt',
+      localWhisperModel: 'small',
+      localAsrLanguage: 'ms',
+      whisperQueueSeconds: 30,
+    },
+    template: { id: 't', body: '{{opening}}' },
+  };
+  const validated = new Function('$input', '$env', validate)(
+    { first: () => ({ json: { body } }) },
+    { N8N_PROJECT_ROOT: 'C:\\n8n' },
+  )[0].json;
+  assert.deepEqual(validated.captionProfile, {
+    captionPrompt: 'Saved Recipe prompt',
+    localWhisperModel: 'small',
+    localAsrLanguage: 'ms',
+    whisperQueueSeconds: 30,
+  });
+  assert.equal(model.parameters.modelId, 'gpt-6-luna');
+});
+
+test('OpenAI workflow uses the local Python face-recognition branch', () => {
   const required = ['Prepare Face Match Path', 'Write Video For Face Recognition', 'Recognize Main Actor', 'Normalize Face Recognition', 'Apply Recognized Actor Contact'];
   for (const name of required) assert.ok(nodeByName(name), `missing ${name}`);
   const recognizer = nodeByName('Recognize Main Actor');
@@ -97,7 +126,7 @@ test('Caption normalizer accepts nested OpenAI JSON, validates opening, and filt
 });
 
 test('Script-supported tags are merged and the fixed template renders all caption variables', () => {
-  const source = { template: { id: 't', name: 'Template', fixedTags: ['#RHMOTO'], tagDictionary: ['#RHMOTO', '#Honda', '#Motor'], body: '{{opening}}\n\n{{tag}}\n{{tags}}\n{{actor}}\n📞 {{actor_contact}}\n#RHMOTO' }, captionProfile: { captionModel: 'gpt-4o-mini' }, script: 'Honda motorcycle model' };
+  const source = { template: { id: 't', name: 'Template', fixedTags: ['#RHMOTO'], tagDictionary: ['#RHMOTO', '#Honda', '#Motor'], body: '{{opening}}\n\n{{tag}}\n{{tags}}\n{{actor}}\n📞 {{actor_contact}}\n#RHMOTO' }, captionProfile: { captionModel: 'gemini-3.6-flash' }, script: 'Honda motorcycle model' };
   const lookup = nodeLookup(source);
   const mergeCode = nodeByName('Merge Script-Supported Tags').parameters.jsCode;
   const merged = new Function('$json', '$', mergeCode)({ tags: [] }, lookup)[0].json;
@@ -106,7 +135,7 @@ test('Script-supported tags are merged and the fixed template renders all captio
   const rendered = new Function('$json', '$', renderCode)({ ...merged, type: 'product_feature', opening: ['Honda ini muncul dalam video.'], openingAnalysis: [], confidence: 0.9, fallbackUsed: false }, lookup)[0].json;
   assert.equal(rendered.caption, 'Honda ini muncul dalam video.\n\n#RHMOTO #Honda #Motor\n#RHMOTO #Honda #Motor\n{{actor}}\n📞 {{actor_contact}}\n#RHMOTO');
   assert.equal(rendered.provider, 'openai');
-  assert.equal(rendered.model, 'gpt-4o-mini');
+  assert.equal(rendered.model, 'gpt-6-luna');
   assert.deepEqual(rendered.tags, ['#RHMOTO', '#Honda', '#Motor']);
   assert.equal(rendered.actorMatch.status, 'unknown');
 });
