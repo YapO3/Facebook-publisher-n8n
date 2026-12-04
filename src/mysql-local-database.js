@@ -16,6 +16,9 @@ function text(value) {
   return value === undefined || value === null ? '' : String(value);
 }
 
+const UNKNOWN_CAPTION_ACTOR_NAME = 'unknown';
+const UNKNOWN_CAPTION_ACTOR_CONTACT = '011-1670 8816';
+
 function sqliteBindings(row) {
   return Object.fromEntries(Object.entries(row || {}).map(([key, value]) => [
     key,
@@ -179,6 +182,19 @@ function createMySqlLocalDatabase({
     `);
   }
 
+  // [RULE: ai-caption.actors]
+  async function ensureUnknownCaptionActor() {
+    if (!pool) throw new Error('MySQL local database is not initialized');
+    const [rows] = await pool.query('SELECT id FROM `CaptionActor` WHERE name=? ORDER BY id ASC LIMIT 1', [UNKNOWN_CAPTION_ACTOR_NAME]);
+    if (rows.length) return getCaptionActor(rows[0].id);
+    const now = new Date().toISOString();
+    const [result] = await pool.query(
+      'INSERT INTO `CaptionActor` (name, whatsapp_url, createdAt, updatedAt) VALUES (?, ?, ?, ?)',
+      [UNKNOWN_CAPTION_ACTOR_NAME, UNKNOWN_CAPTION_ACTOR_CONTACT, now, now],
+    );
+    return getCaptionActor(result.insertId);
+  }
+
   // [RULE: ai-caption.face-recognition]
   async function createCaptionActorFaceTable() {
     await pool.query(`
@@ -248,8 +264,16 @@ function createMySqlLocalDatabase({
 
   async function listCaptionActors() {
     if (!pool) throw new Error('MySQL local database is not initialized');
-    const [rows] = await pool.query('SELECT a.id, a.name, a.whatsapp_url AS whatsappUrl, COUNT(f.id) AS faceCount FROM `CaptionActor` a LEFT JOIN `CaptionActorFace` f ON f.actor_id=a.id GROUP BY a.id, a.name, a.whatsapp_url ORDER BY a.name ASC, a.id ASC');
+    const [rows] = await pool.query("SELECT a.id, a.name, a.whatsapp_url AS whatsappUrl, COUNT(f.id) AS faceCount FROM `CaptionActor` a LEFT JOIN `CaptionActorFace` f ON f.actor_id=a.id GROUP BY a.id, a.name, a.whatsapp_url ORDER BY CASE WHEN a.name='unknown' THEN 0 ELSE 1 END, a.name ASC, a.id ASC");
     return rows.map(row => ({ id: Number(row.id), name: text(row.name), whatsappUrl: text(row.whatsappUrl), faceCount: Number(row.faceCount) || 0 }));
+  }
+
+  // [RULE: ai-caption.actors]
+  async function getUnknownCaptionActor() {
+    if (!pool) throw new Error('MySQL local database is not initialized');
+    const [rows] = await pool.query('SELECT id, name, whatsapp_url AS whatsappUrl FROM `CaptionActor` WHERE name=? ORDER BY id ASC LIMIT 1', [UNKNOWN_CAPTION_ACTOR_NAME]);
+    if (!rows.length) return null;
+    return { id: Number(rows[0].id), name: text(rows[0].name), whatsappUrl: text(rows[0].whatsappUrl) };
   }
 
   // [RULE: ai-caption.face-recognition]
@@ -617,6 +641,7 @@ function createMySqlLocalDatabase({
     await ensureDraftSchema();
     await createAiSocialContentTable();
     await createCaptionActorTable();
+    await ensureUnknownCaptionActor();
     await createCaptionActorFaceTable();
     await createCaptionTagTable();
     await ensureCaptionTagDuplicatesAllowed();
@@ -911,7 +936,7 @@ function createMySqlLocalDatabase({
     return pending;
   }
 
-  return { initialize, loadIntoRuntime, queueSync, syncAll, listCaptionActors, getCaptionActor, saveCaptionActor, deleteCaptionActor, listCaptionActorFaces, getCaptionActorFace, saveCaptionActorFace, deleteCaptionActorFace, listCaptionTags, saveCaptionTag, deleteCaptionTag, listCaptionTagConnections, saveCaptionTagConnection, deleteCaptionTagConnection, listCaptionTagTree, saveCaptionTagTree, database };
+  return { initialize, loadIntoRuntime, queueSync, syncAll, listCaptionActors, getCaptionActor, getUnknownCaptionActor, saveCaptionActor, deleteCaptionActor, listCaptionActorFaces, getCaptionActorFace, saveCaptionActorFace, deleteCaptionActorFace, listCaptionTags, saveCaptionTag, deleteCaptionTag, listCaptionTagConnections, saveCaptionTagConnection, deleteCaptionTagConnection, listCaptionTagTree, saveCaptionTagTree, database };
 }
 
 module.exports = { createMySqlLocalDatabase };

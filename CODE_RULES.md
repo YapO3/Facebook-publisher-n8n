@@ -4875,6 +4875,7 @@ Persist the Actor label and contact information used by AI Social caption genera
 - The browser may manage only Actor name and contact information through `/api/caption-actors`; the server validates the name and a non-empty contact value without line breaks, bounded to 2048 characters, then resolves `actorId` before calling n8n.
 - The n8n request receives a request-scoped template body with the selected Actor name and contact information; new output is `Actor Name - contact` without the `WAN-` label, while the Markdown template file is never mutated by Actor selection.
 - An Actor contact may be a URL, phone number or other bounded contact text. Replacement validity is determined by whether the optional placeholder or legacy `WAN-` line matched, not by whether the final body text changed.
+- The reserved `unknown` Actor is initialized with the generic contact `011-1670 8816`, is returned as the first Actor row, and is protected from deletion or renaming; only its contact may be edited and it must not receive face photos.
 - Actor CRUD errors must not expose database credentials, webhook secrets or template file paths.
 
 ### Validation
@@ -4883,6 +4884,7 @@ Persist the Actor label and contact information used by AI Social caption genera
 - Reject missing/oversized names, empty/oversized or line-broken contact values, unknown Actor IDs and generation requests without an Actor.
 - Verify the selected Actor name and phone number or link render without a `WAN-` prefix in the n8n request while the persisted Markdown file remains unchanged; legacy `WAN-` lines remain matchable.
 - Verify the same-contact Actor case remains valid and reaches n8n instead of being reported as a missing contact value.
+- Verify MySQL initialization is idempotent, `unknown` is first, its contact can be edited, attempts to rename/delete it fail, and other Actors retain their existing CRUD behavior.
 
 ## [RULE: ai-caption.face-recognition]
 
@@ -4898,7 +4900,7 @@ Store local Actor reference photos and use the free local OpenCV YuNet + SFace r
 - For short appearances, one sampled frame meeting the cosine threshold is sufficient only when exactly one Actor qualifies. If more than one Actor qualifies, return `unknown` to avoid assigning the wrong contact.
 - Face recognition runs locally through n8n `Execute Command`; no video embedding or face image is sent to Gemini, and no secrets are embedded in workflow commands or JSON.
 - The normal `start.bat` path must start n8n through `n8n/start-n8n.ps1` so the active webhook process has the restricted `n8n/temp/local-subtitles` file-access allowlist required by `Write Video For Face Recognition`; do not run this workflow against a generic n8n process.
-- A matched Actor may replace the optional `{{actor_contact}}` placeholder or the legacy template `WAN-` contact line. New matched output is `Actor Name - contact information` without `WAN-`, including phone numbers. Unknown/error results must keep the caption usable but replace an included contact placeholder/line with generic contact text and never use an unrelated Actor contact; if the Recipe omits the placeholder, no Actor contact block is added.
+- A matched Actor may replace the optional `{{actor_contact}}` placeholder or the legacy template `WAN-` contact line. New matched output is `Actor Name - contact information` without `WAN-`, including phone numbers. Automatic results with `actorMatch.status === 'unknown'` or an empty `actorMatch.actorName` must use the protected `unknown` Actor contact, keeping the caption usable and never using an unrelated recognized Actor contact; if the Recipe omits the placeholder, no Actor contact block is added.
 - TikTok Add Post stores the returned `actorMatch` summary in Draft `extra`; existing `AiSocialContent.metadata` mirrors the same summary through the existing Draft-to-MySQL sync. Content Library manual Actor selection remains unchanged.
 
 ### Validation
@@ -4906,7 +4908,7 @@ Store local Actor reference photos and use the free local OpenCV YuNet + SFace r
 - Verify `CaptionActorFace` exists after MySQL initialization and read back multiple reference rows, face-counts, deletion and Actor cascade behavior.
 - Reject non-image content, traversal names, unknown Actors and oversized images; keep database rows and files consistent after deletion.
 - Verify a unique single-frame/short-appearance candidate is matched, multiple Actor candidates and no-face videos remain `unknown`, and recognizer failures return `error` and clean temporary video files.
-- Verify the Gemini workflow path is `Download Video Binary → Prepare Face Match Path → Write Video For Face Recognition → Recognize Main Actor → Normalize Face Recognition → Prepare Gemini File Upload`, and that matched/unknown contact rendering and `actorMatch` response are correct.
+- Verify the Gemini workflow path is `Download Video Binary → Prepare Face Match Path → Write Video For Face Recognition → Recognize Main Actor → Normalize Face Recognition → Prepare Gemini File Upload`, and that matched/unknown contact rendering and `actorMatch` response are correct; `status=unknown` or an empty Actor name must contain the protected `unknown` contact.
 
 ## [RULE: ai-caption.generation]
 

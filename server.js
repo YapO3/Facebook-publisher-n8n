@@ -735,6 +735,17 @@ function normalizeCaptionActorContact(value) {
   return contact;
 }
 
+function isUnknownCaptionActor(actor) {
+  return String(actor?.name || '').trim().toLowerCase() === 'unknown';
+}
+
+function replaceGenericCaptionContact(value, actorContact) {
+  const caption = String(value || '').trim();
+  const contact = String(actorContact || '').trim();
+  if (!caption || !contact) return caption;
+  return caption.replace(/(📞\s*)PM kami untuk maklumat lanjut\.?/gi, `$1${contact}`);
+}
+
 // [RULE: ai-caption.face-recognition]
 function captionActorFaceFilePath(relativeName) {
   const raw = String(relativeName || '').replace(/\\/g, '/').replace(/^\/+/, '');
@@ -858,9 +869,17 @@ app.get('/api/caption-actors', async (req, res) => {
 app.post('/api/caption-actors', async (req, res) => {
   try {
     if (!mysqlLocalStore) return res.status(503).json({ success: false, error: 'Caption actor database is unavailable' });
+    const existingActor = req.body?.id ? await mysqlLocalStore.getCaptionActor(req.body.id) : null;
+    const requestedName = normalizeCaptionActorName(req.body?.name);
+    if (existingActor && isUnknownCaptionActor(existingActor) && requestedName !== 'unknown') {
+      return res.status(400).json({ success: false, error: 'The unknown Actor name is locked; only its contact can be changed.' });
+    }
+    if ((!existingActor || !isUnknownCaptionActor(existingActor)) && requestedName.toLowerCase() === 'unknown') {
+      return res.status(400).json({ success: false, error: 'The name unknown is reserved for the protected fallback Actor.' });
+    }
     const actor = await mysqlLocalStore.saveCaptionActor({
       id: req.body?.id,
-      name: normalizeCaptionActorName(req.body?.name),
+      name: requestedName,
       whatsappUrl: normalizeCaptionActorContact(req.body?.whatsappUrl),
     });
     if (!actor) return res.status(404).json({ success: false, error: 'Caption actor was not found' });
@@ -876,6 +895,7 @@ app.delete('/api/caption-actors/:id', async (req, res) => {
     if (!mysqlLocalStore) return res.status(503).json({ success: false, error: 'Caption actor database is unavailable' });
     const actor = await mysqlLocalStore.getCaptionActor(req.params.id);
     if (!actor) return res.status(404).json({ success: false, error: 'Caption actor was not found' });
+    if (isUnknownCaptionActor(actor)) return res.status(400).json({ success: false, error: 'The unknown Actor cannot be deleted.' });
     const faces = await mysqlLocalStore.listCaptionActorFaces(req.params.id);
     for (const face of faces) {
       const facePath = captionActorFaceFilePath(face.imagePath);
@@ -911,6 +931,7 @@ app.post('/api/caption-actors/:id/faces', async (req, res) => {
     if (!mysqlLocalStore) return res.status(503).json({ success: false, error: 'Caption actor database is unavailable' });
     const actor = await mysqlLocalStore.getCaptionActor(req.params.id);
     if (!actor) return res.status(404).json({ success: false, error: 'Caption actor was not found' });
+    if (isUnknownCaptionActor(actor)) return res.status(400).json({ success: false, error: 'The unknown Actor has no editable face photos.' });
     const name = String(req.body?.name || '').trim();
     const dataBase64 = String(req.body?.dataBase64 || '').trim();
     if (!name || !dataBase64) return res.status(400).json({ success: false, error: 'Face image name and data are required' });
@@ -946,6 +967,8 @@ app.delete('/api/caption-actor-faces/:id', async (req, res) => {
     if (!mysqlLocalStore) return res.status(503).json({ success: false, error: 'Caption actor database is unavailable' });
     const face = await mysqlLocalStore.getCaptionActorFace(req.params.id);
     if (!face) return res.status(404).json({ success: false, error: 'Actor face example was not found' });
+    const actor = await mysqlLocalStore.getCaptionActor(face.actorId);
+    if (isUnknownCaptionActor(actor)) return res.status(400).json({ success: false, error: 'The unknown Actor has no editable face photos.' });
     const filePath = captionActorFaceFilePath(face.imagePath);
     if (filePath && fs.existsSync(filePath)) fs.unlinkSync(filePath);
     const deleted = await mysqlLocalStore.deleteCaptionActorFace(face.id);
@@ -1106,19 +1129,25 @@ async function generateAiCaption(input = {}) {
       ...(result.actorMatch.reason ? { reason: String(result.actorMatch.reason).trim() } : {}),
     }
     : undefined;
+  const shouldUseUnknownActor = autoActor && (actorMatch?.status === 'unknown' || !actorMatch?.actorName);
+  const unknownActor = shouldUseUnknownActor ? await mysqlLocalStore.getUnknownCaptionActor() : null;
+  if (shouldUseUnknownActor && !unknownActor) throw captionRequestError('The protected unknown Actor is missing', 503);
   const actorContact = actor
     ? `${normalizeCaptionActorName(actor.name)} - ${normalizeCaptionActorContact(actor.whatsappUrl)}`
     : actorMatch?.status === 'matched' && actorMatch.actorName && result.actorMatch.actorWhatsApp
       ? `${actorMatch.actorName} - ${normalizeCaptionActorContact(result.actorMatch.actorWhatsApp)}`
-      : 'PM kami untuk maklumat lanjut.';
+      : unknownActor
+        ? `${normalizeCaptionActorName(unknownActor.name)} - ${normalizeCaptionActorContact(unknownActor.whatsappUrl)}`
+        : 'PM kami untuk maklumat lanjut.';
   const captionActorName = actor
     ? normalizeCaptionActorName(actor.name)
-    : actorMatch?.status === 'matched' && actorMatch.actorName ? normalizeCaptionActorName(actorMatch.actorName) : '';
+    : actorMatch?.status === 'matched' && actorMatch.actorName ? normalizeCaptionActorName(actorMatch.actorName) : unknownActor ? normalizeCaptionActorName(unknownActor.name) : '';
   // [RULE: ai-caption.tag-tree]
   const selectedTags = Array.isArray(result.tags) ? result.tags : [];
   const expandedTags = expandCaptionTagAncestors(selectedTags, tagDictionary, tagTree);
   const captionWithAncestors = injectExpandedCaptionTags(caption, selectedTags, expandedTags);
-  const renderedCaption = renderGeneratedCaption(captionWithAncestors, {
+  const captionWithActorContact = unknownActor ? replaceGenericCaptionContact(captionWithAncestors, actorContact) : captionWithAncestors;
+  const renderedCaption = renderGeneratedCaption(captionWithActorContact, {
     templateBody: template.body,
     tags: expandedTags,
     actorName: captionActorName,

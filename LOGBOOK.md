@@ -9009,3 +9009,21 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: No standalone credential test; the successful live webhook request exercised the credential. Existing Pending captions remain unchanged snapshots.
 - Rollback steps: Restore repository files from baseline commit `667705ee76a4d02ff958d646464de23bad7b01a2`. To restore the live workflow, import `C:\Users\User\AppData\Local\Temp\n8n-openai-live-before-LB-20261204-014.json` into project `BRpMgrw59ZF8PmUP` with `n8n import:workflow --input=<snapshot> --projectId=BRpMgrw59ZF8PmUP`, then publish the restored workflow in the n8n editor while retaining ID `lxZwYgsL3jSmQIFq`. No schedule/post data changed.
 - Related entries / follow-up: Supersedes the prior OpenAI model override limitation recorded in `LB-20261204-013`; preserve unrelated pre-existing worktree modifications.
+## LB-20261204-015 — Add protected unknown Actor fallback
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Add a first, protected `unknown` Actor with editable generic contact `011-1670 8816`, and use that contact whenever automatic Actor recognition cannot identify a person so every generated caption keeps a contact block.
+- Feature ID / rule IDs: AI Social Caption; `[RULE: ai-caption.actors]`; `[RULE: ai-caption.face-recognition]`; `[RULE: ai-caption.generation]`
+- Baseline / rollback point: Git commit `636a59e147a28e21c07635c2d831c9de53de3b06`; unrelated pre-task n8n changes remain untouched.
+- Changed files/directories: `src/mysql-local-database.js`, `server.js`, `public/js/content-library.js`, `tests/content-library-media.test.js`, `CODE_RULES.md`, `LOGBOOK.md`.
+- Added or changed: MySQL initialization now idempotently creates `unknown` with contact `011-1670 8816` and sorts it first. API/UI protect the row from deletion, renaming and face-photo changes while allowing contact edits. Automatic caption generation uses this Actor when `actorMatch.status` is `unknown` or `actorMatch.actorName` is empty, and replaces the generic contact line. Regression assertions cover the contract.
+- Removed: None planned.
+- Keep: Existing Actor face recognition, matched Actor contact behavior, Actor/face APIs, caption template contract and all unrelated n8n worktree changes.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: Existing CaptionActor rows remain; startup created the missing `unknown` row in the active MySQL authority. The protected row cannot be deleted or renamed and contains only the editable contact value. No publishing or external message was sent.
+- Validation performed: `node --check server.js`, `node --check src/mysql-local-database.js`, `node --check public/js/content-library.js`, focused Content Library tests 23/23, full project tests 183 passed with one pre-existing unrelated `tests/tiktok-settings-modal.js` Chinese-copy assertion failure, `git diff --check`, server restart, read-only `GET /api/caption-actors` (unknown first/contact/faceCount 0), and browser verification of the Actors table/editor. Existing unrelated n8n worktree changes remained untouched.
+- Not verified / Needs confirmation: A live AI webhook generation with a real unknown-face video was not run; no real social post was published. The fallback path is covered by source regression assertions and runtime wiring, but provider execution remains unverified.
+- Rollback steps: Restore the changed project files from Git commit `636a59e147a28e21c07635c2d831c9de53de3b06`; if the startup initializer has inserted `unknown`, restore the CaptionActor row from a pre-change database backup or remove only that seeded row after verifying no dependent face rows exist.
+- Related entries / follow-up: `LB-20261204-011`; existing caption workflow changes remain separate.

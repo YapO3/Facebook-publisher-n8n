@@ -127,10 +127,22 @@ test('AI Social manages Actors in MySQL and resolves the selected contact server
   assert.match(server, /app\.delete\('\/api\/caption-actors\/:id'/);
   assert.match(server, /captionTemplateForActor\(template, actor\)/);
   assert.match(server, /const actor = await mysqlLocalStore\.getCaptionActor/);
+  assert.match(server, /The unknown Actor cannot be deleted/);
+  assert.match(server, /The unknown Actor name is locked/);
+  assert.match(server, /replaceGenericCaptionContact/);
+  assert.match(server, /shouldUseUnknownActor = autoActor/);
+  assert.match(server, /getUnknownCaptionActor/);
   const mysql = fs.readFileSync(path.join(projectRoot, 'src', 'mysql-local-database.js'), 'utf8');
   assert.match(mysql, /CREATE TABLE IF NOT EXISTS \\`CaptionActor\\`/);
   assert.match(mysql, /async function saveCaptionActor/);
+  assert.match(mysql, /async function ensureUnknownCaptionActor/);
+  assert.match(mysql, /011-1670 8816/);
+  assert.match(mysql, /CASE WHEN a\.name='unknown' THEN 0 ELSE 1 END/);
   assert.match(mysql, /await createCaptionActorTable\(\)/);
+  assert.match(mysql, /await ensureUnknownCaptionActor\(\)/);
+  assert.match(script, /unknownActorLocked/);
+  assert.match(script, /data-delete-caption-actor/);
+  assert.match(script, /isUnknown/);
 });
 
 test('Actor face examples use a separate constrained upload API and table', () => {
