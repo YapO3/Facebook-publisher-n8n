@@ -4,12 +4,7 @@
   'use strict';
 
   const SCROLL_STORAGE_KEY = 'fb_shell_scroll_v1';
-  const ROUTE_FILES = new Set([
-    'index.html', 'publisher.html', 'marketplace.html', 'drafts.html', 'schedule.html', 'schedule-post.html', 'tiktok-post.html', 'tiktok-settings.html',
-    'history.html', 'report.html', 'accounts.html', 'account-windows.html', 'groups.html',
-    'accounts_setup.html', 'content-library.html', 'compare-data.html', 'marketplace-insights.html', 'plan-publish-data.html',
-    'auto-join-groups.html', 'social-publisher.html', 'list.html', 'poster-store.html', 'poster-generator.html'
-  ]);
+  const ROUTE_FILES = new Set(['schedule-post.html', 'tiktok-settings.html']);
   let navigationSerial = 0;
   let activeRequest = null;
   const lifecycle = window.__publisherRouteLifecycle || {
@@ -100,28 +95,8 @@
       try { mount(route); } catch (error) { console.error('Route mount failed:', error); }
     }
     const remount = {
-      'index.html': ['loadHomeStats', 'loadHomeOperationalSummary'],
-      'report.html': ['loadReport'],
-      'drafts.html': ['loadDraftsPage', 'renderDmHints'],
-      'schedule.html': ['setSchedulePageTitle', 'loadTaskControl', 'loadSchedules', 'loadTimeline'],
       'schedule-post.html': ['setSchedulePageTitle', 'mountTikTokPost', 'loadTaskControl', 'loadSchedules', 'loadTimeline'],
-      'tiktok-post.html': ['setSchedulePageTitle', 'mountTikTokPost', 'loadTaskControl', 'loadSchedules', 'loadTimeline'],
       'tiktok-settings.html': ['mountTikTokPost'],
-      'history.html': ['loadHistory'],
-      'accounts.html': ['loadAccounts', 'loadAccountsSwitchCooldown', 'loadAccountReadiness'],
-      'groups.html': ['mountGroupsPage'],
-      'content-library.html': ['mountContentLibrary'],
-      'accounts_setup.html': ['mountAccountSetup'],
-      'compare-data.html': ['mountCompareData'],
-      'marketplace-insights.html': ['mountMarketplaceInsights'],
-      'plan-publish-data.html': ['mountPlanPublishData'],
-      'account-windows.html': ['mountAccountWindowsPage'],
-      'list.html': ['loadMotorList'],
-      'poster-store.html': ['loadPosterStore'],
-      'poster-generator.html': ['bindPosterGeneratorButton', 'loadPosterDealershipSettings'],
-      'publisher.html': ['mountPublisherApp', 'mountAccountStep', 'mountMarketplacePage'],
-      'marketplace.html': ['mountPublisherApp', 'mountAccountStep', 'mountMarketplacePage'],
-      'social-publisher.html': ['mountSocialPublisher']
     }[route.file] || [];
     remount.forEach(name => {
       const fn = window[name];

@@ -1,12 +1,48 @@
 # Code Rules
 
-## Active project scope: FB_Publisher_n8n
+## Active project scope: FB_Publisher_n8n_2 standalone Schedule Post copy
 
-- The authoritative project is `C:\xampp_8.2\htdocs\FB_Publisher_n8n`.
-- The active runtime is web-only with `LOCAL_DATABASE_ONLY=1`, `LOCAL_DATABASE_MYSQL=1`, isolated MySQL database `fb_publisher_n8n_2`, port `3011` and `PUBLISHER_SCHEDULER_MODE=external`.
+- The authoritative project is `C:\xampp_8.2\htdocs\FB_Publisher_n8n_2`.
+- The source checkout `C:\xampp_8.2\htdocs\FB_Publisher_n8n` is a read-only reference for this copy; its pre-existing uncommitted n8n changes are not part of this branch.
+- The active runtime is web-only with `LOCAL_DATABASE_ONLY=1`, `LOCAL_DATABASE_MYSQL=1`, isolated MySQL database `fb_publisher_n8n_3`, port `3011` and `PUBLISHER_SCHEDULER_MODE=external`.
 - n8n is limited to external Schedule triggering/dispatch; Node.js remains the authority for task execution, Playwright, Account Windows, History and Timeline.
+- Only `public/schedule-post.html` and `public/tiktok-settings.html` are user-facing page entry points. Account Setup is embedded in Schedule Post Settings.
 - Sections that describe `FB_Publisher_local`, shared `fb_publisher`, Lark-primary persistence or Electron startup are compatibility or historical references only unless the user explicitly re-enables them for this checkout. They must not override the active n8n configuration.
 - Historical rules remain in this file for traceability; new changes must be written against the n8n files, routes, data and runtime actually present in this checkout.
+
+## [RULE: standalone.schedule-navigation]
+
+### Purpose
+
+Expose only Schedule Post and Schedule Post Settings in the standalone sidebar and keep the two-page route map consistent.
+
+### Must preserve
+
+- `public/schedule-post.html` remains the default working page.
+- `public/tiktok-settings.html` remains reachable from the sidebar and the Schedule Post settings controls.
+- Removed standalone pages must not be reintroduced as visible navigation entries.
+
+### Dependencies and checks
+
+- `public/partials/sidebar.html`, `public/js/shell-router.js`, `public/js/theme.js` and `public/js/navigation.js`.
+- Verify the rendered sidebar and direct routes with the standalone Schedule Post copy test and a browser smoke check.
+
+## [RULE: standalone.navigation]
+
+### Purpose
+
+Provide the minimal shared navigation controller required by the retained Schedule Post pages after unrelated page modules are removed.
+
+### Must preserve
+
+- Keep the loader-compatible `window.__publisherNavigationState` object and active sidebar state.
+- Do not add legacy page metadata, links or navigation modules to the standalone copy.
+- Keep the controller free of credential, profile or external-service handling.
+
+### Dependencies and checks
+
+- `public/js/loader.js` injects this controller after the shared icon script.
+- Verify `navigation.js` exists, both retained pages load without a script error and the standalone navigation test passes.
 
 ## [RULE: n8n.source-authority]
 
@@ -36,11 +72,11 @@ All n8n work belonging to `FB_Publisher_n8n` is developed and maintained inside 
 
 ### Purpose
 
-`FB_Publisher_n8n` is the n8n-integrated web-only Publisher project. When `LOCAL_DATABASE_ONLY=1` and `LOCAL_DATABASE_MYSQL=1`, the isolated XAMPP MySQL database `fb_publisher_n8n_2` is the durable authority for the five core application data areas represented by the Base tables: `Draft`, `Schedule`, `Groups`, `Account` and `History`, plus append-only plan publishing records. SQLite is runtime-only and in-memory in this mode. The separate `FB_Publisher_local` project is not this checkout's data or code authority.
+`FB_Publisher_n8n_2` is the standalone Schedule Post web-only Publisher project. When `LOCAL_DATABASE_ONLY=1` and `LOCAL_DATABASE_MYSQL=1`, the isolated XAMPP MySQL database `fb_publisher_n8n_3` is the durable authority for the five core application data areas represented by the Base tables: `Draft`, `Schedule`, `Groups`, `Account` and `History`, plus append-only plan publishing records. SQLite is runtime-only and in-memory in this mode. The source `FB_Publisher_n8n` checkout and `FB_Publisher_local` project are not this copy's data authority.
 
 ### Must preserve
 
-- Existing `fb_publisher_n8n_2` records remain authoritative; no records are implicitly imported from `fb_publisher_n8n`, `FB_Publisher_local` or another checkout.
+- Target `fb_publisher_n8n_3` starts with no Draft, Schedule, Groups, Account or History records; only the explicitly requested CaptionTag, CaptionTagTree and CaptionTagConnection rows are imported from the source database.
 - Existing web routes, Draft/Schedule/History behavior, Groups/Account operations, Playwright publishing and Account Window profile management remain available.
 - Uploaded media stays inside the target project's `uploads/` directory. MySQL Draft and History rows keep `photoSource` records containing the local file path and storage origin.
 - `/images/*` remains restricted to the target project's upload directory and existing full-media preview behavior remains available.
@@ -60,7 +96,7 @@ All n8n work belonging to `FB_Publisher_n8n` is developed and maintained inside 
 - `server.js`, `src/local-database.js`, `src/mysql-local-database.js`, `src/account-window-manager.js`, `uploads/`, MySQL schema setup and the existing Account Window web routes.
 - Run syntax checks, start the web server with `LOCAL_DATABASE_ONLY=1` and `LOCAL_DATABASE_MYSQL=1`, verify `/runtime-info`, `/lark-base/status`, `/accounts`, `/groups`, `/drafts`, `/schedules` and `/history`, then perform an authorized controlled upload/MySQL read-back check.
 
-> n8n project override: this checkout uses local port `3011`, `MYSQL_DATABASE=fb_publisher_n8n_2` and `PUBLISHER_SCHEDULER_MODE=external`; n8n performs the external Schedule trigger/dispatch while Node.js remains the task execution authority.
+> Standalone override: this checkout uses local port `3011`, `MYSQL_DATABASE=fb_publisher_n8n_3` and `PUBLISHER_SCHEDULER_MODE=external`; n8n performs the external Schedule trigger/dispatch while Node.js remains the task execution authority. The matching dispatcher workflow is imported and enabled manually.
 
 ## [RULE: accounts.selector-options]
 

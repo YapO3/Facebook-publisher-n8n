@@ -1,5 +1,5 @@
 {
-  "name": "FB Publisher External Schedule Orchestrator",
+  "name": "FB Publisher n8n_2 Schedule Dispatcher",
   "active": false,
   "settings": {
     "executionOrder": "v1",
@@ -9,7 +9,7 @@
     "saveDataErrorExecution": "all",
     "saveDataSuccessExecution": "all"
   },
-  "versionId": "fb-publisher-external-schedule-v1",
+  "versionId": "fb-publisher-n8n-2-schedule-dispatcher-v1",
   "nodes": [
     {
       "parameters": {

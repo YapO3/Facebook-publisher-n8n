@@ -122,14 +122,7 @@ function toggleRail(){
   // [RULE: ui.navigation-ia] Keep global page search aligned with the visible Navigator.
   const PAGES = [
     ['calendar', 'Schedule Post', 'schedule-post.html'],
-    ['user', 'Account Setup', 'accounts_setup.html'],
-    ['folder', 'Content Library', 'content-library.html'],
-    ['pencil', 'Posting', 'publisher.html'],
-    ['globe', 'Social Post', 'social-publisher.html'],
-    ['calendar', 'Scheduled', 'schedule.html'],
-    ['clock', 'History', 'history.html'],
-    ['board', 'Insights', 'report.html'],
-    ['users', 'Auto Join Groups', 'auto-join-groups.html']
+    ['settings', 'Schedule Settings', 'tiktok-settings.html']
   ];
   function build(){
     if (box) return box;

@@ -84,8 +84,9 @@ test('Pending Post now dispatches the existing schedule row immediately', () => 
 
 test('n8n copy defaults its npm start entrypoint to isolated external mode', () => {
   const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-  assert.match(packageJson.scripts.start, /PUBLISHER_SCHEDULER_MODE='external'/);
-  assert.match(packageJson.scripts.start, /MYSQL_DATABASE='fb_publisher_n8n_2'/);
+  assert.equal(packageJson.scripts.start, 'node --use-system-ca server.js');
+  const envExample = fs.readFileSync(path.join(__dirname, '..', '.env.example'), 'utf8');
+  assert.match(envExample, /MYSQL_DATABASE=fb_publisher_n8n_3/);
 });
 
 test('external workflow sends Loop Schedules loop output to Dispatch Schedule', () => {
@@ -104,7 +105,7 @@ test('external workflow checks due schedules with a bounded five-second trigger 
 });
 
 test('external scheduler does not hold the trigger on a long polling loop', () => {
-  const workflowPath = 'C:\\Users\\User\\Documents\\ChatGPT\\n8n\\workflows\\fb-publisher-schedule-external.json';
+  const workflowPath = path.join(__dirname, '..', 'n8n', 'workflows', 'fb-publisher-schedule-external.json');
   const workflow = JSON.parse(fs.readFileSync(workflowPath, 'utf8'));
   const configuration = workflow.nodes.find(node => node.name === 'Configuration');
   const normalizePoll = workflow.nodes.find(node => node.name === 'Normalize Poll Result');

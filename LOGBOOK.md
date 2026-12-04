@@ -8744,3 +8744,21 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Another module's integration is not included; live Facebook UI is not part of this checkpoint.
 - Rollback steps: Restore implementation/test/rule files to Git commit `f668ae2`; no persistent data rollback is planned.
 - Related entries / follow-up: `LB-20261203-001`, `LB-20261203-015`.
+## LB-20261204-001 — Schedule Post standalone worktree copy
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 建立只提供 Schedule Post 页面及其必需功能的独立系统副本，使用 MySQL `fb_publisher_n8n_3`，保留 tag、tag tree 和 tag connection 数据，不复制账号、排程、Draft 或 History 记录。
+- Feature ID / rule IDs: Schedule Post / Account Setup / Account Window / Facebook-TikTok publish / external schedule dispatch; `[RULE: local-database.authority]`, `[RULE: schedule.external-dispatch]`, `[RULE: ui.tiktok-post-page]`, `[RULE: ui.accounts-setup]`, `[RULE: account.windows]`, `[RULE: media.upload]`, `[RULE: history.record]`
+- Baseline / rollback point: Git commit `e9214ba437d67796ee02c41f5eb35a193b9a78a1`; source worktree pre-task changes remain outside this worktree.
+- Changed files/directories: Target worktree `C:\xampp_8.2\htdocs\FB_Publisher_n8n_2` only; retained Schedule Post resources, target runtime/configuration, target launcher, target n8n dispatcher, database bootstrap/verification and standalone tests.
+- Added or changed: Restricted public entry points and sidebar/router/theme navigation to Schedule Post and Schedule Post Settings; retained embedded Account Setup, Account Window, media upload, Facebook/TikTok publishing and caption/tag dependencies; added minimal navigation controller, target database setup script and standalone tests; configured MySQL `fb_publisher_n8n_3` and inactive port-3011 dispatcher copy.
+- Removed: Unrelated public pages, navigation entries, plugin public assets/docs, unrelated n8n workflows/scripts/models/prompts and unrelated tests from the target worktree. The source checkout and its pre-existing n8n changes were not modified.
+- Keep: Schedule Post board, Schedule Post Settings, account setup/login, Account Window management, Facebook/TikTok publish flow, schedule/history/media APIs, tag management APIs/data, local MySQL authority and external scheduler contract.
+- Remove candidates and conditions: Any file not in the verified Schedule Post dependency manifest; retain a dependency if static/runtime checks show it is required.
+- Data/API/security/user impact: Created target database `fb_publisher_n8n_3` with 18 tables matching the source schema and foreign keys; copied only 179 `CaptionTag`, 179 `CaptionTagTree` and 3 `CaptionTagConnection` rows. Account, schedule, draft, history and other non-tag tables contain 0 rows. No credentials, cookies or browser profile were copied.
+- Validation performed: `node --check` passed for changed runtime scripts; standalone/scheduler/account/caption/media/TikTok scoped tests passed 61/61; target server HTTP smoke returned 200 for retained pages and APIs; browser smoke confirmed both pages render without script-load errors and the two-entry navigation/embedded Facebook Account Setup surface; MySQL read-back confirmed 18/18 tables, schema equality, tag counts and empty non-tag tables; source port 3011 was stopped before target smoke and target was stopped afterward; source Git status remained unchanged.
+- Not verified / Needs confirmation: Live Facebook/TikTok login, checkpoint/2FA and publishing were not performed; n8n credential binding/activation remains manual. `npm ci` was attempted but could not build native `better-sqlite3` because the current Node.js 24 environment lacks a compatible Visual Studio C++ toolchain; the failed target `node_modules` directory was removed.
+- Rollback steps: Remove or detach the target worktree branch and drop only the newly created target database after confirming its name; source rollback point is the baseline commit above. Do not delete source data or the source worktree.
+- Related entries / follow-up: Import and manually activate this copy's n8n dispatcher only when using the target directory; keep the source dispatcher disabled during target runtime. Push branch `codex/schedule-post-copy` through the normal checkpoint path.

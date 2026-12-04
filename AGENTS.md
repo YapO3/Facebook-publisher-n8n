@@ -1,14 +1,15 @@
-# FB_Publisher_n8n Web Project Rules
+# FB_Publisher_n8n_2 Standalone Schedule Post Rules
 
 ## Project purpose
 
-This project is the `FB_Publisher_n8n` web control panel and Node.js worker for publishing user-provided text and media to Facebook Groups and Facebook Marketplace through Playwright, with n8n responsible for external Schedule triggering/dispatch. It also manages Facebook accounts, groups, drafts, schedules, history, dealership branding, motorcycle data and generated posters.
+This project is the standalone `FB_Publisher_n8n_2` web control panel and Node.js worker for the Schedule Post board. It publishes user-provided media and captions to Facebook and TikTok through the existing Playwright flows, with n8n responsible for external Schedule triggering/dispatch. Account Setup and Account Window controls are embedded in Schedule Post Settings.
 
-For this `FB_Publisher_n8n` project, `[RULE: local-database.authority]` is the active persistence rule because `LOCAL_DATABASE_ONLY=1` and `LOCAL_DATABASE_MYSQL=1`; `[RULE: schedule.external-dispatch]` is also active because `PUBLISHER_SCHEDULER_MODE=external`. The Lark-primary sections below are compatibility documentation only and are inactive in this runtime. `FB_Publisher_local` is a separate project and is not the authority for this checkout.
+For this standalone copy, `[RULE: local-database.authority]` is active against `fb_publisher_n8n_3` because `LOCAL_DATABASE_ONLY=1` and `LOCAL_DATABASE_MYSQL=1`; `[RULE: schedule.external-dispatch]` is active because `PUBLISHER_SCHEDULER_MODE=external`. The source checkout `C:\xampp_8.2\htdocs\FB_Publisher_n8n` and its existing MySQL database are read-only references for this task. Do not copy its accounts, schedules, drafts, history, uploads, profiles or `.env`.
 
 ## Working directory and prototype boundary
 
-- The authoritative working directory for every task in this project is `C:\xampp_8.2\htdocs\FB_Publisher_n8n`. Perform project inspection, edits, scripts, tests, runtime checks, generated-file work and change logging inside this directory.
+- The authoritative working directory for every task in this project is `C:\xampp_8.2\htdocs\FB_Publisher_n8n_2`. Perform project inspection, edits, scripts, tests, runtime checks, generated-file work and change logging inside this directory.
+- `C:\xampp_8.2\htdocs\FB_Publisher_n8n` is the source checkout. Read it only for comparison or dependency verification; never mix its uncommitted changes into this standalone worktree.
 - `C:\xampp_8.2\htdocs\FB_Publisher_local` is a separate project. Do not write, delete, rename, move, overwrite, run data-changing operations against or use its database as a substitute for this n8n project unless the user explicitly requests a comparison or migration.
 - `C:\Users\User\AppData\Local\SnapPost\` is a read-only prototype and reference source. Use it only to inspect, compare, borrow or adapt UI and other reference material. Keep all project changes in the authoritative working directory and do not write, delete, rename, move, overwrite or run data-changing operations against the prototype directory.
 - Treat the prototype as reference material, not as the active project checkout or runtime target. When a reference is reused, adapt the result into the project directory and verify the project copy.
@@ -17,7 +18,7 @@ For this `FB_Publisher_n8n` project, `[RULE: local-database.authority]` is the a
 ## Web-only UI surface
 
 - This n8n project is started through `start.bat` or `node --use-system-ca server.js` and is verified through its Express web URL on port `3011`.
-- The active launch path is web-only with `PUBLISHER_LAUNCH_MODE=web`; do not add an Electron startup path unless the user explicitly requests it later.
+- The active launch path is web-only with `PUBLISHER_LAUNCH_MODE=web`; do not add an Electron startup path.
 - Account Window profile management remains a web-controlled Playwright feature and must be checked through its existing web routes.
 
 ## Confirmed technology
@@ -26,7 +27,7 @@ For this `FB_Publisher_n8n` project, `[RULE: local-database.authority]` is the a
 - Runtime: Node.js.
 - Framework: Express 5.
 - Browser automation: Playwright.
-- Database: XAMPP MySQL `fb_publisher_n8n_2` through `mysql2`; `better-sqlite3` is an in-memory runtime compatibility layer in local MySQL mode.
+- Database: XAMPP MySQL `fb_publisher_n8n_3` through `mysql2`; `better-sqlite3` is an in-memory runtime compatibility layer in local MySQL mode.
 - Frontend: static HTML pages with vanilla JavaScript and CSS.
 - External services: Facebook through the persistent Playwright browser profile; Google Sheets CSV export for motorcycle data; optional n8n poster webhook configured through environment variables.
 - There is no Laravel application, PHP code, `composer.json`, Blade view, MVC controller/model layer, migration directory or build tool confirmed in this checkout. Node tests are stored under `tests/`, but no `npm test` script is defined.
@@ -35,8 +36,8 @@ For this `FB_Publisher_n8n` project, `[RULE: local-database.authority]` is the a
 
 - `server.js`: Express routes, local runtime schema, MySQL initialization/synchronization, task queue, scheduling, history and server-side integrations.
 - `src/`: Playwright browser lifecycle, Facebook publishing, Marketplace forms, group discovery, account switching, typing and configuration.
-- `plugins/advanced-tools/`: isolated Advanced Tools application plugin containing Auto Join, Motor List, Poster Store, Poster Generator and Auto Register code, pages, tests and dedicated data.
-- `public/*.html`: browser pages.
+- `public/schedule-post.html`: the only Schedule Post board entry point.
+- `public/tiktok-settings.html`: Schedule Post Settings and embedded Account Setup entry point.
 - `public/js/`: frontend page logic and shared UI behavior.
 - `public/css/`: frontend styles.
 - `public/partials/`: reusable page fragments.
@@ -44,11 +45,10 @@ For this `FB_Publisher_n8n` project, `[RULE: local-database.authority]` is the a
 - `data/`: core application JSON data such as accounts, groups and settings; Advanced Tools data is kept under `plugins/advanced-tools/data/`.
 - `uploads/`: user-uploaded media and dealership assets.
 - `fb-profile/`: persistent Playwright browser profile and Facebook login state.
-- `instruction/`: installation and usage notes.
 - `LOGBOOK.md`: append-only record of every system change, its affected features, retained dependencies and rollback reference.
 - `logs/`: runtime and launcher logs.
 - `n8n/`: bundled n8n workflows, scripts, prompts, local configuration, tests and non-secret model assets used by this Publisher project.
-- `fb_publisher_n8n_2`: MySQL database containing the five durable application tables for this n8n project.
+- `fb_publisher_n8n_3`: MySQL database containing the standalone copy's durable application tables.
 - `start.bat`: web launcher that injects the n8n project's isolated MySQL database and external scheduler mode.
 - `stop.bat`, `stop.ps1`: scoped shutdown scripts.
 
@@ -63,10 +63,10 @@ For this `FB_Publisher_n8n` project, `[RULE: local-database.authority]` is the a
 
 ## Data and database rules
 
-- Use the XAMPP MySQL database `fb_publisher_n8n_2` as this project's durable database; the local SQLite handle is runtime-only in MySQL mode and is hydrated from the n8n MySQL tables.
+- Use the XAMPP MySQL database `fb_publisher_n8n_3` as this project's durable database; the local SQLite handle is runtime-only in MySQL mode and is hydrated from the n8n MySQL tables.
 - Keep JSON serialization/parsing behavior for drafts, schedules, history, groups and images compatible with existing frontend consumers.
 - Add schema changes through the existing migration mechanism and preserve existing data.
-- Do not modify `publisher.db`, `data/*.json`, `fb-profile`, uploads or the local motor cache as part of an unrelated code change.
+- Do not copy source `publisher.db`, `data/*.json`, `fb-profile`, uploads or profile data. The target's ignored `data/`, `profiles/` and `uploads/` directories start clean and belong only to this copy.
 - Preserve the default paths derived from the target project directory and the web-only environment overrides in `.env`.
 
 ## API and frontend rules
