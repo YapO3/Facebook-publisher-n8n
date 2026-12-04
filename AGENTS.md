@@ -9,6 +9,9 @@ For this standalone copy, `[RULE: local-database.authority]` is active against `
 ## Working directory and prototype boundary
 
 - The authoritative working directory for every task in this project is `C:\xampp_8.2\htdocs\FB_Publisher_n8n_2`. Perform project inspection, edits, scripts, tests, runtime checks, generated-file work and change logging inside this directory.
+- The default file-change boundary is this project directory and all of its descendants. Do not create, edit, delete, rename, move, overwrite or run data-changing operations against any path outside it.
+- An external path may be modified only when a project file explicitly identifies that exact path and operation, and the current user request requires that external scope. A path mentioned as a source, example, legacy location, comparison target, environment value or read-only reference is not permission to modify it.
+- If an external modification is not explicitly and unambiguously specified, keep the operation inside this project directory and ask for clarification before expanding the scope. External paths may still be read when the applicable project rules allow comparison or verification.
 - `start.bat` is target-local: it uses `cd /d "%~dp0"`, `fb_publisher_n8n_3`, target dependencies and target runtime data. It must not resolve `.env`, `NODE_PATH`, profiles or uploads from the source checkout.
 - `C:\xampp_8.2\htdocs\FB_Publisher_n8n` is the source checkout. Read it only for comparison or dependency verification; never mix its uncommitted changes into this standalone worktree.
 - `C:\xampp_8.2\htdocs\FB_Publisher_local` is a separate project. Do not write, delete, rename, move, overwrite, run data-changing operations against or use its database as a substitute for this n8n project unless the user explicitly requests a comparison or migration.

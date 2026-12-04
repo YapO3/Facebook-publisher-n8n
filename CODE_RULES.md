@@ -3,6 +3,9 @@
 ## Active project scope: FB_Publisher_n8n_2 standalone Schedule Post copy
 
 - The authoritative project is `C:\xampp_8.2\htdocs\FB_Publisher_n8n_2`.
+- The default change boundary is this directory and its descendants: project code, rules, tests, generated files, logs, backups and runtime data must not be created, edited, deleted, renamed, moved or overwritten outside this directory.
+- An external path may be changed only when a project file explicitly identifies the exact external path and operation, and the current user request requires that scope. Source checkouts, prototypes, examples, environment values, historical log entries and comparison paths are not authorization to write.
+- External paths can be read for an explicitly permitted comparison or verification. If an external write is not unambiguous, keep the work inside this checkout and request clarification.
 - The source checkout `C:\xampp_8.2\htdocs\FB_Publisher_n8n` is a read-only reference for this copy; its pre-existing uncommitted n8n changes are not part of this branch.
 - The active runtime is web-only with `LOCAL_DATABASE_ONLY=1`, `LOCAL_DATABASE_MYSQL=1`, isolated MySQL database `fb_publisher_n8n_3`, port `3011` and `PUBLISHER_SCHEDULER_MODE=external`.
 - n8n is limited to external Schedule triggering/dispatch; Node.js remains the authority for task execution, Playwright, Account Windows, History and Timeline.
@@ -50,19 +53,19 @@ Provide the minimal shared navigation controller required by the retained Schedu
 
 ### Purpose
 
-All n8n work belonging to `FB_Publisher_n8n` is developed and maintained inside this checkout. The bundled `n8n/` directory is the sole project source of truth for workflows, scripts, prompts, configuration, tests and non-secret model assets.
+All n8n work belonging to `FB_Publisher_n8n_2` is developed and maintained inside this checkout. The bundled `n8n/` directory is the sole target-project source of truth for workflows, scripts, prompts, configuration, tests and non-secret model assets.
 
 ### Must preserve
 
-- Create and modify project n8n files only under `C:\xampp_8.2\htdocs\FB_Publisher_n8n\n8n`.
+- Create and modify project n8n files only under `C:\xampp_8.2\htdocs\FB_Publisher_n8n_2\n8n`.
 - Keep workflow, script, prompt, configuration and test paths relative to the bundled directory or derive them from `N8N_PROJECT_ROOT` and `PUBLISHER_PROJECT_ROOT`.
 - Keep n8n credentials, API keys, webhook secrets, `.env`, browser profiles and runtime output outside shareable source files.
 - Keep Node.js as the authority for Publisher task execution, Playwright, persistence, History and Timeline; n8n remains the external trigger/dispatch and caption integration layer defined by the active runtime rules.
 
 ### Restrictions
 
-- Do not create new `FB_Publisher_n8n` workflows or related source files in `C:\Users\User\Documents\ChatGPT\n8n`.
-- The external directory may be read as a legacy backup or migration source only; it is not the active source of truth and must not receive project changes.
+- Do not create new `FB_Publisher_n8n_2` workflows or related source files in `C:\Users\User\Documents\ChatGPT\n8n` or the source checkout `C:\xampp_8.2\htdocs\FB_Publisher_n8n\n8n`.
+- Those external directories may be read as legacy backup or migration sources only; they are not the active source of truth and must not receive project changes.
 - Do not copy n8n runtime output, temporary media, execution exports or credentials into the project package.
 
 ### Dependencies and checks

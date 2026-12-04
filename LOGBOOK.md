@@ -8781,3 +8781,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Live Facebook/TikTok login, checkpoint/2FA, publishing and n8n credential activation remain manual.
 - Rollback steps: Restore target tracked files to commit `62e801384ec5c1e32e2fa6138539d4b7574c410f`; remove only target `node_modules` if dependency rollback is needed. Do not touch source files or source dependencies.
 - Related entries / follow-up: Separate launcher identity and dependency isolation are now part of the target runtime contract; follow the existing manual n8n workflow switching rule.
+
+## LB-20261204-003 — Enforce target-directory file-change boundary
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 用户要求本项目默认只修改 `FB_Publisher_n8n_2` 文件夹内的文件；只有项目文件明确指出其他路径和操作时，才允许扩大范围。
+- Feature ID / rule IDs: Project file-change boundary; `Working directory and prototype boundary`; `Active project scope`; `[RULE: n8n.source-authority]`
+- Baseline / rollback point: Git commit `722f0c2` on branch `codex/schedule-post-copy`; pre-task working tree was clean.
+- Changed files/directories: `AGENTS.md`, `CODE_RULES.md`, `LOGBOOK.md` only.
+- Added or changed: Add an explicit default boundary for all file/data-changing operations; require an exact project-file instruction before any external write; correct the n8n target source-of-truth path from the source checkout to this checkout.
+- Removed: None.
+- Keep: Source checkout and prototype as read-only references; target-local launcher, dependencies, database and n8n runtime boundaries.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: No application, database or external-system data change; reduces accidental writes outside the target project and prevents n8n rule/path ambiguity.
+- Validation performed: `git status --short --branch` confirmed a clean pre-task worktree on `codex/schedule-post-copy`; reviewed the complete diff; `git diff --check` passed; verified the n8n write path points to this checkout and external source/prototype paths remain read-only; no application code, database, runtime data or external path was modified.
+- Not verified / Needs confirmation: Live application behavior was not run because this checkpoint changes project rules only. Commit and push results are reported after the checkpoint operation.
+- Rollback steps: Restore the three changed tracked files to Git commit `722f0c2`; no database or runtime-data rollback is expected.
+- Related entries / follow-up: Recheck all future external-path requests against the new boundary before acting.
