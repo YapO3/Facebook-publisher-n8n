@@ -769,7 +769,7 @@ function captionTemplateForActor(template, actor) {
     : whatsappLine.test(template.body)
       ? template.body.replace(whatsappLine, `${actorName} - ${contact}`)
       : template.body;
-  return { ...template, body, actorId: actor.id, actorName: actor.name };
+  return { ...template, body: body.replace(/\{\{actor\}\}/g, actorName), actorId: actor.id, actorName: actor.name };
 }
 
 function updateCaptionTemplateGoogleMapsUrl(id, value) {
@@ -1111,6 +1111,9 @@ async function generateAiCaption(input = {}) {
     : actorMatch?.status === 'matched' && actorMatch.actorName && result.actorMatch.actorWhatsApp
       ? `${actorMatch.actorName} - ${normalizeCaptionActorContact(result.actorMatch.actorWhatsApp)}`
       : 'PM kami untuk maklumat lanjut.';
+  const captionActorName = actor
+    ? normalizeCaptionActorName(actor.name)
+    : actorMatch?.status === 'matched' && actorMatch.actorName ? normalizeCaptionActorName(actorMatch.actorName) : '';
   // [RULE: ai-caption.tag-tree]
   const selectedTags = Array.isArray(result.tags) ? result.tags : [];
   const expandedTags = expandCaptionTagAncestors(selectedTags, tagDictionary, tagTree);
@@ -1118,6 +1121,7 @@ async function generateAiCaption(input = {}) {
   const renderedCaption = renderGeneratedCaption(captionWithAncestors, {
     templateBody: template.body,
     tags: expandedTags,
+    actorName: captionActorName,
     actorContact,
   });
   const safeCaption = renderedCaption || caption || 'Jom singgah ke RH Motor untuk melihat pilihan kenderaan yang sesuai.';

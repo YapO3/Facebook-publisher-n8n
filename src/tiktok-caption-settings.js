@@ -25,7 +25,7 @@ const DEFAULT_FALLBACK_OPENING = [
 
 const CAPTION_RECIPE_STYLE_MARKER = '=== CAPTION STYLE ===';
 const CAPTION_RECIPE_TEMPLATE_MARKER = '=== CAPTION TEMPLATE ===';
-const CAPTION_RECIPE_VARIABLES = new Set(['opening', 'tags', 'actor_contact']);
+const CAPTION_RECIPE_VARIABLES = new Set(['opening', 'tag', 'tags', 'actor', 'actor_contact']);
 const CAPTION_RECIPE_FIXED_TAGS = ['#RHMOTO', '#rhmotoripoh', '#rhmotortuaran'];
 
 function invalidCaptionRecipe(message) {

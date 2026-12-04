@@ -5,9 +5,10 @@ const tiktokPostCopy = {
   ms: { addPost: 'Tambah post TikTok', addFacebookPost: 'Tambah post Facebook', addPostTitle: 'Cipta post TikTok dengan AI', aiUnavailable: 'AI Post tidak tersedia', settingsTitle: 'Tetapan TikTok Post', settingsSubtitle: 'Konfigurasikan penerbitan, penjanaan kapsyen AI dan kandungan TikTok.', tiktokPlatform: 'TikTok', tiktokProfileWindow: 'TikTok Profile Window', openProfileWindow: 'Buka Profile Window', profileWindowLoading: 'Memuatkan Profile Window…', profileWindowReady: 'Sedia: {profile}', profileWindowOpen: 'Profile Window sudah dibuka.', profileWindowNotConfigured: 'TikTok Profile Window belum dikonfigurasikan.', profileWindowDisabled: 'TikTok Profile Window dilumpuhkan.', profileWindowUnavailable: 'TikTok Profile Window tidak tersedia.', profileWindowOpened: 'TikTok Profile Window dibuka. Log masuk secara manual jika perlu.', profileWindowFocused: 'TikTok Profile Window difokuskan.', openProfileWindowFailed: 'TikTok Profile Window tidak dapat dibuka', facebookPlatform: 'Facebook', facebookAccount: 'Akaun Facebook', facebookFixedPublishTime: 'Masa penerbitan tetap Facebook', facebookGroups: 'Kumpulan Facebook', facebookGroupHelp: 'Pilih satu atau lebih kumpulan. Jika tiada dipilih, video diterbitkan ke profil peribadi akaun.', publishSection: 'Tetapan penerbitan', fixedPublishTime: 'Masa penerbitan tetap', skipContentCheck: 'Langkau Content check lite', contentCheckWait: 'Had menunggu Content check lite (saat)', workflowSection: 'Profil aliran kerja AI', profile: 'Profil aktif', videoProvider: 'Provider bukti video', captionProvider: 'Provider kapsyen', videoCredential: 'Rujukan credential video', captionCredential: 'Rujukan credential kapsyen', videoModel: 'Model video', captionModel: 'Model kapsyen', videoFallback: 'Model sandaran video', captionFallback: 'Model sandaran kapsyen', credentialHelp: 'Credential kekal dalam server atau n8n credential store. Halaman ini hanya memilih rujukan credential.', promptSection: 'Tetapan prompt', videoPrompt: 'Prompt analisis video', captionPrompt: 'Prompt penjanaan kapsyen', style: 'Bahasa dan gaya', fallbackOpening: 'Opening sandaran (tiga perenggan)', promptSafety: 'Peraturan keselamatan berasaskan bukti dan JSON wajib masih dikuatkuasakan oleh server/workflow.', templateSection: 'Template kapsyen', templateName: 'Nama template', templateDescription: 'Penerangan template', googleMaps: 'Pautan Google Maps', templateBody: 'Badan kapsyen', actorsSection: 'Actor', tagsSection: 'Tag', autoActor: 'Kenal pasti Actor utama secara automatik', faceFrames: 'Frame maksimum pengecaman wajah', faceThreshold: 'Ambang pengecaman wajah', actorList: 'Actor', actorUrl: 'Contact', actorContact: 'Maklumat hubungan', actorHelp: 'Setiap Actor menyediakan maklumat hubungan untuk penjanaan.', tagDictionary: 'Kamus tag diluluskan', tagHelp: 'Hanya tag yang disokong boleh dipilih oleh workflow kapsyen.', advancedSection: 'Tetapan lanjutan', videoTemperature: 'Suhu video', captionTemperature: 'Suhu kapsyen', maxTokens: 'Token output maksimum', retryCount: 'Bilangan cubaan semula', pollLimit: 'Had polling fail', pollInterval: 'Selang polling (saat)', asrLanguage: 'Bahasa ASR tempatan', ocrLanguage: 'Bahasa OCR', whisperQueue: 'Saat queue Whisper', runtimePaths: 'Laluan runtime dan credential diuruskan oleh server dan tidak boleh diedit dalam browser.', testSection: 'Uji dan pratonton', testVideo: 'Video ujian', testProvider: 'Status provider', transcriptPreview: 'Pratonton transkrip / OCR', captionPreview: 'Pratonton kapsyen akhir', testProviderButton: 'Uji sambungan provider', testCaptionButton: 'Uji penjanaan kapsyen', cancel: 'Batal', testSettings: 'Uji konfigurasi', saveSettings: 'Simpan tetapan' },
 };
 tiktokPostCopy.en.fixedHashtags = 'Fixed hashtags';
-tiktokPostCopy.en.templateVariables = 'Allowed variables: {{opening}} and {{tags}}. Edit CTA, selling points and contact block in the caption body.';
+tiktokPostCopy.en.templateVariables = 'Allowed variables: {{opening}}, {{tag}}, {{actor}} and {{actor_contact}}. {{tags}} is also supported for older templates.';
 tiktokPostCopy.ms.fixedHashtags = 'Hashtag tetap';
-tiktokPostCopy.ms.templateVariables = 'Variable dibenarkan: {{opening}} dan {{tags}}. Edit CTA, selling points dan contact block dalam badan kapsyen.';
+tiktokPostCopy.ms.templateVariables = 'Variable dibenarkan: {{opening}}, {{tag}}, {{actor}} dan {{actor_contact}}. {{tags}} juga disokong untuk template lama.';
+tiktokPostCopy.zh = { fixedHashtags: '固定标签', templateVariables: '可用变量：{{opening}}、{{tag}}、{{actor}} 和 {{actor_contact}}。旧模板也兼容 {{tags}}。' };
 tiktokPostCopy.en.captionRecipe = 'Caption Recipe';
 tiktokPostCopy.ms.captionRecipe = 'Resipi kapsyen';
 tiktokPostCopy.en.viewHandbook = 'View handbook';
@@ -68,7 +69,7 @@ const tiktokSettingHelpCopy = {
     templateDescription: 'Internal explanation of what this template is for.',
     maps: 'Showroom location link inserted into the fixed contact block.',
     fixedTags: 'Fixed hashtags kept with the template. Use commas; evidence-based tags are handled separately by n8n.',
-    templateBody: 'Final caption structure. Only {{opening}} and {{tags}} are dynamic variables.',
+    templateBody: 'Fixed caption structure. {{opening}} and {{tag}} come from the script and approved tags; {{actor}} and {{actor_contact}} come from the recognized Actor record. {{tags}} remains supported for older templates.',
     autoActor: 'Use face samples and video frames to select the Actor contact block automatically.',
     faceFrames: 'Number of video frames sampled for face matching. Higher values can improve coverage but take longer.',
     faceThreshold: 'Face-match strictness. Higher is stricter and reduces false matches but may return unknown more often.',
@@ -88,6 +89,7 @@ const tiktokSettingHelpCopy = {
     testActions: 'Tests only configuration/provider/caption generation. It never creates a Schedule or publishes to TikTok.',
   },
 };
+tiktokSettingHelpCopy.zh = { templateBody: '固定 Caption 结构。{{opening}} 和 {{tag}} 根据视频脚本及已批准的标签生成；{{actor}} 和 {{actor_contact}} 来自识别到的 Actor 资料。旧模板继续兼容 {{tags}}。' };
 
 const tiktokSettingHelpFields = {
   tiktokScheduleTime: 'time', tiktokSkipContentCheckLite: 'skipCheck', tiktokContentCheckWaitSec: 'waitLimit',
@@ -225,7 +227,7 @@ function tiktokPostLocale() {
   let saved = '';
   try { saved = localStorage.getItem('publisherLanguage') || ''; } catch (_) {}
   const candidate = String(new URLSearchParams(location.search).get('lang') || saved || navigator.language || 'en').toLowerCase();
-  return candidate.startsWith('ms') ? 'ms' : 'en';
+  return candidate.startsWith('ms') ? 'ms' : candidate.startsWith('zh') ? 'zh' : 'en';
 }
 
 function tiktokPostText(key) {
@@ -247,7 +249,7 @@ function tiktokCaptionProfileValue() {
 
 const tiktokCaptionRecipeStyleMarker = '=== CAPTION STYLE ===';
 const tiktokCaptionRecipeTemplateMarker = '=== CAPTION TEMPLATE ===';
-const tiktokCaptionRecipeVariables = new Set(['opening', 'tags', 'actor_contact']);
+const tiktokCaptionRecipeVariables = new Set(['opening', 'tag', 'tags', 'actor', 'actor_contact']);
 const tiktokCaptionRecipeFixedTags = ['#RHMOTO', '#rhmotoripoh', '#rhmotortuaran'];
 
 function tiktokBuildCaptionRecipe(profile, templateBody = '') {

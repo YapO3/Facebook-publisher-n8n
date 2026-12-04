@@ -270,10 +270,10 @@ Provide a separate, inactive OpenAI caption adapter for safe testing without cha
 
 - Use a distinct test path `ai-social-caption-openai-test`; keep the workflow `active=false` until the user deliberately imports, binds and tests it.
 - Bind only the new n8n `openAiApi` credential named `RH Motor OpenAI Caption`; do not reuse the legacy `OpenAI account` credential and never put the API key in workflow JSON, prompts, command arguments or logs.
-- Keep webhook-secret validation, one-video validation, local project path handling, the existing local transcription JSON contract and the fixed caption template structure.
+- Keep webhook-secret validation, one-video validation, local project path handling, the existing local transcription JSON contract and the fixed caption template structure. Use the saved `captionProfile.captionPrompt` to create a script-grounded opening; never substitute the fixed fallback opening when the model response is invalid.
 - Send transcript/OCR text and approved template context to the OpenAI text node; do not connect video binary to that node.
-- Keep approved tag filtering evidence-based. Reuse the local face-recognition branch `Download Video → Prepare Face Match Path → Write Video For Face Recognition → Recognize Main Actor → Normalize Face Recognition` before local transcription, and apply the normalized `actorMatch` to the generated contact block before responding.
-- The OpenAI adapter may use the same `{{actor_contact}}` or legacy `WAN-` contact replacement contract as Gemini; matched output is `Actor Name - WhatsApp URL`, while unknown/error output uses only generic contact text when the template includes a contact block.
+- Keep approved tag filtering evidence-based. Accept `tag` for the template variable and `tags` as a legacy alias while preserving the Publisher-compatible `tags` array. Reuse the local face-recognition branch `Download Video → Prepare Face Match Path → Write Video For Face Recognition → Recognize Main Actor → Normalize Face Recognition` before local transcription.
+- Support fixed-template variables `{{opening}}`, `{{tag}}`, `{{actor}}` and `{{actor_contact}}`; retain `{{tags}}` compatibility. The model supplies only opening/tags. Populate `{{actor}}` from the matched Actor name and `{{actor_contact}}` from the local contact replacement contract (`Actor Name - WhatsApp URL`); unknown/error matches use a blank Actor name and generic contact text when those placeholders are present.
 - Do not change Publisher settings, the active Gemini workflow, production webhook ownership, schedules or Facebook/TikTok publishing as part of this adapter.
 
 ### Dependencies and limitations

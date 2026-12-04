@@ -8953,3 +8953,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: No full n8n webhook/caption request or real Facebook/TikTok publish was run. No user post was published.
 - Rollback steps: Restore `CODE_RULES.md`, `LOGBOOK.md` and `n8n/scripts/recognize_actor_face.py` from Git commit `1aa3225`, then remove `n8n/scripts/actor_match.py` and `n8n/scripts/test_actor_match.py`.
 - Related entries / follow-up: `LB-20261204-010` and the supplied n8n execution `#289022`.
+
+## LB-20261204-012 — Use Caption Recipe prompt for dynamic OpenAI opening
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Ensure OpenAI caption generation follows the saved Caption Recipe style for a script-grounded dynamic opening, keeps the fixed template for layout, and includes a uniquely matched Actor contact.
+- Feature ID / rule IDs: AI Social Caption; `[RULE: ai-caption.openai-workflow]`; `[RULE: ai-caption.face-recognition]`
+- Baseline / rollback point: Git commit `65b94b22428e0c5eed7b4be7ed29f770750214a2`.
+- Changed files/directories: `n8n/workflows/ai-social-caption-openai.json`, `n8n/CODE_RULES.md`, `src/tiktok-caption-settings.js`, `src/caption-output.js`, `server.js`, `public/js/tiktok-post.js`, `n8n/prompts/caption-recipe-handbook.md`, `LOGBOOK.md`.
+- Added or changed: OpenAI now uses the saved `captionProfile.captionPrompt` for a transcript-grounded opening (1–3 paragraphs); invalid model openings fail visibly. Settings validation, caption rendering and the OpenAI workflow support `{{opening}}`, `{{tag}}`, `{{actor}}` and `{{actor_contact}}`; legacy `{{tags}}` remains supported. Actor name and contact are inserted from local face recognition.
+- Removed: The OpenAI workflow's exact-three-paragraph requirement and generic opening fallback.
+- Keep: Video script/OCR as the only OpenAI evidence, the fixed caption template, approved tags, unique Actor contact replacement, and all publish/schedule boundaries.
+- Remove candidates and conditions: None.
+- Data, database, API, compatibility, security and user-visible impact: Caption text generation only; no schedule or database updates. New generations use the configured Recipe style and show errors when the model omits a valid opening.
+- Validation performed: `node --check server.js`, `src/caption-output.js`, `src/tiktok-caption-settings.js`, and `public/js/tiktok-post.js` passed; OpenAI workflow JSON parsed and all three changed embedded node scripts compiled; `git diff --check` passed. Source inspection confirmed the prior prompt ignored `captionProfile.captionPrompt`, the renderer used a generic fallback, and it removed the Actor placeholders before the Actor node. Execution `#289022` had `fallbackUsed=true` and an old unknown-match result.
+- Not verified / Needs confirmation: No automated tests or live n8n execution were run. The updated source workflow has not been imported into the running n8n instance; existing Pending captions remain snapshots and need regeneration to receive the change. No post was published.
+- Rollback steps: Restore the changed files from Git commit `65b94b2`.
+- Related entries / follow-up: `LB-20261204-011`; import the updated OpenAI workflow and regenerate captions when ready.

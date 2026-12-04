@@ -26,7 +26,7 @@ function extractMalformedOpening(value, templateBody = '') {
   const openingStart = text.indexOf('"opening"');
   const arrayStart = openingStart >= 0 ? text.indexOf('[', openingStart) : -1;
   if (arrayStart < 0) return [];
-  const suffix = String(templateBody || '').replace(/\{\{opening\}\}/g, '').replace(/\{\{(?:tags|actor_contact)\}\}/g, '');
+  const suffix = String(templateBody || '').replace(/\{\{opening\}\}/g, '').replace(/\{\{(?:tag|tags|actor|actor_contact)\}\}/g, '');
   const marker = suffix.split(/\r?\n/).map(line => line.trim()).find(Boolean) || '';
   const values = [];
   let cursor = arrayStart + 1;
@@ -86,7 +86,7 @@ function renderGeneratedCaption(value, options = {}) {
   const parsed = parseStructuredCaption(value);
   const malformedOpening = parsed ? [] : extractMalformedOpening(value, options.templateBody);
   if (!parsed && !malformedOpening.length) return cleanPlainCaption(value);
-  const marker = String(options.templateBody || '').replace(/\{\{opening\}\}/g, '').replace(/\{\{(?:tags|actor_contact)\}\}/g, '').split(/\r?\n/).map(line => line.trim()).find(Boolean) || '';
+  const marker = String(options.templateBody || '').replace(/\{\{opening\}\}/g, '').replace(/\{\{(?:tag|tags|actor|actor_contact)\}\}/g, '').split(/\r?\n/).map(line => line.trim()).find(Boolean) || '';
   const opening = cleanCaptionParagraphs(parsed?.opening || parsed?.variables?.opening || malformedOpening)
     .map(item => marker && item.includes(marker) ? item.slice(0, item.indexOf(marker)).trim() : item)
     .filter(Boolean);
@@ -95,7 +95,7 @@ function renderGeneratedCaption(value, options = {}) {
   if (!templateBody) return opening.join('\n\n');
   const tags = normalizeCaptionTags(options.tags ?? parsed.tags).join(' ');
   const actorContact = String(options.actorContact || 'PM kami untuk maklumat lanjut.').trim();
-  const replacements = { opening: opening.join('\n\n'), tags, actor_contact: actorContact };
+  const replacements = { opening: opening.join('\n\n'), tag: tags, tags, actor: String(options.actorName || ''), actor_contact: actorContact };
   return templateBody.replace(/\{\{([A-Za-z0-9_]+)\}\}/g, (_, name) => Object.prototype.hasOwnProperty.call(replacements, name) ? replacements[name] : '')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
