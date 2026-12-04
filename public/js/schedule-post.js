@@ -854,7 +854,10 @@ function scheduleCardColumnCount(key){
   const normalizedKey = String(key || '').toLowerCase();
   if (window.innerWidth <= 560) return 1;
   if (window.innerWidth <= 960) return 2;
-  if (document.body?.dataset.pageLabel === 'TikTok Post' && ['pending', 'running', 'done'].includes(normalizedKey)) return 3;
+  if (document.body?.dataset.pageLabel === 'TikTok Post') {
+    if (normalizedKey === 'pending') return 1;
+    if (normalizedKey === 'running' || normalizedKey === 'done') return 2;
+  }
   const large = document.body?.classList.contains('schedule-cards-large');
   return normalizedKey === 'failed' || normalizedKey === 'stopped' ? (large ? 3 : 6) : (large ? 1 : 2);
 }
@@ -862,7 +865,7 @@ function scheduleCardColumnCount(key){
 function scheduleMinimumVisible(key){
   const normalizedKey = String(key || '').toLowerCase();
   if (document.body?.dataset.pageLabel === 'TikTok Post') {
-    const rows = normalizedKey === 'running' ? 1 : normalizedKey === 'done' ? 2 : 2;
+    const rows = normalizedKey === 'running' || normalizedKey === 'done' ? 1 : 2;
     return rows * scheduleCardColumnCount(normalizedKey);
   }
   const minimumRows = normalizedKey === 'failed' || normalizedKey === 'stopped' ? 1 : 2;

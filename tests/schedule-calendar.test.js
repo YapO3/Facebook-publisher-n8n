@@ -151,28 +151,39 @@ test('Schedule Post has a canonical route and preserves the legacy Schedule cont
   assert.match(scheduleScript, /value="tiktok"/);
   assert.match(scheduleScript, /value="facebook"/);
   assert.match(scheduleScript, /schedPass\(s\) && schedulePassTikTokPlatformFilter\(s\)/);
-  assert.match(scheduleScript, /\['pending', 'running', 'done'\]\.includes\(normalizedKey\)\) return 3/);
-  assert.match(scheduleScript, /normalizedKey === 'running' \? 1 : normalizedKey === 'done' \? 2/);
+  assert.match(scheduleScript, /if \(normalizedKey === 'pending'\) return 1/);
+  assert.match(scheduleScript, /normalizedKey === 'running' \|\| normalizedKey === 'done' \? 1 : 2/);
   assert.match(scheduleCss, /data-page-label="TikTok Post"/);
   assert.match(scheduleCss, /schedule-platform-filter/);
   assert.match(scheduleCss, /"pending running"/);
   assert.match(scheduleCss, /"pending done"/);
-  assert.match(scheduleCss, /data-page-label="TikTok Post"\][\s\S]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(scheduleCss, /data-page-label="TikTok Post"\][\s\S]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(server, /app\.get\('\/settings\/tiktok-post'/);
   assert.match(server, /tiktokCheckSettings: tiktokPostSettingsSnapshot\(\)/);
   assert.match(server, /tiktokOptions: platform === 'tiktok'/);
 });
 
-test('TikTok Pending container spans right-side rows without stretching card rows', () => {
+test('Schedule Post places Pending beside the calendar and keeps the queue sections below', () => {
   const scheduleCss = fs.readFileSync(path.join(projectRoot, 'public', 'css', 'schedule.css'), 'utf8');
+  const schedulePage = fs.readFileSync(path.join(projectRoot, 'public', 'js', 'schedule-post.js'), 'utf8');
+  const partial = fs.readFileSync(path.join(projectRoot, 'public', 'partials', 'schedule.html'), 'utf8');
+  assert.match(partial, /class="schedule-post-layout"[\s\S]*class="schedule-calendar-panel"[\s\S]*id="schedList"/);
+  assert.match(scheduleCss, /\.schedule-post-layout\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/s);
+  assert.match(scheduleCss, /\.schedule-calendar-panel\s*\{[^}]*grid-column:\s*1\s*\/\s*span\s*2/);
+  assert.match(scheduleCss, /\.schedule-column--pending\s*\{[^}]*grid-column:\s*3/);
+  assert.match(scheduleCss, /\.schedule-column--running\s*\{[^}]*grid-column:\s*1/);
+  assert.match(scheduleCss, /\.schedule-column--done\s*\{[^}]*grid-column:\s*2\s*\/\s*span\s*2/);
   assert.match(
     scheduleCss,
-    /body\[data-page="schedule"\]\[data-page-label="TikTok Post"\] \.schedule-column--pending\s*\{[^}]*align-self:\s*stretch\s*;/s,
+    /\.schedule-column--pending \.schedule-column__body\s*\{[^}]*overflow-y:\s*auto\s*;/s,
   );
   assert.match(
     scheduleCss,
-    /body\[data-page="schedule"\]\[data-page-label="TikTok Post"\] \.schedule-column--pending \.schedule-column__body\s*\{[^}]*align-content:\s*start\s*;/s,
+    /\.schedule-column--running \.schedule-column__body,[\s\S]*\.schedule-column--done \.schedule-column__body\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s,
   );
+  assert.match(scheduleCss, /@media \(max-width: 960px\)[\s\S]*\.schedule-post-layout\s*\{\s*display:\s*block/);
+  assert.match(schedulePage, /if \(normalizedKey === 'pending'\) return 1/);
+  assert.match(schedulePage, /normalizedKey === 'running' \|\| normalizedKey === 'done' \? 1 : 2/);
 });
 
 test('terminal Schedule Post cards keep history and expose a read-only failed log', () => {

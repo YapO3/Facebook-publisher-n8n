@@ -1036,3 +1036,85 @@ body[data-page="schedule"][data-page-label="TikTok Post"] .tiktok-quick-dropzone
 .tiktok-schedule-edit-grid > div:nth-child(2){height:100%;min-height:0;overflow:auto}
 .tiktok-schedule-edit-details[hidden],.tiktok-schedule-edit-details > [hidden]{display:none!important}
 @media(max-width:700px){.tiktok-schedule-edit-grid{grid-template-columns:1fr}.tiktok-schedule-edit-media{min-height:180px}.tiktok-schedule-edit-box{padding:18px 14px}}
+
+/* [RULE: ui.tiktok-post-page] Schedule Post calendar and queue board layout. */
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto auto;
+  align-items: stretch;
+  gap: 10px;
+  min-width: 0;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-calendar-panel {
+  grid-column: 1 / span 2;
+  grid-row: 1;
+  min-width: 0;
+  margin: 0;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] #schedList,
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-board {
+  display: contents;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending .schedule-column__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+  scrollbar-gutter: stable;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending .schedule-post-card {
+  width: 100%;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--running {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: stretch;
+  min-height: 0;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--done {
+  grid-column: 2 / span 2;
+  grid-row: 2;
+  align-self: stretch;
+  min-height: 0;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--running .schedule-column__body,
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--done .schedule-column__body {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--running .schedule-post-card,
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--done .schedule-post-card {
+  width: 100%;
+}
+@media (max-width: 960px) {
+  body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout {
+    display: block;
+  }
+  body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-calendar-panel {
+    margin-bottom: 12px;
+  }
+  body[data-page="schedule"][data-page-label="TikTok Post"] #schedList,
+  body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-board {
+    display: block;
+  }
+  body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending .schedule-column__body {
+    flex: initial;
+    max-height: none;
+    overflow: visible;
+  }
+}

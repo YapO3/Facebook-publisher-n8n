@@ -12,6 +12,7 @@
       <button class="mini-btn btn-secondary" data-icon="sparkles" title="Remove scheduled tasks whose draft was deleted" onclick="cleanOrphanSchedules()">Clean Invalid Tasks</button>
     </div>
   </div>
+  <div class="schedule-post-layout">
   <section class="schedule-calendar-panel" aria-label="Schedule calendar">
     <div class="schedule-calendar__head">
       <button class="sf-btn schedule-calendar__nav" onclick="changeScheduleCalendarMonth(-1)" aria-label="Previous month">‹</button>
@@ -29,6 +30,7 @@
     <div class="schedule-calendar__selection"><b id="scheduleSelectedDayTitle">Selected day</b><span id="scheduleSelectedDayMeta">Choose a date to view its schedules.</span></div>
   </section>
 <div id="schedList"></div>
+  </div>
 </div>
 
 <div id="socialAddScheduleModal" class="social-detail-modal" role="dialog" aria-modal="true" aria-labelledby="socialAddScheduleTitle" hidden onclick="if(event.target===this)closeSocialAddSchedule()">

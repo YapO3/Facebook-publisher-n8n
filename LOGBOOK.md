@@ -8763,3 +8763,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: A real 300 MB upload and live Gemini execution were not performed. The running Publisher/n8n processes must be restarted before the new configuration is active.
 - Rollback steps: Restore the changed files to Git commit `e9214ba437d67796ee02c41f5eb35a193b9a78a1`; do not alter unrelated pre-existing `n8n/` worktree changes.
 - Related entries / follow-up: Recheck the exact active `.env` value after implementation; it currently has no `PUBLISHER_MAX_VIDEO_MB` override.
+
+## LB-20261204-002 — Rework Schedule Post board layout
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Reposition Pending beside the calendar and arrange Running/Finished below according to the supplied sketch, preserving the existing controls.
+- Feature ID / rule IDs: Schedule Post; `[RULE: schedule.card-density]`; `[RULE: ui.tiktok-post-page]`
+- Baseline / rollback point: Git commit `1718e25102a2b4bf74997ffb2528bd94905c2c25`.
+- Changed files/directories: `public/partials/schedule.html`, `public/css/schedule.css`, `public/js/schedule-post.js`, `tests/schedule-calendar.test.js`, `CODE_RULES.md`, `LOGBOOK.md`.
+- Added or changed: Repositioned Calendar/Pending and Running/Finished in the requested three-column layout; Pending scrolls internally and matches Calendar height; Running/Finished use two-card rows and one-row collapsed visibility; updated responsive rules and layout documentation.
+- Removed: None.
+- Keep: Existing Schedule actions, expand/collapse controls, data/API behavior, quick upload, calendar behavior, and Failed/Stopped layout.
+- Remove candidates and conditions: None.
+- Data, database, API, compatibility, security and user-visible impact: UI-only; no persistent data or API changes.
+- Validation performed: `node --check public/js/schedule-post.js`; `node --test tests/schedule-calendar.test.js` (7 passed); `node --test tests/*.test.js` (184 passed); `git diff --check`; headless browser verified desktop placement/equal Running and Finished heights, 780px single-column layout, no horizontal overflow, and no page errors. Browser review found and fixed a 12px Calendar/Pending height mismatch.
+- Not verified / Needs confirmation: Real live data containing many Pending items was not used to visually exercise the internal scrollbar; no real publish action was triggered.
+- Rollback steps: Restore task files to Git commit `1718e25102a2b4bf74997ffb2528bd94905c2c25`; no persistent data rollback is needed.
+- Related entries / follow-up: None.
