@@ -8856,3 +8856,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: File write and Gemini caption generation after restart have not yet been exercised with the saved media. User should click `Retry caption` on the failed card and review the resulting status.
 - Rollback steps: If n8n must be stopped, stop only the current process listening on port 5678; restart through the same existing launcher to restore its configured environment.
 - Related entries: `LB-20261204-004`.
+
+## LB-20261204-005 — 发布 n8n_2 独立 Schedule Dispatcher
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 用户要求为 `FB_Publisher_n8n_2` 建立可独立调整的新 workflow，并沿用旧项目的其他配置及同一个 scheduler credential。
+- Feature ID / rule IDs: External Schedule Dispatch; `[RULE: schedule.external-dispatch]`, `[RULE: n8n.source-authority]`
+- Baseline / rollback point: Git commit `40846f7b80ad1df043f77a4a550778055ad75ea4` on `codex/schedule-post-copy`; pre-change worktree was clean.
+- Changed files/directories: `LOGBOOK.md`; n8n project `BRpMgrw59ZF8PmUP` 中新建并发布的 workflow `ybnVTUROJfSjUuYF`；目标项目被忽略的本地 `.env`。
+- Added or changed: 发布独立 workflow `FB Publisher n8n_2 Schedule Dispatcher`，目标 URL 为 `http://127.0.0.1:3012`。`Get Due Schedules` 和 `Dispatch Schedule` 均绑定现有 `Header Auth account` credential。目标 `.env` 的 `PUBLISHER_SCHEDULER_SECRET` 与旧项目当前配置的 scheduler secret 一致；仅记录相等及配置用途，不记录 secret 值。
+- Removed: None.
+- Keep: 旧 workflow `FB Publisher External Schedule Orchestrator`（ID `XOW6EaT5WiPxdIc8`）、旧项目端口 3011、原 n8n credential、共享 n8n 服务以及目标独立数据库 `fb_publisher_n8n_3`。旧 workflow 未修改或停用。
+- Remove candidates and conditions: None. 如需回滚，只停用新 workflow `ybnVTUROJfSjUuYF`；不要删除旧 workflow 或共享 credential。
+- Data/API/security/user impact: 两个项目现在分别使用 3011 和 3012，并有不同 workflow；两个 workflow 共享同一个 Header Auth credential。目标 secret 留在被 Git 忽略的目标 `.env`，未输出或提交。没有执行 Facebook/TikTok 发布。
+- Validation performed: n8n UI 确认两个 workflow 名称和 ID 不同；副本的两个 HTTP 节点均指向 3012 并使用同一 `Header Auth account`；目标 `/scheduler/due?limit=20` 在正确共享 secret 下返回 HTTP 200，队列为空；发布后的定时 executions `287246`、`287248`、`287250`、`287252`、`287254`、`287256` 均成功，返回 no due schedules。
+- Not verified / Needs confirmation: 未在非空到期队列上运行 dispatch；没有进行 Facebook/TikTok 实际发布。目标 workflow 每 5 秒检查一次目标 Publisher。
+- Rollback steps: 在 n8n 中停用 workflow `ybnVTUROJfSjUuYF`；如需恢复仓库文件，回到 Git 基线 `40846f7b80ad1df043f77a4a550778055ad75ea4`。不要改动旧 workflow、共享 credential、旧项目 `.env` 或旧项目运行数据。
+- Related entries / follow-up: `LB-20261204-001`；提交本记录后按项目 checkpoint 规则推送 `codex/schedule-post-copy`。
