@@ -34,7 +34,7 @@
       "name": "Download Video",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [ -460, 0 ]
+      "position": [ -680, 0 ]
     },
     {
       "parameters": {
@@ -44,7 +44,7 @@
       "name": "Prepare Local Video Path",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [ -240, 0 ]
+      "position": [ 460, 0 ]
     },
     {
       "parameters": { "fileName": "={{$json.localVideoPath}}", "dataPropertyName": "media", "options": {} },
@@ -52,7 +52,7 @@
       "name": "Write Video To Temp",
       "type": "n8n-nodes-base.writeBinaryFile",
       "typeVersion": 1,
-      "position": [ -20, 0 ]
+      "position": [ 680, 0 ]
     },
     {
       "parameters": {
@@ -63,7 +63,7 @@
       "name": "Execute Local Transcription",
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
-      "position": [ 200, 0 ]
+      "position": [ 900, 0 ]
     },
     {
       "parameters": {
@@ -73,7 +73,7 @@
       "name": "Prepare OpenAI Caption Prompt",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [ 420, 0 ]
+      "position": [ 1120, 0 ]
     },
     {
       "parameters": {
@@ -87,7 +87,7 @@
       "name": "Generate Caption with OpenAI",
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 1.8,
-      "position": [ 640, 0 ],
+      "position": [ 1340, 0 ],
       "continueOnFail": true,
       "credentials": { "openAiApi": { "id": "", "name": "RH Motor OpenAI Caption" } }
     },
@@ -99,28 +99,101 @@
       "name": "Render OpenAI Caption Response",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [ 860, 0 ]
+      "position": [ 1560, 0 ]
     },
     {
       "parameters": { "respondWith": "json", "responseBody": "={{$json}}", "options": {} },
+      "parameters": {
+        "jsCode": "// [RULE: ai-caption.face-recognition]\nconst input = $input.first();\nconst safeId = String($execution.id || Date.now()).replace(/[^A-Za-z0-9_-]/g, '_');\nconst n8nRoot = String(input.json.n8nProjectRoot || $env.N8N_PROJECT_ROOT || '').trim();\nif (!n8nRoot) throw new Error('n8n project path is unavailable. Open Publisher from its project folder or start n8n with start-n8n.ps1.');\nconst faceVideoPath = n8nRoot.replace(/[\\\\/]+$/, '') + '\\\\temp\\\\local-subtitles\\\\ai-social-face-' + safeId + '.mp4';\nreturn [{ json: { ...input.json, faceVideoPath, n8nProjectRoot: n8nRoot }, binary: input.binary }];"
+      },
+      "id": "ai-caption-openai-face-path",
+      "name": "Prepare Face Match Path",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -460,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fileName": "={{$json.faceVideoPath}}",
+        "dataPropertyName": "media",
+        "options": {}
+      },
+      "id": "ai-caption-openai-face-write",
+      "name": "Write Video For Face Recognition",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "executeOnce": true,
+        "command": "={{'py -3 \"' + ($json.n8nProjectRoot || $env.N8N_PROJECT_ROOT) + '\\\\scripts\\\\recognize_actor_face.py\" --video \"' + $json.faceVideoPath + '\" --project-root \"' + ($json.publisherProjectRoot || $env.PUBLISHER_PROJECT_ROOT) + '\" --env-file \"' + ($json.publisherProjectRoot || $env.PUBLISHER_PROJECT_ROOT) + '\\\\.env\" --model-dir \"' + ($json.n8nProjectRoot || $env.N8N_PROJECT_ROOT) + '\\\\models\\\\face-recognition\" --max-frames 12 --threshold 0.363'}}"
+      },
+      "id": "ai-caption-openai-face-recognize",
+      "name": "Recognize Main Actor",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// [RULE: ai-caption.face-recognition]\nconst source = $('Prepare Face Match Path').first();\nconst raw = String($json.stdout || '').trim();\nlet actorMatch;\ntry { actorMatch = JSON.parse(raw); } catch (_) { actorMatch = { status: 'error', actorId: null, actorName: '', actorWhatsApp: '', confidence: 0, reason: 'Face recognizer returned invalid JSON' }; }\nconst status = ['matched', 'unknown', 'error'].includes(String(actorMatch.status || '')) ? String(actorMatch.status) : 'error';\nconst actorIdValue = actorMatch.actorId;\nconst actorId = actorIdValue === null || actorIdValue === undefined || actorIdValue === '' ? null : (Number.isSafeInteger(Number(actorIdValue)) ? Number(actorIdValue) : null);\nreturn [{ json: { ...source.json, actorMatch: { status, actorId, actorName: String(actorMatch.actorName || '').trim(), actorWhatsApp: String(actorMatch.actorWhatsApp || '').trim(), confidence: Number.isFinite(Number(actorMatch.confidence)) ? Number(actorMatch.confidence) : 0, ...(actorMatch.reason ? { reason: String(actorMatch.reason).trim() } : {}), ...(actorMatch.framesAnalyzed ? { framesAnalyzed: Number(actorMatch.framesAnalyzed) } : {}), ...(actorMatch.matchedFrames ? { matchedFrames: Number(actorMatch.matchedFrames) } : {}) } }, binary: source.binary }];"
+      },
+      "id": "ai-caption-openai-face-normalize",
+      "name": "Normalize Face Recognition",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// [RULE: ai-caption.face-recognition]\nconst input = $input.first()?.json || {};\nconst actorMatch = $('Normalize Face Recognition').first()?.json?.actorMatch || { status: 'unknown', actorId: null, actorName: '', actorWhatsApp: '', confidence: 0 };\nlet caption = String(input.caption || '');\nconst contactLine = /(^|\\n)([ \\t]*📞\\s*)(?:[^\\n]*?WAN-\\s*)[^\\n]+/i;\nconst actorContact = actorMatch.status === 'matched' && actorMatch.actorName && actorMatch.actorWhatsApp\n  ? actorMatch.actorName + ' - ' + actorMatch.actorWhatsApp\n  : 'PM kami untuk maklumat lanjut.';\nif (caption.includes('{{actor_contact}}')) {\n  caption = caption.replace(/\\{\\{actor_contact\\}\\}/g, actorContact);\n} else if (actorMatch.status === 'matched' && actorMatch.actorName && actorMatch.actorWhatsApp) {\n  caption = caption.replace(contactLine, (_, prefix, label) => prefix + label + actorMatch.actorName + ' - ' + actorMatch.actorWhatsApp);\n} else {\n  caption = caption.replace(contactLine, (_, prefix, label) => prefix + label + 'PM kami untuk maklumat lanjut.');\n}\nreturn [{ json: { ...input, caption, actorMatch } }];"
+      },
+      "id": "ai-caption-openai-actor-contact",
+      "name": "Apply Recognized Actor Contact",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1780,
+        160
+      ]
+    },
+    {
       "id": "ai-caption-openai-response",
       "name": "Respond to Webhook",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
-      "position": [ 1080, 0 ]
+      "position": [ 2000, 0 ]
     }
   ],
   "connections": {
     "OpenAI Test Webhook": { "main": [ [ { "node": "Validate OpenAI Request", "type": "main", "index": 0 } ] ] },
     "Validate OpenAI Request": { "main": [ [ { "node": "Split Media", "type": "main", "index": 0 } ] ] },
     "Split Media": { "main": [ [ { "node": "Download Video", "type": "main", "index": 0 } ] ] },
-    "Download Video": { "main": [ [ { "node": "Prepare Local Video Path", "type": "main", "index": 0 } ] ] },
+    "Download Video": { "main": [ [ { "node": "Prepare Face Match Path", "type": "main", "index": 0 } ] ] },
+    "Prepare Face Match Path": { "main": [ [ { "node": "Write Video For Face Recognition", "type": "main", "index": 0 } ] ] },
+    "Write Video For Face Recognition": { "main": [ [ { "node": "Recognize Main Actor", "type": "main", "index": 0 } ] ] },
+    "Recognize Main Actor": { "main": [ [ { "node": "Normalize Face Recognition", "type": "main", "index": 0 } ] ] },
+    "Normalize Face Recognition": { "main": [ [ { "node": "Prepare Local Video Path", "type": "main", "index": 0 } ] ] },
     "Prepare Local Video Path": { "main": [ [ { "node": "Write Video To Temp", "type": "main", "index": 0 } ] ] },
     "Write Video To Temp": { "main": [ [ { "node": "Execute Local Transcription", "type": "main", "index": 0 } ] ] },
     "Execute Local Transcription": { "main": [ [ { "node": "Prepare OpenAI Caption Prompt", "type": "main", "index": 0 } ] ] },
     "Prepare OpenAI Caption Prompt": { "main": [ [ { "node": "Generate Caption with OpenAI", "type": "main", "index": 0 } ] ] },
     "Generate Caption with OpenAI": { "main": [ [ { "node": "Render OpenAI Caption Response", "type": "main", "index": 0 } ] ] },
-    "Render OpenAI Caption Response": { "main": [ [ { "node": "Respond to Webhook", "type": "main", "index": 0 } ] ] }
+    "Render OpenAI Caption Response": { "main": [ [ { "node": "Apply Recognized Actor Contact", "type": "main", "index": 0 } ] ] },
+    "Apply Recognized Actor Contact": { "main": [ [ { "node": "Respond to Webhook", "type": "main", "index": 0 } ] ] }
   },
   "active": false,
   "settings": { "executionOrder": "v1" },

@@ -8859,6 +8859,25 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Rollback steps: Revert this checkpoint commit to restore the recorded baseline; no persistent data rollback is needed.
 - Related entries / follow-up: `LB-20261204-005`.
 
+## LB-20261204-007 — Add OpenAI actor face recognition parity
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Make the separate OpenAI caption workflow behave like the Gemini workflow for local face recognition and actor contact replacement, with OpenAI remaining the caption provider.
+- Feature ID / rule IDs: AI Social Caption; `[RULE: ai-caption.openai-workflow]`; `[RULE: ai-caption.face-recognition]`
+- Baseline / rollback point: Git commit `d077212296f6749751bcfecc0434646e2e49b73a1`.
+- Changed files/directories: `n8n/workflows/ai-social-caption-openai.json`, `n8n/workflows/ai-social-caption-openai.test.mjs`, `n8n/CODE_RULES.md`, `LOGBOOK.md`.
+- Added or changed: Add the existing local Python `recognize_actor_face.py` path, normalize `actorMatch`, and replace the template/contact line before the OpenAI response is returned; keep video evidence local and send only ASR/OCR text to OpenAI.
+- Removed: None.
+- Keep: Existing Gemini workflow, inactive OpenAI test path, new `RH Motor OpenAI Caption` credential binding, local transcription contract, approved-tag filtering, and production/schedule/publishing boundaries.
+- Remove candidates and conditions: None.
+- Data, database, API, compatibility, security and user-visible impact: No database or production endpoint change; actor face references remain local project data and the OpenAI API key remains only in n8n credential storage.
+- Validation performed: `node --test n8n/workflows/ai-social-caption-openai.test.mjs` (7 passed); `node --test n8n/workflows/*.test.mjs` (58 passed); `node --test tests/*.test.js` (184 passed); `node --check server.js`; workflow JSON parse and secret-like scan; n8n UI replaced the old 11-node OpenAI draft with 16 nodes, auto-bound `RH Motor OpenAI Caption`, remained inactive, and persisted after reload.
+- Not verified / Needs confirmation: No live face-recognition/OpenAI caption request was executed with a real video, so model quota, local model availability and live caption quality remain unverified. Existing Gemini workflow was not modified by this checkpoint.
+- Rollback steps: Restore the changed files to Git commit `d077212296f6749751bcfecc0434646e2e49b73a1`; do not change the existing Gemini workflow or user data.
+- Related entries / follow-up: `LB-20261204-004`.
+
 ## LB-20261204-008 — Stack Pending upload targets vertically
 
 - Date/time: 2026-12-04 Asia/Kuala_Lumpur

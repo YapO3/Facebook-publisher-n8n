@@ -25,9 +25,27 @@ test('OpenAI caption generation receives text evidence only', () => {
   assert.equal(model?.credentials?.openAiApi?.name, 'RH Motor OpenAI Caption');
   assert.equal(model?.credentials?.openAiApi?.id, '');
   assert.match(model?.parameters.modelId || '', /gpt-4o-mini/);
-  assert.equal(workflow.connections['Download Video'].main[0][0].node, 'Prepare Local Video Path');
+  assert.equal(workflow.connections['Download Video'].main[0][0].node, 'Prepare Face Match Path');
+  assert.equal(workflow.connections['Normalize Face Recognition'].main[0][0].node, 'Prepare Local Video Path');
   assert.equal(workflow.connections['Prepare OpenAI Caption Prompt'].main[0][0].node, 'Generate Caption with OpenAI');
   assert.doesNotMatch(model?.parameters.messages?.values?.[0]?.content || '', /binary|media\.data/i);
+});
+
+test('OpenAI workflow uses the same local Python face-recognition branch as Gemini', () => {
+  const required = ['Prepare Face Match Path', 'Write Video For Face Recognition', 'Recognize Main Actor', 'Normalize Face Recognition', 'Apply Recognized Actor Contact'];
+  for (const name of required) assert.ok(nodeByName(name), `missing ${name}`);
+  const recognizer = nodeByName('Recognize Main Actor');
+  assert.equal(recognizer.type, 'n8n-nodes-base.executeCommand');
+  assert.match(recognizer.parameters.command, /recognize_actor_face\.py/);
+  assert.match(recognizer.parameters.command, /n8nProjectRoot/);
+  assert.match(recognizer.parameters.command, /publisherProjectRoot/);
+  assert.match(recognizer.parameters.command, /--max-frames 12/);
+  assert.match(recognizer.parameters.command, /--threshold 0\.363/);
+  assert.equal(workflow.connections['Prepare Face Match Path'].main[0][0].node, 'Write Video For Face Recognition');
+  assert.equal(workflow.connections['Write Video For Face Recognition'].main[0][0].node, 'Recognize Main Actor');
+  assert.equal(workflow.connections['Recognize Main Actor'].main[0][0].node, 'Normalize Face Recognition');
+  assert.equal(workflow.connections['Render OpenAI Caption Response'].main[0][0].node, 'Apply Recognized Actor Contact');
+  assert.equal(workflow.connections['Apply Recognized Actor Contact'].main[0][0].node, 'Respond to Webhook');
 });
 
 test('Workflow source contains no API key and preserves response contract', () => {
@@ -56,4 +74,25 @@ test('Response renderer uses safe fallback and filters tags to supported diction
   assert.deepEqual(result.tags, ['#Motor', '#Honda']);
   assert.doesNotMatch(result.caption, /#Ghost|\{\{/);
   assert.equal(result.actorMatch.status, 'unknown');
+});
+
+test('Face normalization and actor contact replacement preserve matched actor data', () => {
+  const normalizeCode = nodeByName('Normalize Face Recognition').parameters.jsCode;
+  const normalizedSource = { n8nProjectRoot: 'C:\\project\\n8n', publisherProjectRoot: 'C:\\project', actorMatch: null };
+  const normalized = new Function('$json', '$input', '$', normalizeCode)(
+    { stdout: JSON.stringify({ status: 'matched', actorId: 7, actorName: 'Ali', actorWhatsApp: 'https://wa.me/60123456789', confidence: 0.91, framesAnalyzed: 12, matchedFrames: 8 }) },
+    { first: () => ({ json: normalizedSource, binary: { media: {} } }) },
+    nodeLookup(normalizedSource),
+  )[0].json;
+  assert.deepEqual(normalized.actorMatch, { status: 'matched', actorId: 7, actorName: 'Ali', actorWhatsApp: 'https://wa.me/60123456789', confidence: 0.91, framesAnalyzed: 12, matchedFrames: 8 });
+
+  const contactCode = nodeByName('Apply Recognized Actor Contact').parameters.jsCode;
+  const context = name => ({ first: () => ({ json: name === 'Normalize Face Recognition' ? { actorMatch: normalized.actorMatch } : {} }) });
+  const contactResult = new Function('$json', '$input', '$', contactCode)(
+    { caption: '📞 WAN- old contact' },
+    { first: () => ({ json: { caption: '📞 WAN- old contact' } }) },
+    context,
+  )[0].json;
+  assert.equal(contactResult.caption, '📞 Ali - https://wa.me/60123456789');
+  assert.deepEqual(contactResult.actorMatch, normalized.actorMatch);
 });

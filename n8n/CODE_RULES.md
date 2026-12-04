@@ -271,14 +271,15 @@ Provide a separate, inactive OpenAI caption adapter for safe testing without cha
 - Bind only the new n8n `openAiApi` credential named `RH Motor OpenAI Caption`; do not reuse the legacy `OpenAI account` credential and never put the API key in workflow JSON, prompts, command arguments or logs.
 - Keep webhook-secret validation, one-video validation, local project path handling, the existing local transcription JSON contract and the fixed caption template structure.
 - Send transcript/OCR text and approved template context to the OpenAI text node; do not connect video binary to that node.
-- Keep approved tag filtering evidence-based and preserve the generic `actorMatch.status=unknown` response until local Actor recognition is explicitly added to this adapter.
+- Keep approved tag filtering evidence-based. Reuse the local face-recognition branch `Download Video → Prepare Face Match Path → Write Video For Face Recognition → Recognize Main Actor → Normalize Face Recognition` before local transcription, and apply the normalized `actorMatch` to the generated contact block before responding.
+- The OpenAI adapter may use the same `{{actor_contact}}` or legacy `WAN-` contact replacement contract as Gemini; matched output is `Actor Name - WhatsApp URL`, while unknown/error output uses only generic contact text when the template includes a contact block.
 - Do not change Publisher settings, the active Gemini workflow, production webhook ownership, schedules or Facebook/TikTok publishing as part of this adapter.
 
 ### Dependencies and limitations
 
 - n8n must have the new `RH Motor OpenAI Caption` credential configured with the user-created OpenAI API key; the key must remain inside n8n credential storage.
 - n8n must have `N8N_PROJECT_ROOT`, `NODES_EXCLUDE=[]`, the local FFmpeg/Whisper configuration and the built-in `Execute Command` and `Write Binary File` nodes enabled.
-- The default text model is `gpt-4o-mini`; a validated `captionProfile.captionModel` may override it. Model access, quota, JSON output behavior and the real test-video response remain unverified until a live n8n execution succeeds.
+- The default text model is `gpt-4o-mini`; a validated `captionProfile.captionModel` may override it. Model access, quota, JSON output behavior and the real test-video/face-recognition response remain unverified until a live n8n execution succeeds.
 
 ### Required checks
 
