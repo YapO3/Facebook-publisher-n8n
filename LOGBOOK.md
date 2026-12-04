@@ -8800,3 +8800,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Live application behavior was not run because this checkpoint changes project rules only. Commit and push results are reported after the checkpoint operation.
 - Rollback steps: Restore the three changed tracked files to Git commit `722f0c2`; no database or runtime-data rollback is expected.
 - Related entries / follow-up: Recheck all future external-path requests against the new boundary before acting.
+
+## LB-20261204-004 — Configure target caption webhook bridge
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 修复 Schedule Post Pending 卡片显示 `N8N_CAPTION_WEBHOOK_URL is not configured`，让目标 Publisher 连接已经运行的本机 n8n caption webhook。
+- Feature ID / rule IDs: `ai-caption.webhook`; `[RULE: ai-caption.webhook]`; `[RULE: project.logbook]`
+- Baseline / rollback point: Git commit `544c5e4c7206366817a8909159ef1a3aec06bf97`; pre-task working tree clean on branch `codex/schedule-post-copy`.
+- Changed files/directories: Target-local ignored `.env` only; this `LOGBOOK.md` entry.
+- Added or changed: Added target-local ignored `.env` with only the non-secret `N8N_CAPTION_WEBHOOK_URL=http://127.0.0.1:5678/webhook/ai-social-caption`; restarted the target Publisher so `dotenv` loads it.
+- Removed: None.
+- Keep: Existing caption request contract, webhook secret handling, n8n workflow, Schedule Post data, MySQL database and all publishing flows.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: No database or user-content change; no secret is written to source, workflow JSON or logbook. `.env` remains ignored and local-only.
+- Validation performed: Reproduced the original Publisher HTTP 503 `caption_webhook_not_configured`; verified n8n health on port 5678; verified the caption route returns a workflow error rather than 404 with an empty payload; restarted through `stop.bat` and `start.bat`; `/runtime-info` returned HTTP 200 on port 3011; `/api/ai-caption/jobs` returned HTTP 202 and queued the safe empty-payload check; the job failed with the expected input-validation error `AI caption requires 1 to 10 media files.` instead of the missing-webhook error; `node --check server.js` passed; the complete `node --test tests/*.test.js` run returned 91 passed and 9 failed because standalone-pruned files are still referenced by unrelated legacy tests.
+- Not verified / Needs confirmation: Valid video caption generation, n8n provider credential availability and live Facebook/TikTok publishing remain unverified; the test used no media and did not exercise provider credentials. The 9 unrelated suite failures are not fixed in this checkpoint.
+- Rollback steps: Stop the target Publisher, remove the target-local `.env` or remove only `N8N_CAPTION_WEBHOOK_URL`, then restart. Tracked code/data rollback is not required.
+- Related entries / follow-up: Existing caption webhook entries in `LOGBOOK.md`; do not copy the source checkout `.env`.
