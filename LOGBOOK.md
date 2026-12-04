@@ -8896,3 +8896,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Actual upload processing was not exercised; target identifiers and event routing were verified unchanged by source and tests.
 - Rollback steps: Revert this checkpoint commit to restore the recorded baseline; no persistent data rollback is needed.
 - Related entries / follow-up: `LB-20261204-005` and existing quick-upload rules.
+
+## LB-20261204-009 — Switch Publisher caption provider to OpenAI
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Keep both caption workflows saved and switch the active Publisher caption request from Gemini to the OpenAI workflow.
+- Feature ID / rule IDs: AI Social Caption; `[RULE: ai-caption.openai-workflow]`; `[RULE: workflow.ai-social-caption-face-recognition]`
+- Baseline / rollback point: Git commit `186d52a4bcac93b3608755c1eadf9e6e03212233`; current local `.env` URL points to the Gemini production path.
+- Changed files/directories: Local ignored `.env` runtime configuration; n8n workflow publication state; `LOGBOOK.md`.
+- Added or changed: Point `N8N_CAPTION_WEBHOOK_URL` to `ai-social-caption-openai-test`, Unpublish Gemini and Publish OpenAI, then restart/verify Publisher.
+- Removed: None.
+- Keep: Both saved workflows, Gemini source definition, OpenAI source definition, both credentials, inactive/active workflow separation, and all publishing data and schedules.
+- Remove candidates and conditions: None.
+- Data, database, API, compatibility, security and user-visible impact: Caption generation provider changes from Gemini to OpenAI; no database schema or Facebook/TikTok publishing logic change. `.env` remains local and is never staged or committed.
+- Validation performed: `.env` read-back confirmed the OpenAI webhook path without exposing secrets; n8n UI showed OpenAI `Published` and Gemini `Unpublished`; Publisher was restarted with `stop.bat` and hidden `start.bat`; Publisher port 3011 returned HTTP 200; n8n `/healthz` returned HTTP 200.
+- Not verified / Needs confirmation: A real caption request with a video was not executed; local ASR/OCR, face model availability, OpenAI quota and live caption quality remain to be verified. The ignored `.env` change is local runtime state and is intentionally not committed.
+- Rollback steps: Restore `N8N_CAPTION_WEBHOOK_URL` to `http://127.0.0.1:5678/webhook/ai-social-caption`, Unpublish OpenAI, Publish Gemini, then restart Publisher. No source rollback is required.
+- Related entries / follow-up: `LB-20261204-004` and `LB-20261204-007`.
