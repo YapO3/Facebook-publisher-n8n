@@ -1,11 +1,13 @@
 # FB Publisher n8n_2 — Standalone Schedule Post
 
-This worktree is an independent Schedule Post system. Its only public page entry points are:
+This worktree is an independent, simplified Schedule Post system. Simplified means fewer public pages and bundled modules; the retained backend, Playwright publishing flows, Account Window behavior, scheduling, history and media behavior remain aligned with the source project baseline. Its only public page entry points are:
 
 - `http://127.0.0.1:3011/schedule-post.html`
 - `http://127.0.0.1:3011/tiktok-settings.html`
 
 The target uses MySQL database `fb_publisher_n8n_3`. It starts with no accounts, schedules, drafts, history, Facebook profiles, uploads or cookies. Only the source caption tag dictionary, tag tree and tag connections are copied by `scripts/setup-schedule-database.js`.
+
+The two project launchers are independent. Each launcher changes into its own `%~dp0` directory, uses its own database (`fb_publisher_n8n_2` for the source and `fb_publisher_n8n_3` for this copy), and does not use the other directory's `.env`, `NODE_PATH`, profile or runtime data.
 
 ## Start
 

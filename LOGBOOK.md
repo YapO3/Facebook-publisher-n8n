@@ -8762,3 +8762,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Live Facebook/TikTok login, checkpoint/2FA and publishing were not performed; n8n credential binding/activation remains manual. `npm ci` was attempted but could not build native `better-sqlite3` because the current Node.js 24 environment lacks a compatible Visual Studio C++ toolchain; the failed target `node_modules` directory was removed.
 - Rollback steps: Remove or detach the target worktree branch and drop only the newly created target database after confirming its name; source rollback point is the baseline commit above. Do not delete source data or the source worktree.
 - Related entries / follow-up: Import and manually activate this copy's n8n dispatcher only when using the target directory; keep the source dispatcher disabled during target runtime. Push branch `codex/schedule-post-copy` through the normal checkpoint path.
+
+## LB-20261204-002 — Restore independent target dependencies and launcher identity
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 用户确认简化副本必须保留源项目对应功能行为，并要求两个目录的 `start.bat` 完全分开、不能混用。
+- Feature ID / rule IDs: Standalone runtime parity / launcher isolation; `[RULE: local-database.authority]`, `[RULE: standalone.schedule-navigation]`, `[RULE: standalone.navigation]`
+- Baseline / rollback point: Git commit `62e801384ec5c1e32e2fa6138539d4b7574c410f`.
+- Changed files/directories: Target `start.bat`, `README.md`, `AGENTS.md`, `CODE_RULES.md`, `tests/standalone-schedule-copy.test.js` and target-only ignored `node_modules/` dependency files.
+- Added or changed: Documented that simplification is limited to public/module surface reduction while retained behavior remains aligned with the source baseline; changed the target launcher title to identify the `n8n_3` copy; restored a complete target-local `node_modules` from the verified source dependency set; added launcher-isolation regression coverage.
+- Removed: None.
+- Keep: Source checkout, source `.env`, source `node_modules`, source database and source launcher behavior unchanged.
+- Remove candidates and conditions: None; target dependency files are local runtime artifacts and must remain untracked.
+- Data/API/security/user impact: No API or database data change; target dependencies now resolve locally without `NODE_PATH` or source-directory fallback. Source `.env`, database, profiles, uploads and dependency directory were not changed.
+- Validation performed: Target-local `express` and `better-sqlite3` loaded under Node.js v24.12.0; normalized source/target hashes matched for `server.js`, core `src/` modules and retained Schedule/TikTok/Account Setup scripts; scoped tests passed 62/62; `start.bat` started the target against `fb_publisher_n8n_3`, retained pages and `/runtime-info` returned HTTP 200, and the target stopped cleanly with port 3011 free.
+- Not verified / Needs confirmation: Live Facebook/TikTok login, checkpoint/2FA, publishing and n8n credential activation remain manual.
+- Rollback steps: Restore target tracked files to commit `62e801384ec5c1e32e2fa6138539d4b7574c410f`; remove only target `node_modules` if dependency rollback is needed. Do not touch source files or source dependencies.
+- Related entries / follow-up: Separate launcher identity and dependency isolation are now part of the target runtime contract; follow the existing manual n8n workflow switching rule.

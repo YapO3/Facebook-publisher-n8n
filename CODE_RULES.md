@@ -7,6 +7,8 @@
 - The active runtime is web-only with `LOCAL_DATABASE_ONLY=1`, `LOCAL_DATABASE_MYSQL=1`, isolated MySQL database `fb_publisher_n8n_3`, port `3011` and `PUBLISHER_SCHEDULER_MODE=external`.
 - n8n is limited to external Schedule triggering/dispatch; Node.js remains the authority for task execution, Playwright, Account Windows, History and Timeline.
 - Only `public/schedule-post.html` and `public/tiktok-settings.html` are user-facing page entry points. Account Setup is embedded in Schedule Post Settings.
+- Simplification is a surface/module reduction, not a behavior rewrite: retained `server.js`, `src/`, scheduling, history, media, Account Window and Facebook/TikTok flows must remain behavior-equivalent to the source baseline except for target database/configuration and required navigation changes.
+- The source and target `start.bat` files are independent launchers. Each uses its own `%~dp0` working directory and database; the target must not depend on the source `.env`, `NODE_PATH`, profiles, uploads or `node_modules`.
 - Sections that describe `FB_Publisher_local`, shared `fb_publisher`, Lark-primary persistence or Electron startup are compatibility or historical references only unless the user explicitly re-enables them for this checkout. They must not override the active n8n configuration.
 - Historical rules remain in this file for traceability; new changes must be written against the n8n files, routes, data and runtime actually present in this checkout.
 

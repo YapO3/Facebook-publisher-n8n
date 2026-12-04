@@ -47,3 +47,10 @@ test('target runtime configuration names the isolated database', () => {
   assert.match(launcher, /MYSQL_DATABASE=fb_publisher_n8n_3/);
   assert.doesNotMatch(launcher, /start-n8n\.ps1/);
 });
+
+test('target launcher is directory-local and does not fall back to the source checkout', () => {
+  const launcher = fs.readFileSync(path.join(root, 'start.bat'), 'utf8');
+  assert.match(launcher, /cd \/d "%~dp0"/i);
+  assert.match(launcher, /MYSQL_DATABASE=fb_publisher_n8n_3/);
+  assert.doesNotMatch(launcher, /FB_Publisher_n8n\\start\.bat|NODE_PATH|PUBLISHER_PROJECT_ROOT=.*FB_Publisher_n8n(?!_2)/i);
+});

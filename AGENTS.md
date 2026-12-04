@@ -2,13 +2,14 @@
 
 ## Project purpose
 
-This project is the standalone `FB_Publisher_n8n_2` web control panel and Node.js worker for the Schedule Post board. It publishes user-provided media and captions to Facebook and TikTok through the existing Playwright flows, with n8n responsible for external Schedule triggering/dispatch. Account Setup and Account Window controls are embedded in Schedule Post Settings.
+This project is the standalone `FB_Publisher_n8n_2` web control panel and Node.js worker for the Schedule Post board. It publishes user-provided media and captions to Facebook and TikTok through the same retained Playwright flows and backend behavior as the source project baseline, with n8n responsible for external Schedule triggering/dispatch. Account Setup and Account Window controls are embedded in Schedule Post Settings. Simplification is limited to public entry points and unrelated bundled modules.
 
 For this standalone copy, `[RULE: local-database.authority]` is active against `fb_publisher_n8n_3` because `LOCAL_DATABASE_ONLY=1` and `LOCAL_DATABASE_MYSQL=1`; `[RULE: schedule.external-dispatch]` is active because `PUBLISHER_SCHEDULER_MODE=external`. The source checkout `C:\xampp_8.2\htdocs\FB_Publisher_n8n` and its existing MySQL database are read-only references for this task. Do not copy its accounts, schedules, drafts, history, uploads, profiles or `.env`.
 
 ## Working directory and prototype boundary
 
 - The authoritative working directory for every task in this project is `C:\xampp_8.2\htdocs\FB_Publisher_n8n_2`. Perform project inspection, edits, scripts, tests, runtime checks, generated-file work and change logging inside this directory.
+- `start.bat` is target-local: it uses `cd /d "%~dp0"`, `fb_publisher_n8n_3`, target dependencies and target runtime data. It must not resolve `.env`, `NODE_PATH`, profiles or uploads from the source checkout.
 - `C:\xampp_8.2\htdocs\FB_Publisher_n8n` is the source checkout. Read it only for comparison or dependency verification; never mix its uncommitted changes into this standalone worktree.
 - `C:\xampp_8.2\htdocs\FB_Publisher_local` is a separate project. Do not write, delete, rename, move, overwrite, run data-changing operations against or use its database as a substitute for this n8n project unless the user explicitly requests a comparison or migration.
 - `C:\Users\User\AppData\Local\SnapPost\` is a read-only prototype and reference source. Use it only to inspect, compare, borrow or adapt UI and other reference material. Keep all project changes in the authoritative working directory and do not write, delete, rename, move, overwrite or run data-changing operations against the prototype directory.

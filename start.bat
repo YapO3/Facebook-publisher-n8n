@@ -1,5 +1,5 @@
 @echo off
-title FB Publisher SnapPost Ver - Local Web
+title FB Publisher SnapPost Ver - Schedule Post Copy (n8n_3)
 cd /d "%~dp0"
 set "PORT=3011"
 set "PUBLISHER_PORT=3011"
