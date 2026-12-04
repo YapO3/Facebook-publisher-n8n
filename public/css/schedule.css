@@ -368,9 +368,9 @@ body[data-page="schedule"] .schedule-column__title small { margin-left: auto; }
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-platform-filter {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  margin-left: 6px;
-  font-size: 10px;
+  gap: 4px;
+  margin-left: 2px;
+  font-size: 9px;
   font-weight: 600;
   letter-spacing: normal;
   white-space: nowrap;
@@ -378,7 +378,7 @@ body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-platform-fil
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-platform-filter label {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   cursor: pointer;
 }
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-platform-filter input { margin: 0; }
@@ -1065,6 +1065,7 @@ body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pend
 }
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending .schedule-column__title {
   flex-wrap: wrap;
+  column-gap: 2px;
   row-gap: 6px;
 }
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending .schedule-pending-add-actions {

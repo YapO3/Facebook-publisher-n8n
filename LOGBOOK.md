@@ -8839,3 +8839,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Expand/Collapse interaction was not clicked in this layout-only verification; existing control logic was unchanged.
 - Rollback steps: Revert this checkpoint commit to restore the recorded baseline; no persistent data rollback is needed.
 - Related entries / follow-up: `LB-20261204-002`, `LB-20261204-003`.
+
+## LB-20261204-006 — Fit Pending filter count on one line
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Reduce the TikTok and Facebook platform-filter text sizing so the Pending count stays on the same header line.
+- Feature ID / rule IDs: Schedule Post; `[RULE: ui.tiktok-post-page]`
+- Baseline / rollback point: Git commit `d077212296f6749751bcfecc0434646e2e49b73a`.
+- Changed files/directories: `public/css/schedule.css`, `tests/schedule-calendar.test.js`, `CODE_RULES.md`, `LOGBOOK.md`.
+- Added or changed: Reduced the TikTok Post Pending platform-filter font to 9px and tightened filter/header spacing so the count remains on the same row at compact desktop widths.
+- Removed: None.
+- Keep: Checkbox interaction, button row, card dimensions, all other pages and status sections.
+- Remove candidates and conditions: None.
+- Data, database, API, compatibility, security and user-visible impact: Style-only change; checkbox and other action behavior is unchanged.
+- Validation performed: `node --test tests/schedule-calendar.test.js` (7 passed); `node --check public/js/schedule-post.js`; `git diff --check`; read-only browser measurement at 1920px, 1280px, 1000px and 780px confirmed the filter and count share one row with no horizontal overflow.
+- Not verified / Needs confirmation: None for this layout adjustment; no publish or card action was triggered.
+- Rollback steps: Revert this checkpoint commit to restore the recorded baseline; no persistent data rollback is needed.
+- Related entries / follow-up: `LB-20261204-005`.
