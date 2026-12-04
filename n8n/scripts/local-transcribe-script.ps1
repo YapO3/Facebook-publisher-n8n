@@ -4,9 +4,9 @@ param(
     [string]$InputVideoPath,
     [Parameter(Mandatory = $true)]
     [string]$OutputDirectory,
-    [Parameter(Mandatory = $true)]
+    [Parameter(Mandatory = $false)]
     [string]$ModelPath,
-    [Parameter(Mandatory = $true)]
+    [Parameter(Mandatory = $false)]
     [string]$FFmpegPath,
     [string]$Language = 'auto',
     [int]$QueueSeconds = 30
@@ -15,6 +15,28 @@ param(
 $ErrorActionPreference = 'Stop'
 
 # [RULE: workflow.local-transcribe-script]
+
+function Resolve-ConfiguredPath {
+    param(
+        [Parameter(Mandatory = $true)][AllowEmptyString()][string]$PathValue,
+        [Parameter(Mandatory = $true)][string]$ConfigProperty,
+        [Parameter(Mandatory = $true)][string]$DisplayName
+    )
+
+    if (-not [string]::IsNullOrWhiteSpace($PathValue)) { return $PathValue }
+
+    $configPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'config\local-video-subtitles.json'
+    if (-not (Test-Path -LiteralPath $configPath -PathType Leaf)) {
+        throw "$DisplayName was not provided and the local transcription config was not found: $configPath"
+    }
+
+    $config = Get-Content -LiteralPath $configPath -Raw | ConvertFrom-Json
+    $configuredPath = [string]$config.$ConfigProperty
+    if ([string]::IsNullOrWhiteSpace($configuredPath)) {
+        throw "$DisplayName was not provided and config property '$ConfigProperty' is empty: $configPath"
+    }
+    return $configuredPath
+}
 
 function Invoke-NativeTool {
     param(
@@ -425,6 +447,8 @@ function Convert-OcrObservationsToScript {
     return [pscustomobject]@{ script = $script; blocks = $lines.Count }
 }
 
+$ModelPath = Resolve-ConfiguredPath -PathValue $ModelPath -ConfigProperty 'whisperModelPath' -DisplayName 'Whisper model path'
+$FFmpegPath = Resolve-ConfiguredPath -PathValue $FFmpegPath -ConfigProperty 'ffmpegPath' -DisplayName 'FFmpeg path'
 $inputPath = [System.IO.Path]::GetFullPath($InputVideoPath)
 $outputPath = [System.IO.Path]::GetFullPath($OutputDirectory)
 $modelPath = [System.IO.Path]::GetFullPath($ModelPath)

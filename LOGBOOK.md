@@ -8915,3 +8915,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: A real caption request with a video was not executed; local ASR/OCR, face model availability, OpenAI quota and live caption quality remain to be verified. The ignored `.env` change is local runtime state and is intentionally not committed.
 - Rollback steps: Restore `N8N_CAPTION_WEBHOOK_URL` to `http://127.0.0.1:5678/webhook/ai-social-caption`, Unpublish OpenAI, Publish Gemini, then restart Publisher. No source rollback is required.
 - Related entries / follow-up: `LB-20261204-004` and `LB-20261204-007`.
+
+## LB-20261204-010 — Restore local transcription configuration fallback
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Fix the OpenAI caption workflow failure where PowerShell rejects an empty `-ModelPath` argument during local transcription.
+- Feature ID / rule IDs: AI Social Caption; `[RULE: workflow.local-transcribe-script]`; `[RULE: ai-caption.openai-workflow]`
+- Baseline / rollback point: Git commit `10d6fa4`; pre-task unrelated n8n changes remain unstaged.
+- Changed files/directories: `n8n/scripts/local-transcribe-script.ps1`, `n8n/scripts/local-transcribe-script.test.mjs`, `n8n/CODE_RULES.md`, `LOGBOOK.md`.
+- Added or changed: Shared script now falls back to `n8n/config/local-video-subtitles.json` when workflow arguments omit the model or FFmpeg path; added a regression check for the empty-argument binding failure.
+- Removed: None.
+- Keep: Existing workflow command contract, local-only Whisper/FFmpeg processing, JSON output contract, OCR fallback and all unrelated user changes.
+- Remove candidates and conditions: None.
+- Data, database, API, compatibility, security and user-visible impact: No database or external API change; local transcription becomes able to use the project's existing configured model and FFmpeg paths when callers pass empty optional values.
+- Validation performed: Before the fix, the minimal repro failed with `ParameterArgumentValidationErrorEmptyStringNotAllowed` for `ModelPath`. After the fix, the regression test passed; the 30-second project test video returned `status=success`, `ocrStatus=success`, non-empty ASR/OCR evidence and exit code 0 with an empty `ModelPath` and `FFmpegPath`; the temporary run directory was empty after cleanup. OpenAI workflow JSON parsed; focused tests passed 8/8; all n8n workflow tests passed 58/58; all project Node tests passed 184/184.
+- Not verified / Needs confirmation: A full live n8n OpenAI caption request was not executed, so the OpenAI credential/provider quota, final caption response and end-to-end webhook response remain unverified. No production publish action is part of this fix.
+- Rollback steps: Restore `LOGBOOK.md`, `n8n/CODE_RULES.md` and `n8n/scripts/local-transcribe-script.ps1` from Git commit `10d6fa4`, then remove the added `n8n/scripts/local-transcribe-script.test.mjs`; do not touch pre-existing modified n8n files or user data.
+- Related entries / follow-up: `LB-20261204-009`; n8n learning record updated at `C:\Users\User\Documents\Obsidian\知识仓库\wiki\topics\n8n 学习记录.md`.

@@ -44,6 +44,7 @@ Generate the `script` returned by the AI Social Content workflow from local ASR,
 
 - Keep FFmpeg whisper.cpp as the primary spoken transcript source and preserve the existing JSON fields `status`, `engine`, `script` and `blocks`; add `subtitleScript` only as supplementary OCR evidence.
 - Do not send media to external APIs or write secrets.
+- If a caller passes an empty model or FFmpeg path, resolve the missing value from `config/local-video-subtitles.json` before validating the resolved path.
 - If Windows OCR is unavailable, return the ASR result instead of failing a valid transcription.
 - When usable hard subtitles exist, write deduplicated OCR blocks to `subtitleScript`; do not replace a complete spoken sentence with noisy OCR.
 - Remove ASCII control characters from ASR/OCR text before emitting the JSON contract so malformed OCR glyphs cannot break the downstream n8n parser.
