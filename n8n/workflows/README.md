@@ -5,6 +5,6 @@
 - Target endpoint: `http://127.0.0.1:3012`
 - Workflow default: inactive after import
 - n8n mode: external Schedule trigger/dispatch only
-- Credential: bind a dedicated `FB_Publisher_n8n_2` scheduler HTTP-header credential, using this project's `PUBLISHER_SCHEDULER_SECRET`; do not reuse the source project's credential
+- Credential: reuse the same scheduler HTTP-header credential as the source workflow; this project's `PUBLISHER_SCHEDULER_SECRET` must match its value
 
-The source Publisher remains on port `3011`; this copy uses port `3012`. Both can run at the same time. Import this JSON as a separate workflow and keep its target URL and scheduler credential bound to this copy.
+The source Publisher remains on port `3011`; this copy uses port `3012`. Both can run at the same time. Import this JSON as a separate workflow so it can be identified and adjusted independently; keep its target URL set to `3012` and reuse the existing scheduler credential.

@@ -17,7 +17,7 @@ The two project launchers are independent. Each launcher changes into its own `%
 4. Open `http://127.0.0.1:3012/schedule-post.html`.
 5. In Schedule Settings → Facebook, add the user's Facebook account, open its Account Window and complete login/checkpoint/2FA manually.
 
-The bundled schedule dispatcher is `n8n/workflows/fb-publisher-schedule-external.json`. Import it into the existing n8n instance as a separate workflow, bind a dedicated scheduler HTTP-header credential using this project's `PUBLISHER_SCHEDULER_SECRET`, then enable it. This copy listens on port `3012`; the source project remains on `3011`, so both dispatchers can run concurrently against their own Publishers.
+The bundled schedule dispatcher is `n8n/workflows/fb-publisher-schedule-external.json`. Import it into the existing n8n instance as a separate workflow and bind the same scheduler HTTP-header credential used by the source workflow. The target Publisher's `PUBLISHER_SCHEDULER_SECRET` must match that credential. This copy listens on port `3012`; the source project remains on `3011`, so both dispatchers can run concurrently against their own Publishers.
 
 ## Database setup
 

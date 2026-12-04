@@ -21,6 +21,11 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Rollback steps: Revert this checkpoint commit to restore the target project configuration to port `3011`; stop the target server on `3012` first. This does not alter the source project or target database data.
 - Related entries / follow-up: Import `n8n/workflows/fb-publisher-schedule-external.json` as a separate workflow in the signed-in n8n UI, create and bind a dedicated HTTP-header credential using the target project's scheduler secret, then verify both workflows independently before enabling concurrent dispatch.
 
+### Amendment — 2026-12-04
+
+- User clarification: Keep a distinct workflow for `FB_Publisher_n8n_2` so it is easy to identify and adjust, but reuse the source workflow's existing scheduler HTTP-header credential. The target Publisher's `PUBLISHER_SCHEDULER_SECRET` must match that shared credential. This supersedes the original entry's proposal to create a dedicated credential; no secret value is recorded here.
+- Follow-up: Import the target workflow as a separate workflow and bind the existing credential. Live import and binding remain unverified because n8n API access returned `401` and the browser workflow UI state was unavailable.
+
 ## LB-20261203-005 — Prepare standalone Grok caption workflow
 
 - Date/time: 2026-12-03 Asia/Kuala_Lumpur

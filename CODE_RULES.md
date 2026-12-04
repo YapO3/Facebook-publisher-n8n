@@ -101,7 +101,7 @@ All n8n work belonging to `FB_Publisher_n8n_2` is developed and maintained insid
 - `server.js`, `src/local-database.js`, `src/mysql-local-database.js`, `src/account-window-manager.js`, `uploads/`, MySQL schema setup and the existing Account Window web routes.
 - Run syntax checks, start the web server with `LOCAL_DATABASE_ONLY=1` and `LOCAL_DATABASE_MYSQL=1`, verify `/runtime-info`, `/lark-base/status`, `/accounts`, `/groups`, `/drafts`, `/schedules` and `/history`, then perform an authorized controlled upload/MySQL read-back check.
 
-> Standalone override: this checkout uses local port `3012`, `MYSQL_DATABASE=fb_publisher_n8n_3` and `PUBLISHER_SCHEDULER_MODE=external`; n8n performs external Schedule trigger/dispatch through this copy's separately credentialed dispatcher while Node.js remains the task execution authority.
+> Standalone override: this checkout uses local port `3012`, `MYSQL_DATABASE=fb_publisher_n8n_3` and `PUBLISHER_SCHEDULER_MODE=external`; n8n performs external Schedule trigger/dispatch through a distinct workflow that reuses the source workflow's scheduler credential, while Node.js remains the task execution authority.
 
 ## [RULE: accounts.selector-options]
 
