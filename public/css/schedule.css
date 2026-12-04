@@ -1040,7 +1040,7 @@ body[data-page="schedule"][data-page-label="TikTok Post"] .tiktok-quick-dropzone
 /* [RULE: ui.tiktok-post-page] Schedule Post calendar and queue board layout. */
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(280px, 0.5fr);
   grid-template-rows: auto auto;
   align-items: stretch;
   gap: 10px;
@@ -1062,6 +1062,14 @@ body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pend
   display: flex;
   flex-direction: column;
   min-height: 0;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending .schedule-column__title {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending .schedule-pending-add-actions {
+  flex: 0 0 100%;
+  margin-left: 0;
 }
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending .schedule-column__body {
   display: grid;

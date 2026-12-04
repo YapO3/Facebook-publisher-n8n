@@ -8801,3 +8801,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: No Running Schedule card was present in the read-only browser data, so its actual card dimensions were not measured; its CSS uses the same fixed 240 × 280 dimensions. No publish action was triggered.
 - Rollback steps: Restore changed files to Git commit `3bc611a79a00839a270456c94a6f30ceb01e92bc`; no persistent data rollback is needed.
 - Related entries / follow-up: `LB-20261204-002`.
+
+## LB-20261204-005 — Compact Schedule Post Pending header
+
+- Date/time: 2026-12-04 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Move the TikTok and Facebook Add post buttons below the Pending heading and reduce unused space to the right of its single-column cards.
+- Feature ID / rule IDs: Schedule Post; `[RULE: ui.tiktok-post-page]`
+- Baseline / rollback point: Git commit `2b98de72006fa2817d4b5c7c4ed898030968afe2`.
+- Changed files/directories: `public/css/schedule.css`, `tests/schedule-calendar.test.js`, `CODE_RULES.md`, `LOGBOOK.md`.
+- Added or changed: Narrowed the right-side Pending track to the fixed-card footprint plus panel padding and wrapped the TikTok/Facebook Add buttons onto their own row below the Pending title.
+- Removed: None.
+- Keep: Calendar/Running/Finished placement, uniform card dimensions, scrolling and Expand/Collapse; Stopped/Failed layout and add-button handlers.
+- Remove candidates and conditions: None.
+- Data, database, API, compatibility, security and user-visible impact: CSS-only layout change; no data, API or action behavior changes.
+- Validation performed: `node --check public/js/schedule-post.js`; `node --test tests/schedule-calendar.test.js` (7 passed); `git diff --check`; read-only Playwright measurements at 1920px, 1280px, 1000px and 780px confirmed the buttons occupy a separate row, the desktop Pending card remains 240 × 280 CSS px with about 30px of right-side room at 1920px, and no horizontal overflow. No publishing or card action was triggered.
+- Not verified / Needs confirmation: Expand/Collapse interaction was not clicked in this layout-only verification; existing control logic was unchanged.
+- Rollback steps: Revert this checkpoint commit to restore the recorded baseline; no persistent data rollback is needed.
+- Related entries / follow-up: `LB-20261204-002`, `LB-20261204-003`.

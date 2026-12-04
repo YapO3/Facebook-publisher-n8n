@@ -168,9 +168,11 @@ test('Schedule Post places Pending beside the calendar and keeps the queue secti
   const schedulePage = fs.readFileSync(path.join(projectRoot, 'public', 'js', 'schedule-post.js'), 'utf8');
   const partial = fs.readFileSync(path.join(projectRoot, 'public', 'partials', 'schedule.html'), 'utf8');
   assert.match(partial, /class="schedule-post-layout"[\s\S]*class="schedule-calendar-panel"[\s\S]*id="schedList"/);
-  assert.match(scheduleCss, /\.schedule-post-layout\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/s);
+  assert.match(scheduleCss, /\.schedule-post-layout\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1\.15fr\)\s+minmax\(0,\s*1\.15fr\)\s+minmax\(280px,\s*0\.5fr\)/s);
   assert.match(scheduleCss, /\.schedule-calendar-panel\s*\{[^}]*grid-column:\s*1\s*\/\s*span\s*2/);
   assert.match(scheduleCss, /\.schedule-column--pending\s*\{[^}]*grid-column:\s*3/);
+  assert.match(scheduleCss, /\.schedule-column--pending \.schedule-column__title\s*\{[^}]*flex-wrap:\s*wrap/s);
+  assert.match(scheduleCss, /\.schedule-column--pending \.schedule-pending-add-actions\s*\{[^}]*flex:\s*0 0 100%[^}]*margin-left:\s*0/s);
   assert.match(scheduleCss, /\.schedule-column--running\s*\{[^}]*grid-column:\s*1/);
   assert.match(scheduleCss, /\.schedule-column--done\s*\{[^}]*grid-column:\s*2\s*\/\s*span\s*2/);
   assert.match(

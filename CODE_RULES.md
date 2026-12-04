@@ -2462,7 +2462,7 @@ Expose the existing Social Post Add Schedule flow from the right side of the Sch
 - TikTok Post 使用固定每日发布时间，不新增 per-item time。
 - Settings 使用 accessible switch 控制是否跳过 `Content check lite`，并显示对应的等待策略。
 - 只在 TikTok route 移除三个 header buttons；`schedule.html` 与 Social Post 不改变。
-- TikTok Schedule Post 桌面布局中，Calendar 占左侧两列、Pending 位于右侧一列；下一行 Running 占一列、Finished 占两列。Running 与 Finished 同行等高。
+- TikTok Schedule Post 桌面布局中，Calendar 占左侧两列、Pending 位于右侧一列；Pending 列宽尽量贴近单张卡片并给卡片保留滚动空间，Add TikTok post 与 Add Facebook post 按钮排在 Pending 标题下一行。下一行 Running 占一列、Finished 占两列。Running 与 Finished 同行等高。
 - TikTok Pending 每行显示一张 card，区域高度跟随 Calendar，超出的 cards 在 Pending 内滚动；Running 每行显示两张 card，Finished 使用固定 card 宽度自动排布。
 - Pending、Running、Finished 的 card 保持统一紧凑尺寸 `240 × 280` CSS px，不随状态栏剩余宽度拉伸；Running 保持两列，Finished 按固定 card 宽度自动排满可用列。
 - 收合时 Pending 显示两张 card，Running 与 Finished 各显示一行（两张 card）；展开后显示该区域所有 cards。Calendar、Pending、Running、Finished 均由同一个三列布局对齐。
@@ -2506,6 +2506,7 @@ Expose the existing Social Post Add Schedule flow from the right side of the Sch
 - Verify typing in the Add tag input filters matching bubbles, shows a no-match state when appropriate, and successful Add tag clears the filter and restores all bubbles.
 - Verify Add actor opens a blank editor modal and Edit opens a populated editor modal directly from `tiktok-settings.html` after a hard reload.
 - Verify Pending is left, Running is above Finished on the right, collapsed row limits are one and two, and expanded sections can grow.
+- Verify Pending's Add TikTok post and Add Facebook post buttons sit on a separate line below its heading, and its right-side width is compact around the single-card column.
 - Verify the Pending platform checkboxes default to TikTok and Facebook selected, and deselecting either platform removes that platform from all five status sections without changing other Schedule pages.
 - Verify TikTok Pending shows separate TikTok and Facebook upload buttons; each opens the computer file picker directly and neither opens the AI Social modal or creates a Draft before upload processing.
 - Verify the TikTok Pending Dropzone accepts multiple videos in one drop, creates an immediate Pending card for each file, processes each upload/caption/schedule flow independently in the background, and leaves Content Library/Draft counts unchanged.
