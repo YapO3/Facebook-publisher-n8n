@@ -1252,12 +1252,16 @@ function renderSchedules(){
     const pendingFooter = isTikTokPending && foot
       ? '<div class="schedule-column__footer">' + foot + '</div>'
       : '';
+    const pendingDropzoneArea = isTikTokPending
+      ? '<div id="tiktokQuickDropzoneArea" class="tiktok-pending-dropzone-area">' +
+        quickDropzone +
+        '<div class="schedule-column__body">' + blockedNotice + normalContent + '</div>' +
+        '</div>' + pendingFooter
+      : '<div class="schedule-column__body">' + normalContent + (foot || '') + '</div>';
     return '<section class="schedule-column schedule-column--' + key.toLowerCase() + '">' +
       '<h3 class="schedule-column__title">' + ic + ' ' + title + (headerExtra || '') + '</h3>' +
-      '<div class="schedule-column__body' + (isTikTokPending ? ' tiktok-pending-dropzone-area' : '') + '"' + (isTikTokPending ? ' id="tiktokQuickDropzoneArea"' : '') + '>' +
-      quickDropzone + blockedNotice + normalContent +
-      (isTikTokPending ? '' : (foot || '')) +
-      '</div>' + pendingFooter + '</section>';
+      pendingDropzoneArea +
+      '</section>';
   };
   const doneFoot = (hiddenOlderDone || doneHasMore)
     ? '<small class="schedule-column__more">' + (hiddenOlderDone ? hiddenOlderDone + ' older completed hidden · ' : '') + (doneHasMore ? (scheduleSectionExpanded.done ? 'All today completed shown' : '+' + (visibleDone.length - doneList.length) + ' more visible') : 'See ' + icon('scroll', 11) + ' History') + '</small>' + scheduleToggleFoot('done', visibleDone.length, doneList.length)

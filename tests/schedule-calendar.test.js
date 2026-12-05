@@ -211,7 +211,7 @@ test('Schedule Post places Pending beside the calendar and keeps the queue secti
   assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--pending \.schedule-column__body\s*\{[^}]*align-self:\s*start;[^}]*height:\s*max-content;[^}]*grid-auto-rows:\s*max-content;/s);
   assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--pending \.schedule-section-toggle\s*\{[^}]*align-self:\s*start;[^}]*margin-top:\s*0/s);
   assert.match(schedulePage, /const pendingFooter = isTikTokPending && foot\s*\?/);
-  assert.match(schedulePage, /\(isTikTokPending \? '' : \(foot \|\| ''\)\)/);
+  assert.match(schedulePage, /const pendingDropzoneArea = isTikTokPending/);
   assert.match(schedulePage, /<div class="schedule-column__footer">/);
   assert.match(scheduleCss, /\.schedule-column--pending \.schedule-column__footer\s*\{[^}]*flex:\s*0 0 auto;[^}]*display:\s*flex/s);
   assert.match(scheduleCss, /\.schedule-column--pending \.schedule-column__footer \.schedule-section-toggle\s*\{[^}]*width:\s*100%;[^}]*margin-top:\s*0/s);
@@ -244,6 +244,28 @@ test('TikTok Pending restores the shared Expand/Collapse control', () => {
   const expanded = context.toggle('pending', 4, 4);
   assert.match(expanded, /Collapse/);
   assert.match(expanded, /aria-expanded="true"/);
+});
+
+test('TikTok Pending keeps the quick dropzone outside the scrolling card body', () => {
+  const page = fs.readFileSync(path.join(projectRoot, 'public', 'js', 'schedule-post.js'), 'utf8');
+  const css = fs.readFileSync(path.join(projectRoot, 'public', 'css', 'schedule.css'), 'utf8');
+  const rules = fs.readFileSync(path.join(projectRoot, 'CODE_RULES.md'), 'utf8');
+
+  assert.match(
+    page,
+    /const pendingDropzoneArea = isTikTokPending[\s\S]*quickDropzone[\s\S]*schedule-column__body/,
+  );
+  assert.doesNotMatch(
+    page,
+    /'<div class="schedule-column__body' \+ \(isTikTokPending \? ' tiktok-pending-dropzone-area' : ''\)/,
+  );
+  assert.match(
+    css,
+    /\.tiktok-pending-dropzone-area\s*\{[^}]*position:\s*relative;[^}]*display:\s*flex;[^}]*flex:\s*1 1 auto;[^}]*min-height:\s*0;/s,
+  );
+  assert.ok(css.includes('.tiktok-pending-dropzone-area > .schedule-column__body{flex:1 1 auto;min-height:0}'));
+  assert.match(css, /\.schedule-column--pending \.schedule-column__body\s*\{[^}]*overflow-y:\s*auto;/s);
+  assert.match(rules, /Dropzone must be rendered in a non-scrolling wrapper around the TikTok Pending body/);
 });
 
 test('terminal Schedule Post cards keep history and expose a read-only failed log', () => {

@@ -2,6 +2,25 @@
 
 This is the append-only record of changes to the Facebook Publisher system. The operating rules are defined in `AGENTS.md` section 22.
 
+## LB-20261205-001 — Keep TikTok Pending dropzone outside card scrolling
+
+- Date/time: 2026-12-05 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 修复 TikTok Pending 的 quick-upload dropzone 随 Pending card 滚动的问题，让 dropzone 固定在滚动 body 外的 Pending 区域。
+- Feature ID / rule IDs: `tiktok.quick-upload`; `ui.tiktok-post-page`; `project.logbook`
+- Baseline / rollback point: Git commit `e0c968fca045` on `main`; pre-task changes are unrelated existing edits and untracked files under `n8n/`.
+- Changed files/directories: `public/js/schedule-post.js`, `public/css/schedule.css`, `tests/schedule-calendar.test.js`, `CODE_RULES.md` and this logbook.
+- Added or changed: Moved the shared TikTok/Facebook/combined dropzone into a non-scrolling Pending wrapper while keeping only the Pending card body scrollable. The existing dropzone event delegation, hidden inputs, upload targets, viewport-height cap and footer toggle remain in place.
+- Removed: None.
+- Keep: Existing Pending cards, upload targets, hidden file inputs, drag/drop handlers, quick-upload API flows, footer toggle and expanded layout.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: UI positioning only; no API, database, uploaded media, credentials or publishing behavior should change.
+- Validation performed: The new regression assertion failed against the pre-fix structure and passed after the change. `node --check public/js/tiktok-post.js`; `node --check public/js/schedule-post.js`; `node --test tests/schedule-calendar.test.js` passed 9/9; `node --test tests/tiktok-quick-upload.test.js` passed 13/13; full `node --test tests/*.test.js` reached 189/191 passing with two unrelated pre-existing failures; `git diff --check` passed; `GET http://127.0.0.1:3011/runtime-info` returned web mode on port 3011; browser reload showed the local Schedule Post page with Pending cards and existing controls without triggering upload or publishing.
+- Not verified / Needs confirmation: Full browser drag simulation was intentionally not performed because it would require selecting/uploading a video and could create a real Pending schedule. The complete suite still has two unrelated existing failures: an old `openTikTokQuickFilePicker()` expectation in `tests/social-publishing.test.js` and a no-Chinese-source expectation in `tests/tiktok-settings-modal.test.js`.
+- Rollback steps: Restore the changed files from commit `e0c968fca045`, then rerun the focused schedule tests. No data rollback is expected.
+- Related entries / follow-up: Existing `tiktok.quick-upload` and `ui.tiktok-post-page` rules.
+
 ## LB-20261203-005 — Prepare standalone Grok caption workflow
 
 - Date/time: 2026-12-03 Asia/Kuala_Lumpur

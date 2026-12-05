@@ -1011,7 +1011,8 @@ body[data-page="social-publisher"] .schedule-clear-actions{display:flex;justify-
 .schedule-retry-choice-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .schedule-retry-choice-actions #scheduleRetryNowBtn{background:#1877f2;color:#fff}
 
-body[data-page="schedule"][data-page-label="TikTok Post"] .tiktok-pending-dropzone-area{position:relative}
+body[data-page="schedule"][data-page-label="TikTok Post"] .tiktok-pending-dropzone-area{position:relative;display:flex;flex:1 1 auto;min-height:0;overflow:hidden}
+body[data-page="schedule"][data-page-label="TikTok Post"] .tiktok-pending-dropzone-area > .schedule-column__body{flex:1 1 auto;min-height:0}
 body[data-page="schedule"][data-page-label="TikTok Post"] .tiktok-quick-dropzone{position:absolute;inset:0 auto auto 0;z-index:5;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:10px;min-height:0;margin:0;padding:12px;border:1px dashed rgba(37,99,235,.58);border-radius:8px;background:rgba(226,234,248,.97);color:var(--ui-text,#0f172a);transition:border-color .15s,background .15s,transform .15s}
 body[data-page="schedule"][data-page-label="TikTok Post"] .tiktok-quick-dropzone[hidden]{display:none!important}
 body[data-page="schedule"][data-page-label="TikTok Post"] #tiktokQuickNormalContent[hidden]{display:none!important}
