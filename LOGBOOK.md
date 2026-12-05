@@ -9445,3 +9445,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Live scheduled publishing and real Facebook behavior are not part of this change and will not be triggered automatically.
 - Rollback steps: Restore the changed files to Git commit `6d83eec873587377190c1ce5bc67ea25ab42d6ee` or revert the checkpoint commit; do not touch unrelated `n8n/` changes. No persistent data rollback is expected.
 - Related entries / follow-up: None.
+
+## LB-20261205-017 — Import Gemini all-selected-videos workflow as a separate version
+
+- Date/time: 2026-12-05 13:45 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed (Logbook recorded after the n8n UI operation)
+- Request/reason: Back up the current Gemini workflow, keep its contents available for version switching, and import the all-selected-videos implementation as a separate workflow.
+- Feature ID / rule IDs: n8n AI Social Caption Gemini workflow; upload-all-selected-videos implementation from Git commit `d118d670edcfe7d87a7fc8958ee8c7c7259deb24`.
+- Baseline / rollback point: Git commit `d118d670edcfe7d87a7fc8958ee8c7c7259deb24`; original live workflow `vfAxDZt3lci88FSs` (`AI Social Caption - RH Gemini Video`).
+- Changed files/directories: `LOGBOOK.md`; n8n workflow records `vfAxDZt3lci88FSs`, `CikXRcpvYx5rD5bs`, and `dwRpNNyu0M7gO1LE`.
+- Added or changed: Duplicated the current workflow as `AI Social Caption - RH Gemini Video (Backup 2026-12-05)` (`CikXRcpvYx5rD5bs`). Imported the repository JSON as the independent `AI Social Caption - RH Gemini Video (All Selected Videos)` (`dwRpNNyu0M7gO1LE`) and published it under version name `All Selected Videos`. The original workflow remains intact and Unpublished; the backup is also Unpublished.
+- Removed: None.
+- Keep: Original workflow contents and ID for rollback/version switching; dated backup; `RH Motor Drive Gemini` credential references; existing webhook integration.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: n8n workflow state only. The new workflow is now the published Gemini webhook handler. No Publisher source code, database, credentials, or system service configuration changed; no restart was performed.
+- Validation performed: n8n workflow list showed the new workflow as Published and original/backup without Published status; opening the original showed its `Publish` action, confirming it remains Unpublished. The imported editor displayed the full 31-node graph. A temporary loopback JSON server was stopped after import; port 3012 no longer has a listening process.
+- Not verified / Needs confirmation: No live caption execution was triggered, so end-to-end credential resolution, upload processing, and webhook response were not exercised.
+- Rollback steps: In n8n, unpublish workflow `dwRpNNyu0M7gO1LE`, then publish original workflow `vfAxDZt3lci88FSs`; if needed, restore from backup workflow `CikXRcpvYx5rD5bs`. Revert this Logbook checkpoint to remove only its documentation entry; no persistent application data rollback is required.
+- Related entries / follow-up: Source implementation checkpoint `d118d670edcfe7d87a7fc8958ee8c7c7259deb24`; unrelated pre-existing `n8n/` worktree changes were left untouched.
