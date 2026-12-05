@@ -9236,3 +9236,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Full project suite completed with one pre-existing unrelated failure in `tests/tiktok-settings-modal.test.js` because its broad no-Chinese assertion matches existing localized strings; 960px/560px viewport checks were not run; no real publish/upload action was triggered.
 - Rollback steps: Restore the listed files to Git commit `ef84d66`; do not touch unrelated `n8n/` changes.
 - Related entries / follow-up: `LB-20261205-006`, `LB-20261205-007`.
+
+## LB-20261205-009 — Add Windows-native Codex installation manual
+
+- Date/time: 2026-12-05 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Give the receiving Codex a deterministic installation manual and official download links for Plan A: native Windows n8n, not Linux Docker.
+- Feature ID / rule IDs: Migration/install documentation; `ai-caption.openai-workflow`; project logbook
+- Baseline / rollback point: Git commit `d8aba609ef2c4f982d6ffe0f125a5f84e9adf714`; unrelated pre-task `n8n/` changes remain untouched.
+- Changed files/directories: `instruction/CODEX-INSTALL-WINDOWS-NATIVE.md`; this Logbook.
+- Added or changed: Added a 356-line deterministic Plan A manual covering official download links, Windows-native n8n installation, XAMPP/MySQL tag import, PowerShell/Windows OCR/`py -3` requirements, workflow and credential setup, acceptance checks, stop conditions and secret-safe handover reporting.
+- Removed: None.
+- Keep: Windows PowerShell/Windows Runtime OCR execution path, existing workflow paths, tag-only data boundary, secret handling and manual Facebook login requirement.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: Documentation only; no credentials, database rows, workflow source or user data will be changed.
+- Validation performed: Markdown structure and all 11 official links reviewed; secret-pattern scan found no matches; `git diff --check` passed. The manual explicitly rejects Linux Docker for this Windows-specific workflow and preserves the tag-only data boundary.
+- Not verified / Needs confirmation: The receiving device's prerequisites, credentials, MySQL import and live provider execution remain unverified until the recipient runs the manual.
+- Rollback steps: Restore the documentation change from the baseline commit or remove only the new manual; no runtime data rollback is required.
+- Related entries / follow-up: `LB-20261204-017`, `LB-20261204-018`.
