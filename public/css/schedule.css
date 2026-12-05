@@ -1045,7 +1045,7 @@ body[data-page="schedule"][data-page-label="TikTok Post"] .tiktok-quick-dropzone
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(280px, 0.5fr);
-  grid-template-rows: auto auto;
+  grid-template-rows: var(--tiktok-calendar-row-height, auto) auto;
   align-items: stretch;
   gap: 10px;
   min-width: 0;

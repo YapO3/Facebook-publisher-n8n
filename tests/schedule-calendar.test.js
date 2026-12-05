@@ -190,6 +190,10 @@ test('Schedule Post places Pending beside the calendar and keeps the queue secti
   assert.doesNotMatch(scheduleCss, /\.schedule-column--pending \.schedule-post-card\s*\{[^}]*width:\s*100%/s);
   assert.match(schedulePage, /if \(document\.body\?\.dataset\.pageLabel === 'TikTok Post' && normalizedKey === 'pending'\) return items;/);
   assert.match(schedulePage, /if \(document\.body\?\.dataset\.pageLabel === 'TikTok Post' && normalizedKey === 'pending'\) return '';/);
+  assert.match(schedulePage, /function syncTikTokPendingHeight\(\)/);
+  assert.match(schedulePage, /pending\.style\.height = '0px'/);
+  assert.match(schedulePage, /layout\.style\.setProperty\('--tiktok-calendar-row-height', calendarHeight \+ 'px'\)/);
+  assert.match(scheduleCss, /grid-template-rows:\s*var\(--tiktok-calendar-row-height, auto\) auto/);
   assert.match(scheduleCss, /\.schedule-column--pending\s*\{[^}]*height:\s*100%;[^}]*max-height:\s*100%;[^}]*overflow:\s*hidden;/s);
   assert.match(scheduleCss, /\.schedule-column--pending \.schedule-column__body\s*\{[^}]*max-height:\s*100%;[^}]*overflow-y:\s*auto/s);
   assert.match(scheduleCss, /@media \(max-width: 960px\)[\s\S]*\.schedule-post-layout\s*\{\s*display:\s*block/);

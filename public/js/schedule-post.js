@@ -129,7 +129,31 @@ function syncStoppedCardSize(){
   if (width > 0) stoppedBody.style.setProperty('--schedule-stopped-card-width', Math.round(width) + 'px');
 }
 
+// Keep the Pending grid row based on Calendar content, not Pending card count.
+function syncTikTokPendingHeight(){
+  if (!document.body || document.body.dataset.pageLabel !== 'TikTok Post') return;
+  const layout = document.querySelector('.schedule-post-layout');
+  const calendar = layout?.querySelector('.schedule-calendar-panel');
+  const pending = layout?.querySelector('.schedule-column--pending');
+  if (!layout || !calendar || !pending) return;
+  if (window.innerWidth <= 960) {
+    layout.style.removeProperty('--tiktok-calendar-row-height');
+    pending.style.removeProperty('height');
+    pending.style.removeProperty('max-height');
+    return;
+  }
+
+  layout.style.removeProperty('--tiktok-calendar-row-height');
+  pending.style.height = '0px';
+  pending.style.maxHeight = '0px';
+  const calendarHeight = Math.ceil(calendar.getBoundingClientRect().height);
+  pending.style.height = calendarHeight + 'px';
+  pending.style.maxHeight = calendarHeight + 'px';
+  layout.style.setProperty('--tiktok-calendar-row-height', calendarHeight + 'px');
+}
+
 window.addEventListener('resize', syncStoppedCardSize);
+window.addEventListener('resize', syncTikTokPendingHeight);
 
 window.addEventListener('storage', event => {
   if (event.key === 'fb_prefs') applyScheduleCardSize();
@@ -1189,6 +1213,7 @@ function renderSchedules(){
     '</div>';
   if (typeof window.mountTikTokQuickDropzone === 'function') window.mountTikTokQuickDropzone();
   if (typeof window.mountFacebookQuickInput === 'function') window.mountFacebookQuickInput();
+  syncTikTokPendingHeight();
   syncStoppedCardSize();
 }
 
