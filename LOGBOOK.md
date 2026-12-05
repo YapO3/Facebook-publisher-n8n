@@ -97,6 +97,25 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Rollback steps: Restore the changed files from commit `42f536a`, restart the Publisher, and set `PUBLISHER_MAX_VIDEO_MB=100` explicitly if the old limit is required. No media or database rollback is expected.
 - Related entries / follow-up: None.
 
+## LB-20261205-011 — Extend caption webhook timeout to 15 minutes
+
+- Date/time: 2026-12-05 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: Prevent caption-generation `fetch failed` errors when the n8n/Gemini response takes longer than the Node/Undici default response wait.
+- Feature ID / rule IDs: AI caption generation; `[RULE: ai-caption.generation]`
+- Baseline / rollback point: Git commit `ec7a31a4f9926948bdee145fde808707a2af907a`; pre-existing uncommitted files remain outside this checkpoint.
+- Changed files/directories: `server.js`, `tests/media-validation.test.js`, this Logbook.
+- Added or changed: Replaced the caption webhook's global `fetch` call with a project-owned `http/https` request that has a 15-minute total timeout, and raised the Publisher HTTP server timeout to 15 minutes.
+- Removed: None.
+- Keep: Existing caption payload, response parsing, retry behavior, job endpoints, schedule reconciliation, credentials and n8n workflow files.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: No database or API shape change; only long-running caption request allowance changes. Secrets remain environment-only.
+- Validation performed: `node --check server.js`; targeted `node --test tests/media-validation.test.js tests/caption-ingress-regression.test.js` passed 5/5; `node --test n8n/start-n8n.test.mjs n8n/workflows/ai-social-caption-gemini-video.test.mjs` passed 20/20; full `node --test tests/*.test.js` passed 188/189 with one pre-existing unrelated failure in `tests/tiktok-settings-modal.test.js` because its broad no-Chinese assertion matches existing localized strings; `git diff --check` passed.
+- Not verified / Needs confirmation: The n8n workflow JSON and root `CODE_RULES.md` already have unrelated uncommitted changes and were not modified in this checkpoint. The active Gemini workflow's internal node timeout remains at its existing 10-minute setting; this checkpoint specifically fixes the Publisher-side `fetch failed` ceiling. No live 15-minute Gemini/webhook run was performed.
+- Rollback steps: Restore the checkpoint commit to `ec7a31a4f9926948bdee145fde808707a2af907a`; no persistent data rollback is required.
+- Related entries / follow-up: Existing timeout/large-video change from commit `1718e25102a2b4bf74997ffb2528bd94905c2c25`.
+
 ## LB-20261204-018 — Package OpenAI caption test workflow
 
 - Date/time: 2026-12-04 Asia/Kuala_Lumpur

@@ -1,5 +1,7 @@
 // === server.js（完整最终版：含实时 TestMode + 1秒巡检 + 强停 + tmp 中转 + History 修复） ===
 const express = require("express");
+const http = require("node:http");
+const https = require("node:https");
 const path = require("path");
 const fs = require("fs");
 const { createHash, randomUUID, timingSafeEqual } = require("crypto");
@@ -75,7 +77,8 @@ process.on('exit', () => startupLock?.release());
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const HTTP_REQUEST_TIMEOUT_MS = 10 * 60 * 1000;
+const HTTP_REQUEST_TIMEOUT_MS = 15 * 60 * 1000;
+const CAPTION_WEBHOOK_TIMEOUT_MS = HTTP_REQUEST_TIMEOUT_MS;
 const N8N_CAPTION_WEBHOOK_URL = String(process.env.N8N_CAPTION_WEBHOOK_URL || '').trim();
 const N8N_CAPTION_WEBHOOK_SECRET = String(process.env.N8N_CAPTION_WEBHOOK_SECRET || '').trim();
 const CAPTION_TEMPLATE_DIR = path.resolve(String(process.env.N8N_CAPTION_TEMPLATE_DIR || path.join(BASE_DIR, 'n8n', 'prompts', 'caption-templates')).trim());
@@ -1069,6 +1072,51 @@ function captionRequestError(message, statusCode = 400, code = '') {
   return Object.assign(new Error(message), { statusCode, ...(code ? { code } : {}) });
 }
 
+function requestCaptionWebhook(url, options = {}) {
+  return new Promise((resolve, reject) => {
+    const target = new URL(url);
+    const transport = target.protocol === 'https:' ? https : http;
+    const body = String(options.body || '');
+    const headers = {
+      ...(options.headers || {}),
+      'Content-Length': Buffer.byteLength(body),
+    };
+    let settled = false;
+    let timeout = null;
+    const finish = (handler, value) => {
+      if (settled) return;
+      settled = true;
+      if (timeout) clearTimeout(timeout);
+      handler(value);
+    };
+    const request = transport.request(target, {
+      method: options.method || 'GET',
+      headers,
+    }, response => {
+      const chunks = [];
+      response.setEncoding('utf8');
+      response.on('data', chunk => chunks.push(chunk));
+      response.on('end', () => {
+        const status = Number(response.statusCode || 0);
+        finish(resolve, {
+          ok: status >= 200 && status < 300,
+          status,
+          text: async () => chunks.join(''),
+        });
+      });
+      response.on('error', error => finish(reject, error));
+    });
+    timeout = setTimeout(() => {
+      const error = new Error(`Caption webhook request timed out after ${CAPTION_WEBHOOK_TIMEOUT_MS / 1000} seconds`);
+      error.code = 'TIMEOUT';
+      request.destroy(error);
+    }, CAPTION_WEBHOOK_TIMEOUT_MS);
+    request.on('error', error => finish(reject, error));
+    if (body) request.write(body);
+    request.end();
+  });
+}
+
 // [RULE: ai-caption.generation]
 async function generateAiCaption(input = {}) {
   if (!N8N_CAPTION_WEBHOOK_URL) throw captionRequestError('N8N_CAPTION_WEBHOOK_URL is not configured', 503, 'caption_webhook_not_configured');
@@ -1107,7 +1155,7 @@ async function generateAiCaption(input = {}) {
   let caption = '';
   const maxAttempts = autoActor ? 1 : 2;
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
-    response = await fetch(N8N_CAPTION_WEBHOOK_URL, {
+    response = await requestCaptionWebhook(N8N_CAPTION_WEBHOOK_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
