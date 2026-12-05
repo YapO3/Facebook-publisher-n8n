@@ -50,7 +50,7 @@ test('AI Social stores video assets under the video upload folder and mirrors My
 test('Content Library keeps manual Actor generation while TikTok Add Post auto-generates', () => {
   const modal = html.match(/id="socialCopyModal"[\s\S]*?id="generalCopyModal"/)?.[0] || html;
   assert.match(modal, /id="socialImageInput"[^>]*accept="video\/mp4[^>]*>/);
-  assert.doesNotMatch(modal, /id="socialImageInput"[^>]*multiple/);
+  assert.match(modal, /id="socialImageInput"[^>]*multiple/);
   assert.match(script, /function ensureSocialRegenerateButton\(\)/);
   assert.match(script, /form\?\.dataset\.tiktokAutoActor === 'true' \|\| form\?\.dataset\.editId/);
   assert.match(script, /id = 'regenerateSocialCaptionButton'/);
@@ -65,9 +65,11 @@ test('Content Library keeps manual Actor generation while TikTok Add Post auto-g
   assert.match(script, /Person not confidently recognized · generic contact line used/);
   assert.match(fs.readFileSync(path.join(projectRoot, 'public', 'js', 'tiktok-post.js'), 'utf8'), /form\.dataset\.tiktokAutoActor = 'true'/);
   assert.doesNotMatch(script, /queueSocialCaptionGeneration/);
-  assert.match(script, /function socialSelectionError\(files\) \{ if \(files\.length > 1\) return 'AI Social Content accepts one video only\.'/);
+  assert.match(script, /function socialSelectionError\(files\).*socialKind\(file\.name\) !== 'video'/);
   assert.match(script, /\(isSocial \? ' controls' : ''\)/);
-  assert.match(script, /wireLibraryUpload\('socialImageInput', 'socialImages', 1\)/);
+  assert.match(script, /wireLibraryUpload\('socialImageInput', 'socialImages', 10\)/);
+  assert.doesNotMatch(script, /accepts one video only/);
+  assert.match(script, /all selected videos/);
   assert.match(stylesheet, /\.cl-dropzone\.is-hidden\{display:none\}/);
 });
 
@@ -209,7 +211,7 @@ test('AI Social keeps Actor contact generation valid and places Actor below the 
 test('AI Social video preview uses a normal size and caption loading state', () => {
   assert.match(html, /id="aiCaptionLoader"[^>]*role="status"/);
   assert.match(script, /cl-social-video/);
-  assert.match(script, /setSocialStatus\('Uploading video and generating script and caption…', false, true\)/);
+  assert.match(script, /setSocialStatus\('Uploading selected videos and generating one script and caption…', false, true\)/);
   assert.match(script, /const partialScript = String\(result\.script \|\| ''\)\.trim\(\)/);
   assert.match(script, /const caption = String\(result\.caption \|\| ''\)\.trim\(\)/);
   assert.match(script, /Script and caption ready · editable/);

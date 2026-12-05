@@ -646,14 +646,14 @@ function mountTikTokAiSocialModal() {
   if (form.dataset.tiktokAiMounted === 'true') return;
   form.dataset.tiktokAiMounted = 'true';
   const notice = document.querySelector('#socialCopyModal .cl-notice p');
-  if (notice) notice.textContent = 'Upload one video to automatically detect the Actor and generate the script and caption.';
+  if (notice) notice.textContent = 'Upload video files to automatically detect the Actor and generate one script and caption from all selected videos.';
   if (typeof ensureSocialTitleField === 'function') ensureSocialTitleField();
   if (typeof ensureSocialRegenerateButton === 'function') ensureSocialRegenerateButton();
   document.querySelector('#regenerateSocialCaptionButton')?.remove();
   document.querySelectorAll('#socialCopyModal [data-close-library-modal]').forEach(button => button.addEventListener('click', () => closeLibraryModal(button.dataset.closeLibraryModal)));
   if (typeof saveSocialCopy === 'function') form.addEventListener('submit', saveSocialCopy);
   document.querySelectorAll('#aiSocialScript, #aiSocialCaption').forEach(field => field.addEventListener('input', resizeSocialCaption));
-  if (typeof wireLibraryUpload === 'function') wireLibraryUpload('socialImageInput', 'socialImages', 1);
+  if (typeof wireLibraryUpload === 'function') wireLibraryUpload('socialImageInput', 'socialImages', 10);
   if (typeof resetLibraryForm === 'function') resetLibraryForm('#socialCopyForm', 'socialImages');
   if (!window.__tiktokAiEscapeBound) {
     window.__tiktokAiEscapeBound = true;

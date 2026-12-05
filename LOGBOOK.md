@@ -135,6 +135,44 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Rollback steps: Restore the changed files from commit `42f536a`, restart the Publisher, and set `PUBLISHER_MAX_VIDEO_MB=100` explicitly if the old limit is required. No media or database rollback is expected.
 - Related entries / follow-up: None.
 
+## LB-20261205-015 — Allow up to three AI Social uploads
+
+- Date/time: 2026-12-05 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Cancelled
+- Request/reason: Superseded by the user's clarification to remove the one/three-file batching plan and restore all-selected-media processing.
+- Feature ID / rule IDs: AI Social Content Library upload; TikTok Add Post AI Social upload; `[RULE: ui.content-library.ai-social]`
+- Baseline / rollback point: Git commit `88c195aa58c5a6cad7a6f2bb5fd2f23f5361d037`; pre-existing unrelated `n8n/` modifications remain untouched.
+- Changed files/directories: No implementation files changed under this cancelled plan; this Logbook entry records the superseded plan only.
+- Added or changed: None.
+- Removed: None.
+- Keep: Existing one-video caption generation contract, Actor handling, upload folder, Draft API, TikTok auto-generation flow and all unrelated n8n worktree changes.
+- Remove candidates and conditions: None.
+- Data, database, API/security/user impact: None.
+- Validation performed: None; plan cancelled before implementation.
+- Not verified / Needs confirmation: None for this cancelled plan.
+- Rollback steps: Restore the changed files to Git commit `88c195aa58c5a6cad7a6f2bb5fd2f23f5361d037` or revert the checkpoint commit; do not touch unrelated `n8n/` changes.
+- Related entries / follow-up: Follow-up required for true batch processing and multi-result Draft handling.
+
+## LB-20261205-016 — Restore all-selected-media AI Social processing
+
+- Date/time: 2026-12-05 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: Remove the one-file/three-file batching arrangement and restore one webhook execution that processes all selected video files together into one Publisher-compatible caption result.
+- Feature ID / rule IDs: AI Social Content Library upload; Gemini caption workflow; `[RULE: ui.content-library.ai-social]`; `[RULE: ai-caption.gemini-video]`; `[RULE: ai-caption.generation]`
+- Baseline / rollback point: Git commit `88c195aa58c5a6cad7a6f2bb5fd2f23f5361d037`; the user's existing Gemini credential changes in the target n8n workflow/test are explicitly in scope and must be preserved; other pre-existing n8n changes remain untouched.
+- Changed files/directories: `public/js/content-library.js`, `public/js/tiktok-post.js`, `public/partials/content-library.html`, `public/partials/social-ai-modal.html`, `tests/content-library-media.test.js`, `n8n/workflows/ai-social-caption-gemini-video.json`, `n8n/workflows/ai-social-caption-gemini-video.test.mjs`, `CODE_RULES.md`, `n8n/CODE_RULES.md` and this Logbook.
+- Added or changed: The AI Social upload inputs now accept the existing all-media limit of 10 video files. One webhook execution splits selected videos only for per-file Gemini evidence, aggregates the evidence, then runs one caption extraction and returns the existing single Publisher result contract. TikTok automatic mode uses the same all-selected-media request.
+- Removed: One-video UI validation and any one/three-file batching arrangement.
+- Keep: Existing Publisher webhook/job contract, Gemini credential binding, face recognition, model fallback, template rendering, Actor contact handling, upload folder and Draft persistence.
+- Remove candidates and conditions: None.
+- Data, database, API/security/user impact: No new credentials or database schema; multiple selected videos remain within the existing server limit of 10 and are sent in one caption job.
+- Validation performed: `node --check public/js/content-library.js`; `node --check public/js/tiktok-post.js`; `node --check server.js`; active workflow JSON parse; all 16 workflow Code nodes compile as JavaScript; `node --test tests/content-library-media.test.js n8n/workflows/ai-social-caption-gemini-video.test.mjs` passed 41/41; `git diff --check` passed; the existing `RH Motor Drive Gemini` credential binding remains present and no secret scan match was found in the changed workflow/test/UI files.
+- Not verified / Needs confirmation: Live n8n execution, provider quota and multi-video Gemini behavior require a configured active n8n instance and are not proven by static tests.
+- Rollback steps: Restore the changed files to Git commit `88c195aa58c5a6cad7a6f2bb5fd2f23f5361d037` or revert the checkpoint commit; preserve unrelated n8n worktree changes.
+- Related entries / follow-up: `LB-20261205-015` (cancelled plan); verify one real multi-video execution after the workflow is imported/published in n8n.
+
 ## LB-20261205-011 — Extend caption webhook timeout to 15 minutes
 
 - Date/time: 2026-12-05 Asia/Kuala_Lumpur

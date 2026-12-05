@@ -28,10 +28,12 @@ test('Gemini workflow keeps the existing upload path and adds local face recogni
   const types = new Set(workflow.nodes.map(node => node.type));
   assert.equal(types.has('n8n-nodes-base.executeCommand'), true);
   assert.equal(types.has('n8n-nodes-base.writeBinaryFile'), true);
-  assert.ok(nodeByName('Download Video Binary'));
-  assert.equal(nodeByName('Download Video Binary')?.parameters.url, '={{$json.media[0].url}}');
+  assert.ok(nodeByName('Split Media'));
+  assert.equal(nodeByName('Split Media')?.parameters.fieldToSplitOut, 'media');
+  assert.ok(nodeByName('Aggregate Video Analyses'));
+  assert.equal(nodeByName('Download Video Binary')?.parameters.url, '={{$json.media.url}}');
   assert.equal(nodeByName('Download Video Binary')?.parameters.headerParameters?.parameters?.[0]?.name, 'Authorization');
-  assert.match(nodeByName('Download Video Binary')?.parameters.headerParameters?.parameters?.[0]?.value || '', /media\[0\]\.authorization/);
+  assert.match(nodeByName('Download Video Binary')?.parameters.headerParameters?.parameters?.[0]?.value || '', /media\.authorization/);
   assert.equal(nodeByName('Download Video Binary')?.retryOnFail, true);
   assert.equal(nodeByName('Download Video Binary')?.maxTries, 3);
   assert.equal(nodeByName('Download Video Binary')?.waitBetweenTries, 1000);
@@ -54,7 +56,9 @@ test('Gemini workflow keeps the existing upload path and adds local face recogni
   assert.ok(nodeByName('Gemini Caption Retry?'));
   assert.ok(workflow.connections['Wait for Gemini File'].main[0][0].node === 'Get Gemini File Status');
   assert.equal(workflow.connections['Gemini Analysis Retry?'].main[0][0].node, 'Analyze Video with Gemini');
-  assert.equal(workflow.connections['Gemini Analysis Retry?'].main[1][0].node, 'Format Video Analysis and Caption');
+  assert.equal(workflow.connections['Gemini Analysis Retry?'].main[1][0].node, 'Aggregate Video Analyses');
+  assert.equal(workflow.connections['Aggregate Video Analyses'].main[0][0].node, 'Format Video Analysis and Caption');
+  assert.equal(workflow.connections['Validate Video'].main[0][0].node, 'Split Media');
   assert.equal(workflow.connections['Gemini Caption Retry?'].main[0][0].node, 'Extract Caption Variables');
   assert.equal(workflow.connections['Gemini Caption Retry?'].main[1][0].node, 'Normalize Caption Variables');
   assert.deepEqual(
@@ -70,12 +74,34 @@ test('Gemini workflow keeps the existing upload path and adds local face recogni
   assert.match(nodeByName('Recognize Main Actor')?.parameters.command || '', /recognize_actor_face\.py/);
 });
 
-test('Gemini credential is header-bound and no secret is embedded', () => {
+test('Gemini workflow accepts all selected videos in one execution and aggregates their evidence', () => {
+  const validateCode = nodeByName('Validate Video').parameters.jsCode;
+  assert.doesNotMatch(validateCode, /requires exactly one video/);
+  assert.match(validateCode, /media, mediaCount: media\.length/);
+  const aggregateCode = nodeByName('Aggregate Video Analyses').parameters.jsCode;
+  const lookup = name => ({
+    all: () => name === 'Normalize Gemini Video Analysis'
+      ? [{ json: { media: { name: 'one.mp4' }, stdout: JSON.stringify({ title: 'One', script: 'One script', subtitleScript: 'ONE' }) } }, { json: { media: { name: 'two.mp4' }, stdout: JSON.stringify({ title: 'Two', script: 'Two script', subtitleScript: 'TWO' }) } }]
+      : [{ json: { actorMatch: { status: 'unknown', actorId: null, actorName: '', actorWhatsApp: '', confidence: 0 } } }, { json: { actorMatch: { status: 'matched', actorId: 2, actorName: 'NAUFAL', actorWhatsApp: '011-1670 8816', confidence: 0.8 } } }],
+  });
+  const result = new Function('$', aggregateCode)(lookup)[0].json;
+  assert.equal(result.mediaCount, 2);
+  assert.match(result.stdout, /One script/);
+  assert.match(result.stdout, /Two script/);
+  assert.equal(result.actorMatch.actorName, 'NAUFAL');
+});
+
+test('Gemini credential is project-specific and no secret is embedded', () => {
   for (const name of ['Start Gemini File Upload', 'Upload Video Bytes to Gemini', 'Get Gemini File Status', 'Analyze Video with Gemini']) {
     const node = nodeByName(name);
-    assert.equal(node.parameters.genericAuthType, 'httpHeaderAuth');
+    assert.equal(node.parameters.authentication, 'predefinedCredentialType');
+    assert.equal(node.parameters.nodeCredentialType, 'googlePalmApi');
+    assert.equal(node.credentials?.googlePalmApi?.name, 'RH Motor Drive Gemini');
   }
-  assert.equal(nodeByName('Extract Caption Variables')?.credentials?.httpHeaderAuth?.id, 'QB1t5QXL2P3P2X9H');
+  assert.equal(nodeByName('Extract Caption Variables')?.parameters.authentication, 'predefinedCredentialType');
+  assert.equal(nodeByName('Extract Caption Variables')?.parameters.nodeCredentialType, 'googlePalmApi');
+  assert.equal(nodeByName('Extract Caption Variables')?.credentials?.googlePalmApi?.name, 'RH Motor Drive Gemini');
+  assert.equal(workflow.nodes.some(node => node.credentials?.httpHeaderAuth), false);
   assert.equal(workflow.nodes.some(node => node.credentials?.openAiApi), false);
   const serialized = JSON.stringify(workflow);
   assert.doesNotMatch(serialized, /AIza[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{20,}|BEGIN (RSA|OPENSSH|PRIVATE)/);

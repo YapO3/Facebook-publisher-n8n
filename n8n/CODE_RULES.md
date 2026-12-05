@@ -124,11 +124,13 @@ Generate the video evidence and dynamic Malaysian Malay caption opening through 
 - Read the sanitized `captionProfile` snapshot from the webhook. Model candidates, prompts, temperature, output limit, file polling limit/interval and fallback opening come from that snapshot, with safe defaults only when the field is absent.
 - Keep video evidence and caption generation capability checks separate. Text-only providers must not receive video binary; until a provider adapter is configured, the workflow must fail visibly instead of silently calling Gemini for a different selected provider.
 - Do not put API keys or credential values in workflow JSON. The project-specific `RH Motor Drive Gemini` `googlePalmApi` credential is the Gemini binding for this workflow; do not reuse `Header Auth account 2`.
+- Accept the complete video array from the Publisher webhook in one execution; split selected videos only for per-file Gemini evidence, aggregate all evidence before the single caption-variable extraction stage, and return the existing single Publisher caption contract. Do not add an arbitrary one/three-file batch size, cooldown or scheduling layer.
 
 ### Required checks
 
 - Parse `workflows/ai-social-caption-gemini-video.json`.
 - Run `node --test workflows/ai-social-caption-gemini-video.test.mjs` and verify fallback advancement for both generation nodes.
+- Verify the `Validate Video → Split Media` path, per-item Gemini evidence, `Aggregate Video Analyses`, and the original caption/template response fields.
 - Run a real n8n execution separately to verify account quota/permission behavior; do not claim live fallback from static tests.
 
 ## [RULE: ai-caption.grok-workflow]
