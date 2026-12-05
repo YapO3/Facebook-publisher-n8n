@@ -9066,6 +9066,25 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Rollback steps: Restore the listed files from Git commit `e411c4dfefe68e39ea8285ebc38f99d71ddfd7a9`; no database rollback is expected.
 - Related entries / follow-up: `LB-20261204-015`; preserve unrelated pre-existing n8n worktree modifications.
 
+## LB-20261205-001 — Restore legacy Actor contact Recipe variable and fix save validation
+
+- Date/time: 2026-12-05 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Remove `{{actor_name}}` and `{{actorWhatsApp}}` from Caption Recipe usage, use `{{actor_contact}}` again, preserve the unknown-only-phone output, and fix Caption Recipe saving.
+- Feature ID / rule IDs: AI Social Caption; `[RULE: ai-caption.actors]`; `[RULE: ai-caption.face-recognition]`; `[RULE: ai-caption.templates]`; `[RULE: settings.tiktok-post]`
+- Baseline / rollback point: Git commit `c413eb4d0200adac8e9b219007e82787e8c62ff5`; unrelated pre-task n8n changes remain untouched.
+- Changed files/directories: `src/caption-output.js`, `src/tiktok-caption-settings.js`, `server.js`, `public/js/tiktok-post.js`, `n8n/prompts/caption-templates/rh-motor-sales.md`, `n8n/prompts/caption-recipe-handbook.md`, `tests/caption-output.test.js`, `tests/caption-recipe.test.js`, `tests/content-library-media.test.js`, `CODE_RULES.md`, `LOGBOOK.md`.
+- Added or changed: Restore the single `{{actor_contact}}` Recipe contract, reject removed variables at both client and server validation, convert any persisted split placeholder line back to `{{actor_contact}}`, and retain the unknown phone-only fallback.
+- Removed: `{{actor_name}}` and `{{actorWhatsApp}}` from the active template, handbook, UI help text and allowed-variable sets.
+- Keep: Protected unknown Actor CRUD behavior, phone contact `011-1670 8816`, existing combined contact behavior for recognized Actors, API response shapes and unrelated n8n worktree changes.
+- Remove candidates and conditions: None.
+- Data, database, API, compatibility, security and user-visible impact: No database schema change. Existing legacy Recipes remain valid; a previously persisted split contact line is normalized back to the legacy placeholder. Unknown captions remain contact-only. No secrets or user content are added.
+- Validation performed: Reproduced the bug with 30 focused tests and 4 failures before the fix; `node --check server.js`, `node --check src/caption-output.js`, `node --check src/tiktok-caption-settings.js`, `node --check public/js/tiktok-post.js`; focused tests 33/33 passed; full project tests 186 passed with one pre-existing unrelated `tests/tiktok-settings-modal.test.js` failure caused by its broad no-Chinese assertion against existing `tiktokPostCopy.zh`; `git diff --check`; server restart; actual `POST /settings/tiktok-post` returned HTTP 200 and `success: true`, followed by a read-back confirming `{{actor_contact}}` and no removed variables; browser Prompt settings confirmed the saved legacy placeholder.
+- Not verified / Needs confirmation: No live AI webhook or social publish was run.
+- Rollback steps: Restore the listed files from Git commit `c413eb4`; no database rollback is expected.
+- Related entries / follow-up: `LB-20261204-016`; preserve unrelated pre-existing n8n worktree modifications.
+
 ## LB-20261204-017 — Create tags-only migration ZIP
 
 - Date/time: 2026-12-04 Asia/Kuala_Lumpur

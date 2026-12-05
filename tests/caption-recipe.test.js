@@ -32,10 +32,9 @@ test('Caption Recipe rejects unknown variables', () => {
   );
 });
 
-test('Caption Recipe accepts split Actor name and contact variables', () => {
+test('Caption Recipe rejects removed split Actor variables', () => {
   const splitRecipe = recipe.replace('{{actor_contact}}', '{{actor_name}} - {{actorWhatsApp}}');
-  const result = parseCaptionRecipe(splitRecipe);
-  assert.deepEqual(result.variables, ['opening', 'tags', 'actor_name', 'actorWhatsApp']);
+  assert.throws(() => parseCaptionRecipe(splitRecipe), /\{\{actor_name\}\}|\{\{actorWhatsApp\}\}/);
 });
 
 test('Caption Recipe accepts an AI response wrapped in a text code fence', () => {
@@ -51,11 +50,13 @@ test('legacy default actor contact migrates to the optional actor variable', () 
   assert.doesNotMatch(profile.templateBody, /601116498816/);
 });
 
-test('legacy contact line migrates to split Actor variables in the active profile', () => {
+test('persisted split contact line migrates back to the legacy Actor variable', () => {
   const profile = normalizeCaptionProfile({
     templateBody: '{{opening}}\n📞 {{actor_contact}}',
     captionRecipe: '=== CAPTION STYLE ===\nStyle\n\n=== CAPTION TEMPLATE ===\n{{opening}}\n📞 {{actor_contact}}\n#RHMOTO\n#rhmotoripoh\n#rhmotortuaran',
   });
-  assert.match(profile.templateBody, /📞 \{\{actor_name\}\} - \{\{actorWhatsApp\}\}/);
-  assert.match(profile.captionRecipe, /📞 \{\{actor_name\}\} - \{\{actorWhatsApp\}\}/);
+  assert.match(profile.templateBody, /📞 \{\{actor_contact\}\}/);
+  assert.match(profile.captionRecipe, /📞 \{\{actor_contact\}\}/);
+  assert.doesNotMatch(profile.templateBody, /actor_name|actorWhatsApp/);
+  assert.doesNotMatch(profile.captionRecipe, /actor_name|actorWhatsApp/);
 });

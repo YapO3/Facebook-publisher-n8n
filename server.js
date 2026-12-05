@@ -782,10 +782,7 @@ function captionTemplateForActor(template, actor) {
       : template.body;
   return {
     ...template,
-    body: body
-      .replace(/\{\{actor\}\}/g, actorName)
-      .replace(/\{\{actor_name\}\}/g, actorName)
-      .replace(/\{\{actorWhatsApp\}\}/g, contact),
+    body: body.replace(/\{\{actor\}\}/g, actorName),
     actorId: actor.id,
     actorName: actor.name,
   };
@@ -1163,7 +1160,6 @@ async function generateAiCaption(input = {}) {
     templateBody: template.body,
     tags: expandedTags,
     actorName: captionActorName,
-    actorWhatsApp,
     actorContact,
   });
   const safeCaption = renderedCaption || caption || 'Jom singgah ke RH Motor untuk melihat pilihan kenderaan yang sesuai.';

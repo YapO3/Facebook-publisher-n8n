@@ -18,7 +18,7 @@ Jangan lupa follow, like, dan share video ini.
 {{tags}}
 
 PM UNTUK MAKLUMAT LANJUT
-📞 {{actor_name}} - {{actorWhatsApp}}
+📞 {{actor_contact}}
 Location Showroom kami 📍
 RH RIDER HUB MOTOR (M) SDN BHD
 https://share.google/zXnW5Tqp0fnAy3skV

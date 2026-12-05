@@ -6,9 +6,11 @@ const path = require('node:path');
 const projectRoot = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(projectRoot, 'public', 'partials', 'content-library.html'), 'utf8');
 const tiktokHtml = fs.readFileSync(path.join(projectRoot, 'public', 'partials', 'tiktok-post.html'), 'utf8');
+const tiktokPostScript = fs.readFileSync(path.join(projectRoot, 'public', 'js', 'tiktok-post.js'), 'utf8');
 const script = fs.readFileSync(path.join(projectRoot, 'public', 'js', 'content-library.js'), 'utf8');
 const stylesheet = fs.readFileSync(path.join(projectRoot, 'public', 'css', 'content-library.css'), 'utf8');
 const server = fs.readFileSync(path.join(projectRoot, 'server.js'), 'utf8');
+const captionSettings = fs.readFileSync(path.join(projectRoot, 'src', 'tiktok-caption-settings.js'), 'utf8');
 
 test('Content Library accepts video media in both modals', () => {
   assert.equal((html.match(/id="(?:generalImageInput|listingImageInput)"[^>]*accept="[^"]*video\/mp4/g) || []).length, 2);
@@ -90,8 +92,8 @@ test('Caption templates use fixed Markdown structure with variables and automati
   assert.match(sales, /name: RH Motor Fixed Structure/);
   assert.match(sales, /\{\{opening\}\}/);
   assert.match(sales, /😎[\s\S]*✅MUKA Rm0[\s\S]*DOCUMENT RINGKAS[\s\S]*PENGHANTARAN SELURUH MALAYSIA/);
-  assert.match(sales, /\{\{actor_name\}\}/);
-  assert.match(sales, /\{\{actorWhatsApp\}\}/);
+  assert.match(sales, /\{\{actor_contact\}\}/);
+  assert.doesNotMatch(sales, /actor_name|actorWhatsApp/);
   assert.match(sales, /https:\/\/share\.google\/zXnW5Tqp0fnAy3skV/);
   assert.match(sales, /\{\{tags\}\}/);
 });
@@ -199,8 +201,8 @@ test('AI Social keeps Actor contact generation valid and places Actor below the 
   assert.match(server, /function normalizeCaptionActorContact\(value\)/);
   assert.match(server, /template\.body\.includes\('\{\{actor_contact\}\}'\)/);
   assert.match(server, /template\.body\.replace\(whatsappLine, `\$\{actorName\} - \$\{contact\}`\)/);
-  assert.match(server, /actor_name/);
-  assert.match(server, /actorWhatsApp/);
+  assert.match(captionSettings, /new Set\(\['opening', 'tag', 'tags', 'actor', 'actor_contact'\]\)/);
+  assert.match(tiktokPostScript, /const tiktokCaptionRecipeVariables = new Set\(\['opening', 'tag', 'tags', 'actor', 'actor_contact'\]\)/);
   assert.match(html, /id="socialThumbs"[\s\S]*?class="cl-social-options"[\s\S]*?class="cl-content-label cl-social-caption-field"/);
 });
 

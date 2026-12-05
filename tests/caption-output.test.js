@@ -18,11 +18,10 @@ test('plain caption removes model diagnostic noise', () => {
   assert.equal(caption, '😎\n\nTunggu apa lagi!');
 });
 
-test('split Actor variables omit the unknown name but keep its contact', () => {
+test('unknown Actor contact renders as phone-only through the legacy variable', () => {
   const caption = renderGeneratedCaption({ opening: ['Hook paragraph'] }, {
-    templateBody: '{{opening}}\n📞 {{actor_name}} - {{actorWhatsApp}}',
-    actorName: '',
-    actorWhatsApp: '011-1670 8816',
+    templateBody: '{{opening}}\n📞 {{actor_contact}}',
+    actorContact: '011-1670 8816',
   });
   assert.equal(caption, 'Hook paragraph\n📞 011-1670 8816');
 });
