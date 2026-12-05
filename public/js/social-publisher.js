@@ -493,7 +493,7 @@ async function createSocialSchedules() {
   try {
     const message = socialQuery('#socialAddScheduleMessage');
     for (const draftId of ids) {
-      const response = await fetch('/schedules', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ draftId, message: message?.value ?? '', runAt, waitSec: 60 }) });
+      const response = await fetch('/schedules', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ draftId, message: message?.value ?? '', runAt, waitSec: 180 }) });
       const result = await response.json();
       if (!response.ok || result.success === false) throw new Error(result.error || 'Schedule creation failed');
       created += 1;
@@ -554,7 +554,7 @@ async function submitTikTokPost(event) {
   const runAt = Date.now();
   if (!selected) return showToast('Select a social draft first', 'error');
   const media = Array.isArray(selected.images) ? selected.images.filter(file => socialVideoExtension.test(String(file || '')) || socialImageExtension.test(String(file || ''))) : [];
-  const response = await fetch('/schedules', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ runAt, startImmediately: true, waitSec: 60, snapshot: { mode: 'social', name: selected.name || `Social post ${selected.id}`, message: socialQuery('#socialCaption').value.trim() || selected.message || '', images: media, platforms: ['tiktok'], accountBindings: { tiktok: 'tiktok-chrome' }, extra: { platforms: ['tiktok'], accountBindings: { tiktok: 'tiktok-chrome' }, aiGenerated: selected.extra?.aiGenerated === true } } }) });
+  const response = await fetch('/schedules', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ runAt, startImmediately: true, waitSec: 180, snapshot: { mode: 'social', name: selected.name || `Social post ${selected.id}`, message: socialQuery('#socialCaption').value.trim() || selected.message || '', images: media, platforms: ['tiktok'], accountBindings: { tiktok: 'tiktok-chrome' }, extra: { platforms: ['tiktok'], accountBindings: { tiktok: 'tiktok-chrome' }, aiGenerated: selected.extra?.aiGenerated === true } } }) });
   const result = await response.json();
   if (!response.ok || result.success === false) return showToast(result.error || 'Schedule creation failed', 'error');
   socialQuery('#socialPostForm').reset();

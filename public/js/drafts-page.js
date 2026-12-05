@@ -708,7 +708,7 @@ function renderDmHints(){
     `<span style="background:${bg};color:${fg || '#fff'};padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700">${txt}</span>`;
   el.innerHTML =
     chip((p.dryRun ? 'Test Mode ON · No publishing' : 'Live · Publishes'), p.dryRun ? '#ffd60a' : '#28a745', p.dryRun ? '#222' : '#fff') +
-    chip('Wait ' + (typeof getWaitSec === 'function' ? getWaitSec() : 60) + 's', '#1877f2') +
+    chip('Wait ' + (typeof getWaitSec === 'function' ? getWaitSec() : 180) + 's', '#1877f2') +
     chip(p.closeTab ? 'Auto-Close Window ON' : 'Keep Window Open', '#666');
 }
 

@@ -1,6 +1,6 @@
 // === public/js/prefs.js ===
 // [RULE: settings.schedule-card-size]
-const DEFAULT_WAIT_SEC = 60;
+const DEFAULT_WAIT_SEC = 180;
 const DEFAULT_PREFS = {
   dryRun: false,
   closeTab: true,

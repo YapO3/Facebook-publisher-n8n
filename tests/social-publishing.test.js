@@ -505,7 +505,7 @@ test('Social Post schedule tab keeps details below the calendar and uses fixed d
   assert.match(partial, /openSocialScheduleSettings/);
   assert.match(partial, /openSocialAddSchedule/);
   assert.match(page, /fetch\('\/settings\/social-schedule'\)/);
-  assert.match(page, /draftId, message: message\?\.value \?\? '', runAt, waitSec: 60/);
+  assert.match(page, /draftId, message: message\?\.value \?\? '', runAt, waitSec: 180/);
   assert.match(page, /function selectSocialCalendarDate/);
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'schedule-post.js'), 'utf8'), /return s\.status === 'pending' && s\.runAt <= Date\.now\(\) && !taskControlState\.paused \? 'running' : s\.status/);
   assert.match(schedulePage, /social-window-opening/);

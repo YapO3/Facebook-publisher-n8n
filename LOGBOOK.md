@@ -9388,3 +9388,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Browser click-through could not be completed because the existing Chrome CUA connection timed out. No real tag movement was performed against the live database.
 - Rollback steps: Restore the changed files to Git commit `1615e8692a26eaed20d963eef59c153688e3eca2`; do not touch unrelated `n8n/` changes.
 - Related entries / follow-up: Existing AI caption tag-tree entries.
+
+## LB-20261205-014 — Increase scheduled account spacing default to three minutes
+
+- Date/time: 2026-12-05 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: Change the cooldown before the next queued task for the same account from 1 minute to 3 minutes.
+- Feature ID / rule IDs: Scheduled task account spacing; `[RULE: publish.dispatch]`; `[RULE: settings.preferences]`; `[RULE: ui.publisher-publish-settings]`
+- Baseline / rollback point: Git commit `6d83eec873587377190c1ce5bc67ea25ab42d6ee`; unrelated pre-task `n8n/` changes remain untouched.
+- Changed files/directories: `server.js`, `public/js/prefs.js`, `public/js/publish-workflow.js`, `public/js/drafts-page.js`, `public/js/schedule-post.js`, `public/js/social-publisher.js`, `public/js/tiktok-post.js`, `tests/scheduler-contract.test.js`, `tests/social-publishing.test.js`, `CODE_RULES.md` and this Logbook.
+- Added or changed: Changed the new publisher/schedule wait default and all matching frontend fallbacks from 60 to 180 seconds, while retaining explicit per-schedule `waitSec` values. Added a scheduler contract assertion for the three-minute default.
+- Removed: None.
+- Keep: Existing schedule API shape, queue serialization, account-specific spacing, persisted `waitSec`, cancellation, pause/resume, history and database compatibility.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: New schedules and new publisher actions will wait 180 seconds between successful/test-filled posts for the same account by default. Existing schedules retain their persisted wait interval; no credentials or persistent rows will be changed.
+- Validation performed: `node --check` passed for `server.js`, `public/js/prefs.js`, `public/js/publish-workflow.js`, `public/js/drafts-page.js`, `public/js/schedule-post.js`, `public/js/social-publisher.js` and `public/js/tiktok-post.js`; `node --test tests/scheduler-contract.test.js tests/tiktok-quick-upload.test.js` passed 28/28; `git diff --check` passed; residual-value scan found no remaining 60-second new publisher/schedule defaults. The broader `tests/social-publishing.test.js` run passed 41/42 and its single failure is unrelated: an existing test still expects `openTikTokQuickFilePicker()` after the prior Pending quick-upload refactor.
+- Not verified / Needs confirmation: Live scheduled publishing and real Facebook behavior are not part of this change and will not be triggered automatically.
+- Rollback steps: Restore the changed files to Git commit `6d83eec873587377190c1ce5bc67ea25ab42d6ee` or revert the checkpoint commit; do not touch unrelated `n8n/` changes. No persistent data rollback is expected.
+- Related entries / follow-up: None.

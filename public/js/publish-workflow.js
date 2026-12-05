@@ -32,7 +32,7 @@ async function createImmediateSchedule(snapshot) {
     body: JSON.stringify({
       snapshot,
       runAt: Date.now(),
-      waitSec: typeof getWaitSec === 'function' ? getWaitSec() : 60
+      waitSec: typeof getWaitSec === 'function' ? getWaitSec() : 180
     })
   });
   const result = await response.json();
