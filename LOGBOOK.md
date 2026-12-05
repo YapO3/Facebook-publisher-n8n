@@ -9255,3 +9255,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: The receiving device's prerequisites, credentials, MySQL import and live provider execution remain unverified until the recipient runs the manual.
 - Rollback steps: Restore the documentation change from the baseline commit or remove only the new manual; no runtime data rollback is required.
 - Related entries / follow-up: `LB-20261204-017`, `LB-20261204-018`.
+
+## LB-20261205-010 — Make Add Facebook post manual
+
+- Date/time: 2026-12-05 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: Change only the Pending `Add Facebook post` button from automatic file-upload processing to a blank manual post modal with upload, platform/account selection, Title and Caption fields.
+- Feature ID / rule IDs: Facebook manual Pending post; `[RULE: facebook.manual-pending-create]`; `[RULE: ui.tiktok-post-page]`
+- Baseline / rollback point: Git commit `3932450acf8e1b925125570beeeed23c177f7c20`; unrelated pre-task `n8n/` changes remain untouched.
+- Changed files/directories: `public/js/schedule-post.js`, `public/js/tiktok-post.js`, `public/partials/tiktok-post.html`, `public/css/schedule.css`, `tests/tiktok-quick-upload.test.js`, `CODE_RULES.md` and this Logbook.
+- Added or changed: `Add Facebook post` now opens a blank manual modal; the modal supports click/drag media selection, manual Title/Caption, platform/account selection, Settings-based Facebook destination fallback and existing `/upload` plus `/schedules` persistence. The flow does not call AI caption generation or create Draft/Content Library records.
+- Removed: None.
+- Keep: Existing Facebook quick-upload Dropzone, TikTok quick-upload, AI caption workflow, Schedule editor, server routes, database schema, existing API contracts and other publishing flows.
+- Remove candidates and conditions: None.
+- Data, database, API/security/user impact: No server, database or API contract change; selected media uses the existing temporary upload path and existing schedule snapshot contract. No secrets or credentials were added.
+- Validation performed: `node --check public/js/schedule-post.js`; `node --check public/js/tiktok-post.js`; `node --check server.js`; targeted `node --test tests/tiktok-quick-upload.test.js tests/schedule-calendar.test.js` passed 21/21; `git diff --check`; full suite ran 189 tests with 188 passing and one pre-existing unrelated failure in `tests/tiktok-settings-modal.test.js` because its broad no-Chinese assertion matches existing localized strings. Browser served HTML contained the new button and modal, but the browser session exposed the asynchronously loaded `tiktok-post.js` handlers as undefined, so the click-through save flow was not claimed as verified.
+- Not verified / Needs confirmation: No real upload or Facebook/TikTok publish was triggered. The browser-side script execution/loading issue was not changed because it is outside this button-only request.
+- Rollback steps: Revert the resulting checkpoint commit or restore the listed files to Git commit `3932450acf8e1b925125570beeeed23c177f7c20`; do not touch unrelated `n8n/` changes. No persistent data rollback is required.
+- Related entries / follow-up: None.

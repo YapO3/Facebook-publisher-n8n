@@ -45,7 +45,7 @@ test('TikTok Pending quick upload stays on the direct Schedule path', () => {
   assert.match(schedulePage, /scheduleOptimisticItems/);
   assert.match(schedulePage, /addTikTokQuickPlaceholder/);
   assert.match(schedulePage, /title="Upload a TikTok video"[^>]*[^\n]*openTikTokQuickFilePicker\(\)/);
-  assert.match(schedulePage, /title="Upload a Facebook video"[^>]*[^\n]*openFacebookQuickFilePicker\(\)/);
+  assert.match(schedulePage, /title="Create a Facebook post manually"[^>]*[^\n]*openFacebookManualPostModal\(\)/);
   assert.match(tiktokPage, /platforms: \[platform\]/);
   assert.match(tiktokPage, /quickUploadPlatform: platform/);
   assert.match(tiktokPage, /mode: facebook \? 'group' : 'social'/);
@@ -60,6 +60,28 @@ test('TikTok Pending quick upload stays on the direct Schedule path', () => {
   assert.match(server, /Only TikTok or Facebook Pending quick-upload schedules can be edited here/);
   assert.match(server, /const maxAttempts = autoActor \? 1 : 2/);
   assert.match(server, /app\.get\('\/api\/ai-caption\/jobs\/:jobId'/);
+});
+
+test('Add Facebook post opens a blank manual modal without changing Facebook quick-upload', () => {
+  const schedulePage = read('public/js/schedule-post.js');
+  const tiktokPage = read('public/js/tiktok-post.js');
+  const partial = read('public/partials/tiktok-post.html');
+  const css = read('public/css/schedule.css');
+  assert.match(schedulePage, /openFacebookManualPostModal\(\)/);
+  assert.doesNotMatch(schedulePage, /title="Create a Facebook post manually"[^\n]*openFacebookQuickFilePicker\(\)/);
+  assert.match(tiktokPage, /function openFacebookManualPostModal\(\)/);
+  assert.match(tiktokPage, /function saveFacebookManualPost\(\)/);
+  assert.match(tiktokPage, /folder: 'tmp'/);
+  assert.match(tiktokPage, /manualPost: true/);
+  assert.match(tiktokPage, /fetch\('\/schedules'/);
+  assert.match(partial, /id="facebookManualPostModal"/);
+  assert.match(partial, /id="facebookManualPostDropzone"/);
+  assert.match(partial, /id="facebookManualPostPlatform"/);
+  assert.match(partial, /id="facebookManualPostAccount"/);
+  assert.match(partial, /id="facebookManualPostMessage"/);
+  assert.match(css, /\.facebook-manual-post-dropzone\{/);
+  assert.match(css, /\.facebook-manual-post-media__item/);
+  assert.match(tiktokPage, /function createFacebookQuickSchedule\(file, placeholder\)/);
 });
 
 test('TikTok Pending Dropzone keeps its drag-state text readable over cards', () => {

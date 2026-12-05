@@ -163,3 +163,40 @@
     <div class="tiktok-schedule-edit-footer"><button type="button" class="social-button secondary" onclick="closeTikTokScheduleEditor()">Cancel</button><button type="button" id="tiktokScheduleEditTime" class="social-button secondary" onclick="changeTikTokScheduleTimeFromDetail()">Change time</button><button type="button" id="tiktokScheduleEditPostNow" class="social-button primary" onclick="postTikTokScheduleNowFromDetail()">Post now</button><button type="button" id="tiktokScheduleEditSave" class="social-button primary" onclick="saveTikTokScheduleEditor()">Save changes</button></div>
   </div>
 </div>
+
+<div id="facebookManualPostModal" class="tiktok-schedule-edit-modal facebook-manual-post-modal" role="dialog" aria-modal="true" aria-labelledby="facebookManualPostTitle" hidden onclick="if(event.target===this)closeFacebookManualPostModal()">
+  <div class="tiktok-schedule-edit-box facebook-manual-post-box">
+    <div class="tiktok-schedule-edit-head">
+      <div><h2 id="facebookManualPostTitle">Add Facebook post</h2><p id="facebookManualPostMeta">Create a Pending post manually</p></div>
+      <button type="button" class="tiktok-schedule-edit-close" onclick="closeFacebookManualPostModal()" aria-label="Close">×</button>
+    </div>
+    <form id="facebookManualPostForm">
+      <div class="tiktok-schedule-edit-grid facebook-manual-post-grid">
+        <div class="facebook-manual-post-media-column">
+          <div id="facebookManualPostDropzone" class="facebook-manual-post-dropzone" role="button" tabindex="0" aria-label="Upload images or videos">
+            <span class="facebook-manual-post-dropzone__icon">＋</span>
+            <strong>Drop files here</strong>
+            <small>or click to upload images or videos</small>
+          </div>
+          <input id="facebookManualPostInput" class="facebook-manual-post-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/x-m4v,video/quicktime,video/webm,video/x-matroska,video/x-msvideo" multiple>
+          <div id="facebookManualPostMedia" class="facebook-manual-post-media" aria-live="polite"></div>
+        </div>
+        <div tabindex="0" aria-label="New Facebook post details">
+          <div class="tiktok-schedule-edit-details facebook-manual-post-details">
+            <div><span>Publishing platform</span><select id="facebookManualPostPlatform" aria-label="Publishing platform"><option value="facebook">Facebook</option><option value="tiktok">TikTok</option></select></div>
+            <div><span>Publishing account</span><select id="facebookManualPostAccount" aria-label="Publishing account"></select></div>
+            <div><span>Publish destination</span><b id="facebookManualPostDestination">Personal profile</b></div>
+          </div>
+          <label class="tiktok-schedule-edit-field" for="facebookManualPostName">Title<input id="facebookManualPostName" type="text" maxlength="100" required></label>
+          <label class="tiktok-schedule-edit-field" for="facebookManualPostMessage">Caption<textarea id="facebookManualPostMessage" data-auto-grow maxlength="2200" required placeholder="Write the caption manually..."></textarea></label>
+          <p id="facebookManualPostHelp" class="tiktok-schedule-edit-help">Caption is entered manually. No AI caption will be generated.</p>
+          <p id="facebookManualPostError" class="facebook-manual-post-error" role="alert" hidden></p>
+        </div>
+      </div>
+      <div class="tiktok-schedule-edit-footer">
+        <button type="button" class="social-button secondary" onclick="closeFacebookManualPostModal()">Cancel</button>
+        <button type="submit" id="facebookManualPostSave" class="social-button primary">Save post</button>
+      </div>
+    </form>
+  </div>
+</div>

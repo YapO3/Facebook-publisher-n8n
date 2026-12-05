@@ -1274,7 +1274,7 @@ function renderSchedules(){
   const pendingList = scheduleVisibleItems('pending', cols.pending);
   const runningList = scheduleVisibleItems('running', cols.running);
   const pendingAddButton = document.body?.dataset.pageLabel === 'TikTok Post'
-    ? '<span class="schedule-pending-add-actions"><button type="button" class="schedule-pending-add-btn" title="Upload a TikTok video" aria-label="Add TikTok post" onclick="event.stopPropagation();openTikTokQuickFilePicker()">' + icon('plus', 11) + ' Add TikTok post</button><button type="button" class="schedule-pending-add-btn" title="Upload a Facebook video" aria-label="Add Facebook post" onclick="event.stopPropagation();openFacebookQuickFilePicker()">' + icon('plus', 11) + ' Add Facebook post</button></span>'
+    ? '<span class="schedule-pending-add-actions"><button type="button" class="schedule-pending-add-btn" title="Upload a TikTok video" aria-label="Add TikTok post" onclick="event.stopPropagation();openTikTokQuickFilePicker()">' + icon('plus', 11) + ' Add TikTok post</button><button type="button" class="schedule-pending-add-btn" title="Create a Facebook post manually" aria-label="Add Facebook post" onclick="event.stopPropagation();openFacebookManualPostModal()">' + icon('plus', 11) + ' Add Facebook post</button></span>'
     : '<button type="button" class="schedule-pending-add-btn" onclick="event.stopPropagation();openScheduleSocialAdd()">' + icon('plus', 11) + ' Add Schedule</button>';
   const pendingPlatformFilter = tiktokPendingPlatformFilter();
   el.innerHTML = '<div class="schedule-board">' +

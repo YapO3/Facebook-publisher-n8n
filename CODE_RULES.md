@@ -2469,7 +2469,7 @@ Expose the existing Social Post Add Schedule flow from the right side of the Sch
 - Pending Expand/Collapse 的桌面布局切换必须使用容器移动动画；`prefers-reduced-motion: reduce` 时不得强制播放动画。Collapse 状态的 toggle 必须位于 Pending scroll body 外部并固定在 Pending container 底部，card 滚动时仍保持可见；Expanded 状态取消 Pending 内部滚动，footer 随全部 cards 的自然高度排列在末尾。
 - 960px 及以下按单列堆叠主区域；Running/Finished cards 在窄屏按通用响应式规则降为两列或一列。Failed 和 Stopped 保持 full-width recovery 区域及原有 card 布局。
 - Failed 和 Stopped 不属于这次布局调整；窄屏仍按单列显示。
-- TikTok Pending provides explicit `Add TikTok post` and `Add Facebook post` buttons. Both open hidden quick-upload file inputs directly, without opening a modal or exposing the Social `Add Schedule` entry point. TikTok uses the existing automatic Actor recognition quick-upload flow; Facebook uses the same upload/caption bridge but creates an existing Facebook Group schedule; Content Library keeps its separate manual Actor/generation flow.
+- TikTok Pending provides explicit `Add TikTok post` and `Add Facebook post` buttons. `Add TikTok post` keeps the hidden quick-upload file input and automatic Actor recognition flow. `Add Facebook post` opens the dedicated manual Pending-post modal; the existing Facebook drag-and-drop quick-upload target keeps its automatic upload/caption bridge. Neither button exposes the Social `Add Schedule` entry point; Content Library keeps its separate manual Actor/generation flow.
 - TikTok Pending also provides an independent Dropzone. One accepted video is uploaded to `uploads/video/`, sent through `/api/ai-caption/jobs` with `autoActor:true` and polled to completion, then turned directly into a Publisher-originated Pending Schedule at the current TikTok fixed time. This path must not create Content Library Draft or `AiSocialContent` rows.
 - Quick-upload Pending cards expose Edit only for Title and Caption; the editor must remain unavailable after the schedule enters Running or when the schedule is Draft-backed.
 - TikTok Pending keeps the normal empty/card state visible by default; the Dropzone is hidden until a file drag enters the full Pending body, then the Dropzone and normal empty-state text are mutually exclusive.
@@ -2510,7 +2510,7 @@ Expose the existing Social Post Add Schedule flow from the right side of the Sch
 - Verify Pending's Add TikTok post and Add Facebook post buttons sit on a separate line below its heading, and its right-side width is compact around the single-card column.
 - Verify the Pending TikTok/Facebook filter labels and item count fit on one heading row at the compact desktop width; checkbox selection behavior remains unchanged.
 - Verify the Pending platform checkboxes default to TikTok and Facebook selected, and deselecting either platform removes that platform from all five status sections without changing other Schedule pages.
-- Verify TikTok Pending shows separate TikTok and Facebook upload buttons; each opens the computer file picker directly and neither opens the AI Social modal or creates a Draft before upload processing.
+- Verify TikTok Pending shows separate TikTok and Facebook entry buttons; TikTok opens the computer file picker directly, while Facebook opens the blank manual Pending-post modal. The Facebook quick-upload drop target remains automatic, and the manual modal does not open the AI Social modal or create a Draft.
 - Verify the TikTok Pending Dropzone accepts multiple videos in one drop, creates an immediate Pending card for each file, processes each upload/caption/schedule flow independently in the background, and leaves Content Library/Draft counts unchanged.
 - Verify quick-upload Edit updates only the Pending Schedule snapshot title/message and is rejected for Running or Draft-backed schedules.
 - Do not trigger a real TikTok post during UI verification.
@@ -2651,6 +2651,39 @@ Dropzone layout verification must include Facebook, TikTok and combined targets 
 
 - Verify upload, caption request and schedule payload are Facebook-specific while TikTok payload remains unchanged.
 - Verify selected Groups publish through the existing Group path and empty selection publishes to personal profile in test mode or controlled execution.
+
+## [RULE: facebook.manual-pending-create]
+
+### 对应代码
+
+- File: `public/js/schedule-post.js`, `public/js/tiktok-post.js`, `public/partials/tiktok-post.html`, `public/css/schedule.css`
+- Function: `openFacebookManualPostModal`, `saveFacebookManualPost`, `mountFacebookManualPostModal`
+- Route: existing `POST /upload`, existing `POST /schedules`
+- Model: existing `schedules.snapshot`; no new table or migration
+
+### 功能用途
+
+让 Pending 区的 `Add Facebook post` 按钮打开一个空白 modal，由用户手动上传 media、选择 platform/account、填写 Title 和 Caption，并建立一个现有 Publisher-originated Pending Schedule。
+
+### 必须保留
+
+- 只改变 `Add Facebook post` 按钮入口；现有 Facebook quick-upload Dropzone、TikTok quick-upload、AI caption workflow、Schedule editor 和其他页面保持不变。
+- Modal 支持点击上传或拖拽上传图片/视频，沿用现有 `/upload` validation 和 uploads 边界；最多保留 10 个已选择 media。
+- Caption 由用户手动输入；此流程不得调用 `/api/ai-caption`、创建 Draft、Content Library 或 `AiSocialContent` 记录。
+- Platform 选择只决定最终 Schedule 的发布模式；Facebook 使用 Settings 当前账号及其已选 Groups，没有 Groups 时保留 Personal profile fallback；TikTok 使用已配置的 TikTok Profile Window。
+- Schedule 使用当前 calendar selected day 和现有 platform fixed time，并复用 `POST /schedules` 的既有 snapshot contract。
+- Title、Caption、media 和 account 缺失时必须在 modal 内显示明确错误，不得创建 Schedule；保存期间不得重复提交。
+
+### 修改限制
+
+- 不修改 `server.js`、数据库 schema、现有 API contract、quick-upload handler 或其他发布流程。
+- 不顺便修复与本功能无关的 bug，不做无关重构或视觉调整。
+
+### 修改后检查
+
+- Verify `Add Facebook post` opens an empty manual modal while the Facebook Dropzone still uses the existing automatic flow.
+- Verify click upload, drag-and-drop, manual Title/Caption, platform/account selection and one Pending Schedule creation.
+- Verify no AI caption request and no Draft/Content Library record are created by the manual button.
 
 ## [RULE: tiktok.pending-detail]
 

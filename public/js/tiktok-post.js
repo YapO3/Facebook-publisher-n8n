@@ -660,6 +660,7 @@ function mountTikTokAiSocialModal() {
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && document.body?.dataset.page === 'schedule') closeLibraryModal('socialCopyModal');
       if (event.key === 'Escape' && document.body?.dataset.page === 'schedule') closeTikTokScheduleEditor();
+      if (event.key === 'Escape' && document.body?.dataset.page === 'schedule') closeFacebookManualPostModal();
     });
   }
 }
@@ -668,6 +669,256 @@ function openTikTokAiPostModal() {
   if (typeof resetLibraryForm !== 'function' || typeof openLibraryModal !== 'function') return showToast(tiktokPostText('aiUnavailable'), 'err');
   resetLibraryForm('#socialCopyForm', 'socialImages');
   openLibraryModal('socialCopyModal');
+}
+
+// [RULE: facebook.manual-pending-create]
+const facebookManualPostState = window.__facebookManualPostState || (window.__facebookManualPostState = { media: [], mounted: false, busy: false });
+if (!Array.isArray(facebookManualPostState.media)) facebookManualPostState.media = [];
+const facebookManualPostMediaExtension = /\.(png|jpe?g|webp|gif|mp4|m4v|mov|webm|mkv|avi)$/i;
+const facebookManualPostVideoExtension = /\.(mp4|m4v|mov|webm|mkv|avi)$/i;
+
+function facebookManualPostSetError(message) {
+  const target = document.querySelector('#facebookManualPostError');
+  if (!target) return;
+  target.textContent = String(message || '');
+  target.hidden = !message;
+}
+
+function facebookManualPostResetMedia() {
+  facebookManualPostState.media.forEach(item => { if (item.url) URL.revokeObjectURL(item.url); });
+  facebookManualPostState.media = [];
+  const input = document.querySelector('#facebookManualPostInput');
+  if (input) input.value = '';
+  facebookManualPostRenderMedia();
+}
+
+function facebookManualPostRenderMedia() {
+  const target = document.querySelector('#facebookManualPostMedia');
+  if (!target) return;
+  target.replaceChildren();
+  if (!facebookManualPostState.media.length) {
+    const empty = document.createElement('span');
+    empty.className = 'facebook-manual-post-media__empty';
+    empty.textContent = 'No media selected';
+    target.appendChild(empty);
+    return;
+  }
+  facebookManualPostState.media.forEach((item, index) => {
+    const card = document.createElement('div');
+    card.className = 'facebook-manual-post-media__item';
+    const media = document.createElement(facebookManualPostVideoExtension.test(item.file.name) ? 'video' : 'img');
+    media.src = item.url;
+    media.alt = item.file.name;
+    if (media.tagName === 'VIDEO') {
+      media.controls = true;
+      media.preload = 'metadata';
+    }
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'facebook-manual-post-media__remove';
+    remove.setAttribute('aria-label', `Remove ${item.file.name}`);
+    remove.textContent = '×';
+    remove.addEventListener('click', () => {
+      const [removed] = facebookManualPostState.media.splice(index, 1);
+      if (removed?.url) URL.revokeObjectURL(removed.url);
+      facebookManualPostRenderMedia();
+    });
+    const label = document.createElement('small');
+    label.textContent = item.file.name;
+    card.append(media, remove, label);
+    target.appendChild(card);
+  });
+}
+
+function facebookManualPostAcceptFiles(files) {
+  const selected = Array.from(files || []);
+  const invalid = selected.find(file => !facebookManualPostMediaExtension.test(file.name));
+  if (invalid) return facebookManualPostSetError(`Unsupported media file: ${invalid.name}`);
+  if (!selected.length) return;
+  if (facebookManualPostState.media.length + selected.length > 10) {
+    return facebookManualPostSetError('Select up to 10 media files');
+  }
+  selected.forEach(file => facebookManualPostState.media.push({ file, url: URL.createObjectURL(file) }));
+  facebookManualPostSetError('');
+  facebookManualPostRenderMedia();
+}
+
+function facebookManualPostSettingsGroups(settings, accountId) {
+  if (String(settings?.facebookAccountId || '') !== String(accountId || '')) return [];
+  const selectedIds = new Set((Array.isArray(settings?.facebookGroupIds) ? settings.facebookGroupIds : []).map(String));
+  return (Array.isArray(settings?.facebookGroups) ? settings.facebookGroups : []).filter(group => selectedIds.has(String(group.id)));
+}
+
+function facebookManualPostSyncDestination() {
+  const platform = document.querySelector('#facebookManualPostPlatform')?.value === 'tiktok' ? 'tiktok' : 'facebook';
+  const accountId = String(document.querySelector('#facebookManualPostAccount')?.value || '');
+  const destination = document.querySelector('#facebookManualPostDestination');
+  if (!destination) return;
+  if (platform === 'tiktok') {
+    destination.textContent = 'TikTok Profile Window';
+    return;
+  }
+  const groups = facebookManualPostSettingsGroups(window.tiktokPostSettings, accountId);
+  destination.textContent = groups.length > 1 ? `${groups.length} groups` : (groups[0]?.name || 'Personal profile');
+}
+
+function facebookManualPostRenderAccounts(selectedValue = '') {
+  const select = document.querySelector('#facebookManualPostAccount');
+  const platform = document.querySelector('#facebookManualPostPlatform')?.value === 'tiktok' ? 'tiktok' : 'facebook';
+  if (!select) return;
+  const settings = tiktokPostSettingsValue();
+  const source = platform === 'facebook'
+    ? (Array.isArray(settings.facebookAccounts) ? settings.facebookAccounts : [])
+    : tiktokScheduleTargetState.socialWindows.filter(item => item.platform === 'tiktok' && item.enabled && item.valid);
+  select.replaceChildren();
+  source.forEach(item => {
+    const option = document.createElement('option');
+    option.value = platform === 'facebook' ? String(item.id || '') : String(item.key || '');
+    option.textContent = platform === 'facebook'
+      ? String(item.name || item.fbName || item.email || item.id || '')
+      : String(item.label || item.key || 'TikTok Profile Window');
+    if (option.value) select.appendChild(option);
+  });
+  if (!select.options.length) {
+    const option = document.createElement('option');
+    option.value = '';
+    option.textContent = platform === 'facebook' ? tiktokPostText('noFacebookAccount') : tiktokPostText('noTikTokWindow');
+    select.appendChild(option);
+  }
+  const preferred = String(selectedValue || (platform === 'facebook' ? settings.facebookAccountId || settings.facebookAccount?.id || '' : 'tiktok-chrome'));
+  if ([...select.options].some(option => option.value === preferred)) select.value = preferred;
+  else if (select.options.length) select.selectedIndex = 0;
+  select.disabled = source.length === 0;
+  facebookManualPostSyncDestination();
+}
+
+async function openFacebookManualPostModal() {
+  const modal = document.querySelector('#facebookManualPostModal');
+  const form = document.querySelector('#facebookManualPostForm');
+  if (!modal || !form) return;
+  try {
+    if (!window.tiktokPostSettings) await loadTikTokPostSettings();
+    await loadTikTokScheduleTargetOptions();
+  } catch (error) {
+    return showToast(error.message || 'Facebook settings are unavailable', 'error');
+  }
+  form.reset();
+  facebookManualPostResetMedia();
+  facebookManualPostSetError('');
+  const platform = document.querySelector('#facebookManualPostPlatform');
+  if (platform) platform.value = 'facebook';
+  facebookManualPostRenderAccounts();
+  modal.hidden = false;
+  document.querySelector('#facebookManualPostName')?.focus();
+}
+
+function closeFacebookManualPostModal() {
+  const modal = document.querySelector('#facebookManualPostModal');
+  if (facebookManualPostState.busy) return;
+  facebookManualPostResetMedia();
+  document.querySelector('#facebookManualPostForm')?.reset();
+  facebookManualPostSetError('');
+  if (modal) modal.hidden = true;
+}
+
+async function saveFacebookManualPost() {
+  if (facebookManualPostState.busy) return;
+  const platform = document.querySelector('#facebookManualPostPlatform')?.value === 'tiktok' ? 'tiktok' : 'facebook';
+  const accountId = String(document.querySelector('#facebookManualPostAccount')?.value || '').trim();
+  const name = String(document.querySelector('#facebookManualPostName')?.value || '').trim();
+  const message = String(document.querySelector('#facebookManualPostMessage')?.value || '').trim();
+  const settings = tiktokPostSettingsValue();
+  const media = facebookManualPostState.media.map(item => item.file);
+  if (!media.length) return facebookManualPostSetError('Select at least one image or video');
+  if (!name || name.length > 100) return facebookManualPostSetError('Title is required and must be 100 characters or fewer');
+  if (!message || message.length > 2200) return facebookManualPostSetError('Caption is required and must be 2200 characters or fewer');
+  if (!accountId) return facebookManualPostSetError('Select a publishing account');
+  if (platform === 'tiktok' && media.some(file => !facebookManualPostVideoExtension.test(file.name))) {
+    return facebookManualPostSetError('TikTok manual posts require video media');
+  }
+  const button = document.querySelector('#facebookManualPostSave');
+  facebookManualPostState.busy = true;
+  button?.classList.add('is-saving');
+  if (button) button.disabled = true;
+  facebookManualPostSetError('');
+  try {
+    const uploaded = [];
+    for (let index = 0; index < media.length; index += 1) {
+      const file = media[index];
+      const response = await fetch('/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: file.name, dataBase64: await tiktokQuickFileBase64(file), folder: 'tmp', idempotencyKey: `manual-post-${Date.now()}-${index}` }),
+      });
+      const result = await tiktokQuickJson(response, 'Media upload failed');
+      uploaded.push(result.savedAs);
+    }
+    const targetDate = tiktokQuickScheduleTargetDate();
+    const schedulePlan = tiktokQuickSchedulePlan(platform === 'facebook' ? settings.facebookScheduleTime : settings.time, targetDate);
+    const account = platform === 'facebook'
+      ? (settings.facebookAccounts || []).find(item => String(item.id) === accountId) || null
+      : null;
+    const groups = platform === 'facebook' ? facebookManualPostSettingsGroups(settings, accountId) : [];
+    const snapshot = {
+      id: null,
+      name,
+      account,
+      message,
+      messageHtml: '',
+      images: uploaded,
+      groups,
+      mode: platform === 'facebook' ? 'group' : 'social',
+      extra: { manualPost: true, manualPostPlatform: platform },
+      ...(platform === 'tiktok' ? { platforms: ['tiktok'], accountBindings: { tiktok: accountId } } : {}),
+    };
+    const response = await fetch('/schedules', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ runAt: schedulePlan.runAt, waitSec: 60, snapshot }),
+    });
+    await tiktokQuickJson(response, 'Schedule creation failed');
+    facebookManualPostState.busy = false;
+    closeFacebookManualPostModal();
+    if (typeof loadSchedules === 'function') await loadSchedules();
+    showToast('Post added to Pending', 'ok');
+  } catch (error) {
+    facebookManualPostSetError(error.message || 'Unable to create the Pending post');
+  } finally {
+    facebookManualPostState.busy = false;
+    button?.classList.remove('is-saving');
+    if (button) button.disabled = false;
+  }
+}
+
+function mountFacebookManualPostModal() {
+  const form = document.querySelector('#facebookManualPostForm');
+  const dropzone = document.querySelector('#facebookManualPostDropzone');
+  const input = document.querySelector('#facebookManualPostInput');
+  const platform = document.querySelector('#facebookManualPostPlatform');
+  const account = document.querySelector('#facebookManualPostAccount');
+  if (!form || !dropzone || !input || !platform || !account || form.dataset.facebookManualBound === 'true') return;
+  facebookManualPostState.mounted = true;
+  form.dataset.facebookManualBound = 'true';
+  form.addEventListener('submit', event => { event.preventDefault(); void saveFacebookManualPost(); });
+  platform.addEventListener('change', async () => {
+    if (platform.value === 'tiktok') await loadTikTokScheduleTargetOptions();
+    facebookManualPostRenderAccounts();
+  });
+  account.addEventListener('change', facebookManualPostSyncDestination);
+  input.addEventListener('change', () => { facebookManualPostAcceptFiles(input.files); input.value = ''; });
+  dropzone.addEventListener('click', () => input.click());
+  dropzone.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); input.click(); }
+  });
+  ['dragenter', 'dragover'].forEach(type => dropzone.addEventListener(type, event => {
+    event.preventDefault();
+    dropzone.classList.add('is-dragging');
+  }));
+  ['dragleave', 'drop'].forEach(type => dropzone.addEventListener(type, event => {
+    event.preventDefault();
+    dropzone.classList.remove('is-dragging');
+  }));
+  dropzone.addEventListener('drop', event => facebookManualPostAcceptFiles(event.dataTransfer?.files));
 }
 
 // [RULE: tiktok.quick-upload]
@@ -1550,6 +1801,7 @@ function mountTikTokPost() {
     if (typeof mountAccountSetup === 'function') mountAccountSetup();
   }
   else mountTikTokAiSocialModal();
+  if (!isSettingsPage) mountFacebookManualPostModal();
   const actorButton = document.querySelector('#saveCaptionActorButton');
   if (actorButton && actorButton.dataset.tiktokBound !== 'true') {
     actorButton.addEventListener('click', () => saveCaptionActor());
@@ -1598,6 +1850,10 @@ window.testTikTokCaptionGeneration = testTikTokCaptionGeneration;
 window.tiktokPostText = tiktokPostText;
 window.selectTikTokSettingsPlatform = selectTikTokSettingsPlatform;
 window.openTikTokAiPostModal = openTikTokAiPostModal;
+window.openFacebookManualPostModal = openFacebookManualPostModal;
+window.closeFacebookManualPostModal = closeFacebookManualPostModal;
+window.saveFacebookManualPost = saveFacebookManualPost;
+window.mountFacebookManualPostModal = mountFacebookManualPostModal;
 window.openTikTokQuickFilePicker = openTikTokQuickFilePicker;
 window.openFacebookQuickFilePicker = openFacebookQuickFilePicker;
 window.mountTikTokQuickDropzone = mountTikTokQuickDropzone;
