@@ -208,6 +208,8 @@ test('Schedule Post places Pending beside the calendar and keeps the queue secti
   assert.match(scheduleCss, /\.schedule-post-layout\.is-pending-expanded\s*\{[^}]*grid-template-rows:\s*auto auto auto/s);
   assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--pending\s*\{[^}]*grid-column:\s*1 \/ -1[^}]*grid-row:\s*2/s);
   assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--pending \.schedule-column__body\s*\{[^}]*grid-template-columns:\s*repeat\(6,\s*minmax\(0,\s*1fr\)\)/s);
+  assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--pending \.schedule-column__body\s*\{[^}]*align-self:\s*start;[^}]*height:\s*max-content;[^}]*grid-auto-rows:\s*max-content;/s);
+  assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--pending \.schedule-section-toggle\s*\{[^}]*align-self:\s*start;[^}]*margin-top:\s*0/s);
   assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--running\s*\{[^}]*grid-column:\s*1[^}]*grid-row:\s*3/s);
   assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--done\s*\{[^}]*grid-column:\s*2 \/ span 2[^}]*grid-row:\s*3/s);
   assert.match(scheduleCss, /@media \(max-width: 960px\)[\s\S]*\.is-pending-expanded \.schedule-column--pending \.schedule-column__body\s*\{[^}]*grid-template-columns:\s*repeat\(2/s);

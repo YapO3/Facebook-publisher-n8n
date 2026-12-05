@@ -9198,3 +9198,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: A separate narrow 960px/560px browser viewport and a visual mid-transition capture were not performed; responsive CSS assertions and the browser's computed desktop geometry were checked. No real publish/upload action was triggered.
 - Rollback steps: Restore the listed files to Git commit `3708585d164978939f8f0ff21567f4ca4b8f36ce`; do not touch unrelated `n8n/` changes.
 - Related entries / follow-up: `LB-20261205-002`, `LB-20261205-003`, `LB-20261205-005`.
+
+## LB-20261205-007 — Keep expanded Pending toggle after the last card
+
+- Date/time: 2026-12-05 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: Move the Pending Expand/Collapse control into the expanded content flow so it stays directly after the last Pending card instead of appearing as a footer at the bottom of the full Pending area.
+- Feature ID / rule IDs: Schedule Post Pending board; `[RULE: schedule.card-density]`; `[RULE: ui.tiktok-post-page]`
+- Baseline / rollback point: Git commit `adda3ae8ca34468a7bd45aec70ce4af37773ac08`; unrelated pre-task `n8n/` changes remain untouched.
+- Changed files/directories: `public/css/schedule.css`, `tests/schedule-calendar.test.js`, `CODE_RULES.md` and this Logbook.
+- Added or changed: Expanded Pending body and toggle now use content-sized grid rows and start alignment so the toggle follows the last card's natural bottom edge; Collapse retains the existing Calendar-height scroll body.
+- Removed: None.
+- Keep: Calendar/Pending layout movement, six-card expanded grid, one-column collapsed scroll, filters, Add buttons, card actions, animation, reduced-motion behavior and all APIs.
+- Remove candidates and conditions: None.
+- Data, database, API/security/user impact: No database, API, authentication, publishing or user-data changes expected; visual layout only.
+- Validation performed: `node --check public/js/schedule-post.js`; `node --test tests/schedule-calendar.test.js` passed 8/8; `git diff --check`; browser read-back confirmed expanded Pending uses six columns, `overflow:visible`, and the toggle starts 8px after the last card; collapse restored one `244px` column with `overflow:auto`, `clientHeight=654` and `scrollHeight=1176`.
+- Not verified / Needs confirmation: Full project suite completed with one pre-existing unrelated failure in `tests/tiktok-settings-modal.test.js` because its broad no-Chinese assertion matches existing localized strings; 960px/560px viewport checks were not run; no real publish/upload action was triggered.
+- Rollback steps: Restore the listed files to Git commit `adda3ae8ca34468a7bd45aec70ce4af37773ac08`; do not touch unrelated `n8n/` changes.
+- Related entries / follow-up: `LB-20261205-006`.
