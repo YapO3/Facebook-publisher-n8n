@@ -5034,14 +5034,14 @@ Manage the production TikTok Tags page as a simple one-to-many hierarchy while k
 - `CaptionTagTree.tag_id` is unique, so each tag record has at most one `parent_id`; duplicate `CaptionTag` values are allowed as separate tag records and can therefore appear as separate bubbles. Each parent may have many children.
 - Visible sibling order is alphabetical by tag name, using natural numeric comparison; `sort_order` is still normalized and persisted for compatibility. Dragging to the target's left side makes the dragged tag a sibling; dragging to the right side makes it a child.
 - Prevent self-parenting and cycles. Moving or deleting a tag must not delete unrelated tags; deleting a parent reparents its direct children to the deleted tag's parent.
-- More menu and right-click actions must support inline editing and deleting a bubble with confirmation. The delete modal may suppress later confirmations for the current page session when its checkbox is selected; a refresh resets that choice. New tags are added through the main Add tag control and can then be dragged into a child position; no Add child menu action is required. Collapse/expand state is UI state only.
+- More menu and right-click actions must support `Move to`, inline editing and deleting a bubble. `Move to` opens a modal with case-insensitive keyword search, excludes the source bubble and its descendants, and lets the user choose `sibling` or `child` before saving through the existing tree API. The delete modal may suppress later confirmations for the current page session when its checkbox is selected; a refresh resets that choice. New tags are added through the main Add tag control and can then be dragged into a child position; no Add child menu action is required. Collapse/expand state is UI state only.
 - The Tags page must render one bubble per row and show `sibling`/`child` during drag-over. Keep the existing bubble colors, shape and light page background.
 - Caption generation continues to receive the approved `CaptionTag` dictionary. When a generated child tag is selected, the server uses the one-parent tree to include every available ancestor from root to child in the final `tags` response and caption tag block.
 
 ### Validation
 
 - Initialize `CaptionTagTree`, read and save ordered nodes, reject duplicate IDs, missing tags, self-parenting and cycles.
-- Verify add, edit, delete, collapse/expand, right-click/More menu, sibling drag and child drag in the browser; verify the delete-confirmation checkbox suppresses later modals for the current page session and resets after refresh.
+- Verify add, edit, delete, collapse/expand, right-click/More menu, Move to search/modal save, sibling drag and child drag in the browser; verify Move to excludes self/descendant targets and the delete-confirmation checkbox suppresses later modals for the current page session and resets after refresh.
 - Verify a tag cannot acquire a second parent and that deleting a parent preserves and reparents its children.
 - Verify generated caption output for a deep child includes all ancestors in root-to-child order, deduplicates overlapping selections and keeps the fixed bottom hashtags unchanged.
 

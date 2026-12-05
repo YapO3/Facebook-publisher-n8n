@@ -5,6 +5,7 @@
   const escape = value => typeof clEscape === 'function' ? clEscape(value) : String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const idOf = value => Number(value);
   let skipTreeDeleteConfirm = false;
+  let moveModalReturnFocus = null;
   const nodeById = id => captionTagTree.find(node => idOf(node.id) === idOf(id)) || null;
   const tagById = id => captionTags.find(tag => idOf(tag.id) === idOf(id)) || null;
   const compareTagNames = (left, right) => String(tagById(left.id)?.tag || '').localeCompare(String(tagById(right.id)?.tag || ''), undefined, { numeric: true, sensitivity: 'base' }) || left.id - right.id;
@@ -13,13 +14,24 @@
   const isDescendant = (candidateId, ancestorId) => { let current = nodeById(candidateId); while (current?.parentId !== null && current) { if (idOf(current.parentId) === idOf(ancestorId)) return true; current = nodeById(current.parentId); } return false; };
   const renumber = parentId => childrenOf(parentId).forEach((node, index) => { node.order = index; });
   const normalizeOrders = () => [...new Set(captionTagTree.map(node => node.parentId))].forEach(renumber);
-  const queryValue = () => ($('#captionTagValue')?.value || '').trim().replace(/^#+/, '').toLowerCase();
+  const normalizeTagQuery = value => String(value || '').trim().replace(/^#+/, '').toLowerCase();
+  const queryValue = () => normalizeTagQuery($('#captionTagValue')?.value || '');
   const visibleIds = () => {
     const query = queryValue();
     if (!query) return new Set(captionTagTree.map(node => idOf(node.id)));
     const visible = new Set();
     captionTagTree.forEach(node => { if (!String(tagById(node.id)?.tag || '').toLowerCase().includes(query)) return; visible.add(idOf(node.id)); let parent = nodeById(node.parentId); while (parent) { visible.add(idOf(parent.id)); parent = nodeById(parent.parentId); } });
     return visible;
+  };
+  const moveTargetTags = (sourceId, query = '') => {
+    const normalizedQuery = normalizeTagQuery(query);
+    return captionTags
+      .filter(tag => {
+        const tagId = idOf(tag.id);
+        if (!nodeById(tagId) || tagId === idOf(sourceId) || isDescendant(tagId, sourceId)) return false;
+        return !normalizedQuery || normalizeTagQuery(tag.tag).includes(normalizedQuery);
+      })
+      .sort((left, right) => String(left.tag || '').localeCompare(String(right.tag || ''), undefined, { numeric: true, sensitivity: 'base' }) || idOf(left.id) - idOf(right.id));
   };
 
   function treeMarkup(node, visible) {
@@ -43,16 +55,49 @@
   }
 
   async function moveTreeNode(sourceId, targetId, side) {
-    const source = nodeById(sourceId); const target = nodeById(targetId); if (!source || !target || source.id === target.id || isDescendant(target.id, source.id)) return;
+    const source = nodeById(sourceId); const target = nodeById(targetId); if (!source || !target || source.id === target.id || isDescendant(target.id, source.id)) return false;
     const oldParent = source.parentId; const targetParent = side === 'child' ? target.id : target.parentId;
     captionTagTree.splice(captionTagTree.indexOf(source), 1); source.parentId = targetParent; captionTagTree.push(source);
     const siblings = childrenOf(targetParent); const targetIndex = side === 'child' ? siblings.length : siblings.findIndex(node => idOf(node.id) === idOf(target.id));
     siblings.splice(Math.max(0, targetIndex), 0, source); siblings.forEach((node, index) => { node.order = index; }); renumber(oldParent); renderCaptionTags();
-    try { await saveTree(); showToast('Tag tree updated', 'ok'); } catch (error) { await loadCaptionTags(); showToast(error.message || 'Unable to save tag tree', 'error'); }
+    try { await saveTree(); showToast('Tag tree updated', 'ok'); return true; } catch (error) { await loadCaptionTags(); showToast(error.message || 'Unable to save tag tree', 'error'); return false; }
   }
 
   function closeTreeMenu() { const menu = $('#captionTagTreeMenu'); if (menu) menu.hidden = true; }
   function openTreeMenu(id, x, y) { ensureTreeControls(); const menu = $('#captionTagTreeMenu'); menu.dataset.tagId = String(id); menu.style.left = Math.min(x, window.innerWidth - 205) + 'px'; menu.style.top = Math.min(y, window.innerHeight - 150) + 'px'; menu.hidden = false; }
+  function closeMoveModal() {
+    const modal = $('#captionTagMoveModal');
+    if (!modal) return;
+    modal.classList.add('is-hidden');
+    modal.dataset.sourceId = '';
+    modal.dataset.targetId = '';
+    if (moveModalReturnFocus?.isConnected) moveModalReturnFocus.focus();
+    moveModalReturnFocus = null;
+  }
+  function renderMoveTargets(query = '') {
+    const modal = $('#captionTagMoveModal'); const list = $('#captionTagMoveResults'); if (!modal || !list) return;
+    const sourceId = idOf(modal.dataset.sourceId); const selectedId = idOf(modal.dataset.targetId); const matches = moveTargetTags(sourceId, query);
+    list.innerHTML = matches.length ? matches.map(tag => '<button type="button" class="cl-tag-tree-move-result' + (idOf(tag.id) === selectedId ? ' is-selected' : '') + '" data-caption-tree-move-target="' + idOf(tag.id) + '" aria-pressed="' + String(idOf(tag.id) === selectedId) + '"><span>' + escape(tag.tag) + '</span><small>' + (nodeById(tag.id)?.parentId === null ? 'Root tag' : 'Nested tag') + '</small></button>').join('') : '<p class="cl-tag-tree-move-empty">No matching tags.</p>';
+  }
+  function updateMoveRelationButtons() {
+    const modal = $('#captionTagMoveModal'); const relation = modal?.dataset.relation || 'sibling';
+    $$('[data-caption-tree-relation]', modal).forEach(button => { const selected = button.dataset.captionTreeRelation === relation; button.classList.toggle('is-selected', selected); button.setAttribute('aria-pressed', String(selected)); });
+  }
+  function openMoveModal(id) {
+    ensureTreeControls();
+    const modal = $('#captionTagMoveModal'); const tag = tagById(id); if (!modal || !tag) return;
+    moveModalReturnFocus = document.querySelector('[data-caption-tag-id="' + id + '"] .cl-tag-tree-more');
+    modal.dataset.sourceId = String(id); modal.dataset.targetId = ''; modal.dataset.relation = 'sibling';
+    const input = $('#captionTagMoveSearch'); if (input) input.value = '';
+    const sourceLabel = $('#captionTagMoveSource'); if (sourceLabel) sourceLabel.textContent = tag.tag;
+    updateMoveRelationButtons(); renderMoveTargets(''); modal.classList.remove('is-hidden'); input?.focus();
+  }
+  async function saveMoveModal() {
+    const modal = $('#captionTagMoveModal'); if (!modal) return;
+    const sourceId = idOf(modal.dataset.sourceId); const targetId = idOf(modal.dataset.targetId); const relation = modal.dataset.relation || 'sibling';
+    if (!sourceId || !targetId) return showToast('Select a target tag first', 'error');
+    const saved = await moveTreeNode(sourceId, targetId, relation); if (saved) closeMoveModal();
+  }
   function startInlineEdit(id) {
     const bubble = document.querySelector('[data-caption-tag-id="' + id + '"]'); const text = bubble?.querySelector('.cl-tag-bubble__text'); const tag = tagById(id); if (!bubble || !text || !tag || bubble.querySelector('.cl-tag-tree-inline-input')) return;
     const input = document.createElement('input'); input.type = 'text'; input.className = 'cl-tag-tree-inline-input'; input.maxLength = 100; input.value = tag.tag; input.setAttribute('aria-label', 'Edit ' + tag.tag); text.replaceWith(input); input.focus(); input.select();
@@ -86,11 +131,15 @@
   function toggleTreeCollapse() { setTreeCollapse(captionTagTree.some(node => hasChildren(node.id) && !node.collapsed)); }
 
   function ensureTreeControls() {
-    if (!$('#captionTagTreeMenu')) document.body.insertAdjacentHTML('beforeend', '<div id="captionTagTreeMenu" class="cl-tag-tree-menu" role="menu" hidden><button type="button" data-caption-tree-action="edit">Edit bubble</button><button type="button" data-caption-tree-action="delete">Delete bubble</button></div>');
+    if (!$('#captionTagTreeMenu')) document.body.insertAdjacentHTML('beforeend', '<div id="captionTagTreeMenu" class="cl-tag-tree-menu" role="menu" hidden><button type="button" data-caption-tree-action="move">Move to</button><button type="button" data-caption-tree-action="edit">Edit bubble</button><button type="button" data-caption-tree-action="delete">Delete bubble</button></div>');
     if (!$('#captionTagTreeDeleteModal')) document.body.insertAdjacentHTML('beforeend', '<div id="captionTagTreeDeleteModal" class="cl-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="captionTagTreeDeleteTitle"><div class="cl-modal"><div class="cl-modal-header"><div><h2 id="captionTagTreeDeleteTitle">Delete tag bubble</h2><p id="captionTagTreeDeleteMessage"></p></div><button type="button" class="cl-modal-close" data-caption-tree-close-delete aria-label="Close">×</button></div><label class="cl-tag-tree-delete-skip"><input type="checkbox" id="captionTagTreeDeleteSkip"><span>Do not show this delete confirmation again</span></label><div class="cl-modal-footer"><button type="button" class="cl-button cl-button-ghost" data-caption-tree-close-delete>Cancel</button><button type="button" class="cl-button cl-button-danger" data-caption-tree-confirm-delete>Delete</button></div></div></div>');
+    if (!$('#captionTagMoveModal')) document.body.insertAdjacentHTML('beforeend', '<div id="captionTagMoveModal" class="cl-modal-backdrop cl-tag-tree-move-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="captionTagMoveTitle"><div class="cl-modal cl-tag-tree-move-modal"><div class="cl-modal-header"><div><h2 id="captionTagMoveTitle">Move tag bubble</h2><p>Move <strong id="captionTagMoveSource"></strong> to another tag.</p></div><button type="button" class="cl-modal-close" data-caption-tree-close-move aria-label="Close">×</button></div><label class="cl-tag-tree-move-search">Tag<input type="search" id="captionTagMoveSearch" class="cl-input" autocomplete="off" placeholder="Search tags" aria-controls="captionTagMoveResults"><span class="cl-tag-tree-move-results" id="captionTagMoveResults" role="listbox" aria-label="Matching tags"></span></label><fieldset class="cl-tag-tree-move-relation"><legend>Relation</legend><div class="cl-tag-tree-move-relation-options" role="group" aria-label="Tag relation"><button type="button" data-caption-tree-relation="sibling" aria-pressed="true">sibling</button><button type="button" data-caption-tree-relation="child" aria-pressed="false">child</button></div></fieldset><div class="cl-modal-footer"><button type="button" class="cl-button cl-button-ghost" data-caption-tree-close-move>Cancel</button><button type="button" class="cl-button cl-button-primary" data-caption-tree-save-move>Save</button></div></div></div>');
     const menu = $('#captionTagTreeMenu'); if (menu.dataset.bound === 'true') return; menu.dataset.bound = 'true';
-    menu.addEventListener('click', event => { const action = event.target.dataset.captionTreeAction; const id = idOf(menu.dataset.tagId); closeTreeMenu(); if (action === 'edit') startInlineEdit(id); else if (action === 'delete') openTreeDelete(id); });
-    $('#captionTagTreeDeleteModal').addEventListener('click', event => { if (event.target.id === 'captionTagTreeDeleteModal') closeTreeDelete(); }); $$('[data-caption-tree-close-delete]').forEach(button => button.addEventListener('click', closeTreeDelete)); const confirmDelete = $('[data-caption-tree-confirm-delete]'); confirmDelete.onclick = () => deleteTreeNode(); document.addEventListener('click', event => { if (!event.target.closest('#captionTagTreeMenu, [data-caption-tag-more]')) closeTreeMenu(); }); document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeTreeMenu(); closeTreeDelete(); } });
+    menu.addEventListener('click', event => { const action = event.target.dataset.captionTreeAction; const id = idOf(menu.dataset.tagId); closeTreeMenu(); if (action === 'move') openMoveModal(id); else if (action === 'edit') startInlineEdit(id); else if (action === 'delete') openTreeDelete(id); });
+    $('#captionTagTreeDeleteModal').addEventListener('click', event => { if (event.target.id === 'captionTagTreeDeleteModal') closeTreeDelete(); }); $$('[data-caption-tree-close-delete]').forEach(button => button.addEventListener('click', closeTreeDelete)); const confirmDelete = $('[data-caption-tree-confirm-delete]'); confirmDelete.onclick = () => deleteTreeNode();
+    const moveModal = $('#captionTagMoveModal'); moveModal.addEventListener('click', event => { if (event.target.id === 'captionTagMoveModal') closeMoveModal(); const target = event.target.closest('[data-caption-tree-move-target]'); if (target) { moveModal.dataset.targetId = String(target.dataset.captionTreeMoveTarget); const input = $('#captionTagMoveSearch'); if (input) input.value = tagById(moveModal.dataset.targetId)?.tag || ''; renderMoveTargets(input?.value || ''); } const relation = event.target.closest('[data-caption-tree-relation]'); if (relation) { moveModal.dataset.relation = relation.dataset.captionTreeRelation; updateMoveRelationButtons(); } if (event.target.closest('[data-caption-tree-close-move]')) closeMoveModal(); if (event.target.closest('[data-caption-tree-save-move]')) saveMoveModal(); });
+    const moveSearch = $('#captionTagMoveSearch'); moveSearch.addEventListener('input', () => { moveModal.dataset.targetId = ''; renderMoveTargets(moveSearch.value); }); moveSearch.addEventListener('keydown', event => { if (event.key === 'Enter') { const first = $('#captionTagMoveResults [data-caption-tree-move-target]'); if (first) { event.preventDefault(); first.click(); } } });
+    document.addEventListener('click', event => { if (!event.target.closest('#captionTagTreeMenu, [data-caption-tag-more]')) closeTreeMenu(); }); document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeTreeMenu(); closeTreeDelete(); closeMoveModal(); } });
   }
 
   window.ensureCaptionTagDictionary = function ensureCaptionTagDictionary() { const section = $('#captionTagDictionary'); if (!section) return; ensureTreeControls(); const oldExpandButton = $('#expandCaptionTagTreeButton'); const oldCollapseButton = $('#collapseCaptionTagTreeButton'); const oldToolbar = oldExpandButton?.parentElement || oldCollapseButton?.parentElement; if (oldToolbar && !$('#toggleCaptionTagTreeButton')) oldToolbar.innerHTML = '<button type="button" class="cl-button cl-button-ghost" id="toggleCaptionTagTreeButton">Collapse all</button>'; const input = $('#captionTagValue'); const button = $('#saveCaptionTagButton'); if (input && input.dataset.treeBound !== 'true') { input.dataset.treeBound = 'true'; input.addEventListener('input', renderCaptionTags); input.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); saveCaptionTag(); } }); } if (button && button.dataset.treeBound !== 'true') { button.dataset.treeBound = 'true'; button.dataset.tiktokBound = 'true'; button.addEventListener('click', saveCaptionTag); } const toggleButton = $('#toggleCaptionTagTreeButton'); if (toggleButton && toggleButton.dataset.treeBound !== 'true') { toggleButton.dataset.treeBound = 'true'; toggleButton.addEventListener('click', toggleTreeCollapse); } const help = section.querySelector('.cl-tag-relation-help'); if (help) help.textContent = 'Drag a bubble: left side = sibling · right side = child. Each tag has one parent and can have many children.'; };

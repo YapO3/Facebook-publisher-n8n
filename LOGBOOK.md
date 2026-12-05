@@ -9331,3 +9331,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: No real upload or publish was triggered. The known full-suite failure in `tests/tiktok-settings-modal.test.js` remains unrelated and was not changed.
 - Rollback steps: Revert the resulting checkpoint commit or restore the listed files to Git commit `73bbe1ed9e898f16c2263263ea17914c96a10da3`; do not touch unrelated `n8n/` changes. No persistent data rollback is required.
 - Related entries / follow-up: `LB-20261205-010`, `LB-20261205-011`.
+
+## LB-20261205-013 — Add tag bubble Move to modal
+
+- Date/time: 2026-12-05 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: Add a Move to action to tag bubble options with keyword tag search and sibling/child relationship selection.
+- Feature ID / rule IDs: AI caption tag tree; `[RULE: ai-caption.tag-tree]`
+- Baseline / rollback point: Git commit `1615e8692a26eaed20d963eef59c153688e3eca2`; unrelated pre-task `n8n/` changes remain untouched.
+- Changed files/directories: `public/js/caption-tag-tree.js`, `public/css/content-library.css`, `tests/tiktok-settings-modal.test.js`, `CODE_RULES.md` and this Logbook.
+- Added or changed: Added a dynamic Move to modal to the tag bubble More menu. The modal searches tags case-insensitively, excludes the source and descendant tags, supports sibling/child selection, reuses the existing tree save API and closes after a successful save.
+- Removed: None.
+- Keep: Existing tag-tree API, alphabetical sibling display, drag movement, Add/Edit/Delete, collapse/expand, caption ancestor expansion and all unrelated publishing behavior.
+- Remove candidates and conditions: None.
+- Data, database, API/security/user impact: No database schema or new API; existing tag-tree persistence will be reused. No secrets or credentials involved.
+- Validation performed: `node --check public/js/caption-tag-tree.js`; `node --test tests/caption-tag-tree.test.js tests/tiktok-quick-upload.test.js tests/schedule-calendar.test.js` passed 24/24; the new Move to assertions passed 6/6 within `tests/tiktok-settings-modal.test.js`, with one existing unrelated failure from its broad no-Chinese assertion matching localized strings in `public/js/tiktok-post.js`; `git diff --check`; `GET http://localhost:3011/tiktok-settings.html` returned 200 and served `js/caption-tag-tree.js`; the tag partial was verified through the project source and dynamic shell contract.
+- Not verified / Needs confirmation: Browser click-through could not be completed because the existing Chrome CUA connection timed out. No real tag movement was performed against the live database.
+- Rollback steps: Restore the changed files to Git commit `1615e8692a26eaed20d963eef59c153688e3eca2`; do not touch unrelated `n8n/` changes.
+- Related entries / follow-up: Existing AI caption tag-tree entries.

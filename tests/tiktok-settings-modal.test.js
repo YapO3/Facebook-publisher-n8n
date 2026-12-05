@@ -231,6 +231,22 @@ test('Caption Tag tree stores one parent and ordered children', () => {
   assert.match(tagTreeScript, /Its child bubbles will move to its parent/);
 });
 
+test('Caption Tag tree supports Move to modal search and relations', () => {
+  assert.match(tagTreeScript, /data-caption-tree-action="move">Move to/);
+  assert.match(tagTreeScript, /id="captionTagMoveModal"/);
+  assert.match(tagTreeScript, /id="captionTagMoveSearch"/);
+  assert.match(tagTreeScript, /id="captionTagMoveResults"/);
+  assert.match(tagTreeScript, /data-caption-tree-relation="sibling"/);
+  assert.match(tagTreeScript, /data-caption-tree-relation="child"/);
+  assert.match(tagTreeScript, /normalizeTagQuery/);
+  assert.match(tagTreeScript, /tagId === idOf\(sourceId\) \|\| isDescendant\(tagId, sourceId\)/);
+  assert.match(tagTreeScript, /side === 'child' \? target\.id : target\.parentId/);
+  assert.match(tagTreeScript, /await moveTreeNode\(sourceId, targetId, relation\)/);
+  assert.match(tagTreeScript, /event\.key === 'Escape'/);
+  assert.match(libraryStyles, /\.cl-tag-tree-move-modal/);
+  assert.match(libraryStyles, /\.cl-tag-tree-move-relation-options/);
+});
+
 test('Caption Tags allow duplicate values while keeping tree IDs unique', () => {
   assert.match(mysqlStore, /tag VARCHAR\(100\) NOT NULL,/);
   assert.match(mysqlStore, /ensureCaptionTagDuplicatesAllowed/);
