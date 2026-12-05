@@ -24,10 +24,10 @@ test('external mode leaves the internal due-scan timer disabled', () => {
   assert.match(source, /PUBLISHER_SCHEDULER_MODE === 'external' && LOCAL_DATABASE_MYSQL/);
 });
 
-test('new scheduled tasks default to a three-minute account spacing interval', () => {
+test('new scheduled tasks default to a two-minute account spacing interval', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
-  assert.match(source, /const DEFAULT_WAIT_SEC = 180;/);
-  assert.match(source, /addColumnIfMissing\('schedules', 'waitSec', "INTEGER DEFAULT 180"\)/);
+  assert.match(source, /const DEFAULT_WAIT_SEC = 120;/);
+  assert.match(source, /addColumnIfMissing\('schedules', 'waitSec', "INTEGER DEFAULT 120"\)/);
 });
 
 test('overdue TikTok quick uploads stay pending until the user changes time', () => {

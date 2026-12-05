@@ -1569,7 +1569,7 @@ try {
 const SETTINGS_FILE = path.join(BASE_DIR, "data", "settings.json");
 const MIN_ACCOUNT_SWITCH_COOLDOWN_SEC = 60;
 const DEFAULT_ACCOUNT_SWITCH_COOLDOWN_SEC = 60;
-const DEFAULT_WAIT_SEC = 180;
+const DEFAULT_WAIT_SEC = 120;
 const DEFAULT_SOCIAL_SCHEDULE_TIME = '09:00';
 const FIXED_FACEBOOK_QUICK_UPLOAD_EMAIL = 'Tangshang0826@outlook.com';
 const DEFAULT_TIKTOK_CONTENT_CHECK_WAIT_SEC = 180;
@@ -5497,7 +5497,7 @@ const migrations = [
   {
     version: 9,
     name: 'add_schedule_wait_sec',
-    up: () => addColumnIfMissing('schedules', 'waitSec', "INTEGER DEFAULT 180")
+    up: () => addColumnIfMissing('schedules', 'waitSec', "INTEGER DEFAULT 120")
   },
   {
     version: 10,

@@ -2828,7 +2828,7 @@ Keep Schedule board cards in Small/compact mode. The former Schedule card-size s
 
 - 不新增服务器设置或数据库字段。
 - 不恢复 Schedule card-size switch，也不读取 `fb_prefs.scheduleCardLarge` 来改变布局。
-- 保留 Auto-close Window、Live Log 和 legacy Wait settings 的兼容字段；Posting Basic Settings 不再提供 Wait 编辑行，新 publisher/schedule payload 默认 180 秒。Test Mode 只能在用户明确切换时写入 server Settings，不能由 stale local defaults 自动打开。
+- 保留 Auto-close Window、Live Log 和 legacy Wait settings 的兼容字段；Posting Basic Settings 不再提供 Wait 编辑行，新 publisher/schedule payload 默认 120 秒。Test Mode 只能在用户明确切换时写入 server Settings，不能由 stale local defaults 自动打开。
 
 ### 修改后检查
 
@@ -3715,7 +3715,7 @@ Persist browser-local UI preferences and apply them immediately to shared contro
 
 ### 必须保留
 
-- Toast opacity, Live Log visibility, the legacy Wait between posts field and presentation preferences remain in the existing `fb_prefs` object; new publisher/schedule wait defaults are fixed at 180 seconds, and publish safety/input values continue to use their existing server endpoints.
+- Toast opacity, Live Log visibility, the legacy Wait between posts field and presentation preferences remain in the existing `fb_prefs` object; new publisher/schedule wait defaults are fixed at 120 seconds, and publish safety/input values continue to use their existing server endpoints.
 - The opacity control must reflect its saved value when the Settings page opens and apply changes immediately to the shared Toast container.
 - Invalid or missing opacity values must fall back to the safe default; no credentials, profile data or server-side settings are involved.
 
@@ -3738,9 +3738,9 @@ Provide one place in the third-step Basic Settings panel for publish behavior sh
 
 ### Required behavior
 
-- Show Auto-close window, Typing/Paste mode and Auto Screenshot in Basic Settings on both publisher modes. Paste cooldown, Account switch cooldown and Wait between posts rows are intentionally not shown; Paste cooldown remains 60 seconds and new-post wait defaults are fixed at 180 seconds, while existing server/API compatibility and account-switch safety behavior remain preserved. Test Mode and Live Log controls are also intentionally not shown in this panel.
+- Show Auto-close window, Typing/Paste mode and Auto Screenshot in Basic Settings on both publisher modes. Paste cooldown, Account switch cooldown and Wait between posts rows are intentionally not shown; Paste cooldown remains 60 seconds and new-post wait defaults are fixed at 120 seconds, while existing server/API compatibility and account-switch safety behavior remain preserved. Test Mode and Live Log controls are also intentionally not shown in this panel.
 - Keep the Settings page focused on Access Control, Dealership and Appearance; do not show duplicate publish controls there.
-- Preserve Paste Mode behavior, server-side validation and cancellation; retain existing account-switch/paste cooldown clocks and API compatibility. New publisher/schedule wait payloads use the fixed 180-second default.
+- Preserve Paste Mode behavior, server-side validation and cancellation; retain existing account-switch/paste cooldown clocks and API compatibility. New publisher/schedule wait payloads use the fixed 120-second default.
 - Auto Screenshot retains its existing `publisherAutoScreenshot` local UI-state behavior; do not claim it captures screenshots unless a corresponding execution path exists.
 - Existing Publisher text remains English by default; this change adds no in-app language selector or translation provider. New shared Publisher copy must use the existing `en`/`ms`/`zh` locale and `publisherLanguage` fallback.
 
@@ -3748,7 +3748,7 @@ Provide one place in the third-step Basic Settings panel for publish behavior sh
 
 `public/js/publisher-ui.js`, `public/js/prefs.js`, `public/js/settings.js`, `public/js/app.js`, `public/partials/settings.html`, `public/css/publisher-marketplace.css` and existing Settings endpoints.
 
-Verify both publisher modes mount the same remaining controls, the three timing rows plus Test Mode and Live Log controls are absent from Basic Settings, Paste Mode remains functional, Paste cooldown enforces 60 seconds, new publisher/schedule wait payloads default to 180 seconds, responsive layout works, and Settings no longer duplicates the controls. Auto Screenshot remains presentation/state-only.
+Verify both publisher modes mount the same remaining controls, the three timing rows plus Test Mode and Live Log controls are absent from Basic Settings, Paste Mode remains functional, Paste cooldown enforces 60 seconds, new publisher/schedule wait payloads default to 120 seconds, responsive layout works, and Settings no longer duplicates the controls. Auto Screenshot remains presentation/state-only.
 
 ## [RULE: ui.consistency]
 

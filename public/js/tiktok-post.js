@@ -864,7 +864,7 @@ async function saveFacebookManualPost() {
     const response = await fetch('/schedules', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ runAt: schedulePlan.runAt, waitSec: 180, snapshot }),
+      body: JSON.stringify({ runAt: schedulePlan.runAt, waitSec: 120, snapshot }),
     });
     await tiktokQuickJson(response, 'Schedule creation failed');
     facebookManualPostState.busy = false;
@@ -1148,7 +1148,7 @@ function createQuickUploadPlaceholder(file, platform = 'tiktok') {
     id,
     draftId: null,
     runAt,
-    waitSec: 180,
+    waitSec: 120,
     status: 'pending',
     error: '',
     snapshot: {
@@ -1206,7 +1206,7 @@ async function createPlatformQuickSchedule(file, placeholder, platform) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         runAt,
-        waitSec: 180,
+        waitSec: 120,
         snapshot: {
           id: null,
           name: String(file.name || (facebook ? 'Facebook video' : 'TikTok video')).slice(0, 100),

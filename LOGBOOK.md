@@ -9464,3 +9464,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: No live caption execution was triggered, so end-to-end credential resolution, upload processing, and webhook response were not exercised.
 - Rollback steps: In n8n, unpublish workflow `dwRpNNyu0M7gO1LE`, then publish original workflow `vfAxDZt3lci88FSs`; if needed, restore from backup workflow `CikXRcpvYx5rD5bs`. Revert this Logbook checkpoint to remove only its documentation entry; no persistent application data rollback is required.
 - Related entries / follow-up: Source implementation checkpoint `d118d670edcfe7d87a7fc8958ee8c7c7259deb24`; unrelated pre-existing `n8n/` worktree changes were left untouched.
+
+## LB-20261205-018 — Reduce scheduled same-account spacing to two minutes
+
+- Date/time: 2026-12-05 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: Change the default cooldown before the next queued post for the same account from 180 seconds to 120 seconds.
+- Feature ID / rule IDs: Scheduled task account spacing; `[RULE: publish.dispatch]`; `[RULE: settings.preferences]`; `[RULE: ui.publisher-publish-settings]`
+- Baseline / rollback point: Git commit `a9efe81cb38dad8675437ad731498920b868a722`; unrelated pre-task `n8n/` changes remain untouched.
+- Changed files/directories: `server.js`, `public/js/prefs.js`, `public/js/publish-workflow.js`, `public/js/drafts-page.js`, `public/js/schedule-post.js`, `public/js/social-publisher.js`, `public/js/tiktok-post.js`, `tests/scheduler-contract.test.js`, `tests/social-publishing.test.js`, `CODE_RULES.md` and this Logbook.
+- Added or changed: Changed the new schedule/account-spacing default and matching frontend schedule payload fallbacks from 180 to 120 seconds. Updated scheduler contract assertions and project rules. Existing persisted `waitSec` values remain unchanged. TikTok Content Check's separate 180-second setting remains unchanged.
+- Removed: None.
+- Keep: Per-account queueing, explicit persisted schedule intervals, TikTok content-check wait settings, Facebook step cooldowns, cancellation, pause/resume, history and database compatibility.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: New schedules will use a 120-second same-account spacing default; existing schedules and unrelated n8n worktree changes must not be modified. No credentials or private data are in scope.
+- Validation performed: Pre-change `git status --short --branch`, target/rule inspection and baseline commit capture; `node --check` passed for all seven changed JavaScript source files; `git diff --check` passed; targeted test command passed 63/64 tests, including the scheduler contract and new two-minute assertion. The one failure is the known unrelated `TikTok Pending exposes the direct quick-upload Add Post entry point` assertion in `tests/social-publishing.test.js`, which still expects the removed `openTikTokQuickFilePicker()` handler.
+- Not verified / Needs confirmation: Existing pending schedules retain their persisted 60-second `waitSec`; no live publish was triggered. The currently running server was not restarted, so the new default takes effect on the next safe Publisher restart. Commit and push are pending.
+- Rollback steps: Revert the checkpoint commit after completion, or restore the changed files to baseline commit `a9efe81cb38dad8675437ad731498920b868a722`; do not touch unrelated `n8n/` changes.
+- Related entries / follow-up: `LB-20261205-014`.

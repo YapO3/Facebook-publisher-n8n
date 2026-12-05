@@ -1370,7 +1370,7 @@ function delSchedule(id){
     if (s && typeof showUndoToast === 'function') {
       showUndoToast('Schedule removed', async () => {
         await fetch('/schedules', { method:'POST', headers:{'Content-Type':'application/json'},
-          body: JSON.stringify({ draftId: s.draftId, runAt: s.runAt, waitSec: s.waitSec || (typeof getWaitSec === 'function' ? getWaitSec() : 180) }) });
+          body: JSON.stringify({ draftId: s.draftId, runAt: s.runAt, waitSec: s.waitSec || (typeof getWaitSec === 'function' ? getWaitSec() : 120) }) });
         loadSchedules();
       });
     }
@@ -1632,7 +1632,7 @@ async function confirmSchedule(){
   const payload = editing ? { id: schedEditId, runAt } : (retrying ? { id: schedRetryId, runAt } : {
     ...(schedSnapshot ? { snapshot: schedSnapshot } : { draftId: schedDraftId }),
     runAt,
-    waitSec: (typeof getWaitSec === 'function' ? getWaitSec() : 180)
+    waitSec: (typeof getWaitSec === 'function' ? getWaitSec() : 120)
   });
   const response = await fetch(endpoint, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
   const result = await response.json();
