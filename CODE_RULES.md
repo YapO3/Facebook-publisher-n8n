@@ -2449,7 +2449,7 @@ Expose the existing Social Post Add Schedule flow from the right side of the Sch
 
 ### 对应代码
 
-- File: `public/schedule-post.html`, legacy `public/tiktok-post.html`, `public/tiktok-settings.html`, `public/partials/tiktok-post.html`, `public/partials/accounts-setup.html`, `public/js/tiktok-post.js`, `public/js/accounts-setup.js`, `public/css/accounts.css`, `public/css/accounts-setup.css`, `public/js/navigation.js`, `public/js/shell-router.js`, `public/js/schedule-post.js`
+- File: `public/schedule-post.html`, legacy `public/tiktok-post.html`, `public/tiktok-settings.html`, `public/partials/tiktok-post.html`, `public/partials/accounts-setup.html`, `public/js/tiktok-post.js`, `public/js/accounts-setup.js`, `public/js/schedule-post.js`, `public/css/schedule.css`, `public/css/accounts.css`, `public/css/accounts-setup.css`, `public/js/navigation.js`, `public/js/shell-router.js`
 - Function: `mountTikTokPost`, `mountTikTokSettingsSurface`, `bindTikTokSettingsAutoSave`, `loadTikTokPostSettings`, `openTikTokPostSettings`, `closeTikTokPostSettings`, `saveTikTokPostSettings`
 - Route: `schedule-post.html` (legacy alias `tiktok-post.html`), `tiktok-settings.html`, `GET/POST /settings/tiktok-post`, existing `POST /schedules`
 
@@ -2465,7 +2465,8 @@ Expose the existing Social Post Add Schedule flow from the right side of the Sch
 - TikTok Schedule Post 桌面布局中，Calendar 占左侧两列、Pending 位于右侧一列；Pending 列宽尽量贴近单张卡片并给卡片保留滚动空间，Add TikTok post 与 Add Facebook post 按钮排在 Pending 标题下一行。下一行 Running 占一列、Finished 占两列。Running 与 Finished 同行等高。
 - TikTok Pending 每行显示一张 card，区域高度跟随 Calendar，超出的 cards 在 Pending 内滚动；Running 每行显示两张 card，Finished 每行显示四张 card。
 - Pending card 保持约 `240 × 280` CSS px；Running 与 Finished 保持 `280px` card 高度，宽度按各自容器的两列/四列网格自适应，以确保指定数量可以排在同一行。
-- Pending 不显示 Expand/Collapse；桌面上显示所有 Pending cards，并在与 Calendar 等高的 Pending 区域内部纵向滚动。Running 每行显示两张、Finished 每行显示四张，并保留各自原有 Expand/Collapse。Calendar、Pending、Running、Finished 均由同一个三列布局对齐。
+- Pending Collapse 状态位于 Calendar 右侧，每行显示一张 card，超出的 cards 在 Pending 内滚动；Pending Expand 状态移动到 Calendar 下方，占满一行并以六列显示全部 Pending cards。Expand/Collapse 必须复用现有 section toggle 的 accessible button、状态和 card actions，不改变 Schedule 数据或 API。Running 每行显示两张、Finished 每行显示四张，并保留各自原有 Expand/Collapse。Calendar、Pending、Running、Finished 均由同一个布局对齐。
+- Pending Expand/Collapse 的桌面布局切换必须使用容器移动动画；`prefers-reduced-motion: reduce` 时不得强制播放动画。Expanded 状态不使用 Pending 内部滚动，Collapse 状态恢复 Calendar 等高和内部滚动。
 - 960px 及以下按单列堆叠主区域；Running/Finished cards 在窄屏按通用响应式规则降为两列或一列。Failed 和 Stopped 保持 full-width recovery 区域及原有 card 布局。
 - Failed 和 Stopped 不属于这次布局调整；窄屏仍按单列显示。
 - TikTok Pending provides explicit `Add TikTok post` and `Add Facebook post` buttons. Both open hidden quick-upload file inputs directly, without opening a modal or exposing the Social `Add Schedule` entry point. TikTok uses the existing automatic Actor recognition quick-upload flow; Facebook uses the same upload/caption bridge but creates an existing Facebook Group schedule; Content Library keeps its separate manual Actor/generation flow.
@@ -2505,7 +2506,7 @@ Expose the existing Social Post Add Schedule flow from the right side of the Sch
 - Verify the Facebook tab renders the existing Account Login, Multi-Account Login, account list/actions, Group preview, Account Window actions and task widgets without nested forms or duplicated controller listeners; do not enter real credentials or trigger real Facebook publishing.
 - Verify typing in the Add tag input filters matching bubbles, shows a no-match state when appropriate, and successful Add tag clears the filter and restores all bubbles.
 - Verify Add actor opens a blank editor modal and Edit opens a populated editor modal directly from `tiktok-settings.html` after a hard reload.
-- Verify Pending is left, Running is above Finished on the right, collapsed row limits are one and two, and expanded sections can grow.
+- Verify Pending Collapse is beside Calendar as one card column with internal scrolling; verify Pending Expand moves it below Calendar into six card columns, shows all Pending cards, updates `aria-expanded`, animates the affected containers and can return to Collapse without changing schedule data. Running remains above Finished on the right, and other expanded sections can still grow.
 - Verify Pending's Add TikTok post and Add Facebook post buttons sit on a separate line below its heading, and its right-side width is compact around the single-card column.
 - Verify the Pending TikTok/Facebook filter labels and item count fit on one heading row at the compact desktop width; checkbox selection behavior remains unchanged.
 - Verify the Pending platform checkboxes default to TikTok and Facebook selected, and deselecting either platform removes that platform from all five status sections without changing other Schedule pages.

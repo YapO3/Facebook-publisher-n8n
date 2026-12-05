@@ -9179,3 +9179,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: No database, API, authentication, publishing or user-data behavior was exercised because this is a CSS-only layout correction.
 - Rollback steps: Restore the listed files from Git commit `121ead6884b18699c42004d4363d7c529e9e48d4`; do not touch unrelated `n8n/` changes.
 - Related entries / follow-up: `LB-20261205-004`.
+
+## LB-20261205-006 — Restore Pending Expand/Collapse layout
+
+- Date/time: 2026-12-05 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: Restore Pending Expand/Collapse so Pending can move below Calendar into a six-column full display, then return to the right-side single-column scrolling layout with container movement animation.
+- Feature ID / rule IDs: Schedule Post Pending board; `[RULE: schedule.card-density]`; `[RULE: ui.tiktok-post-page]`
+- Baseline / rollback point: Git commit `3708585d164978939f8f0ff21567f4ca4b8f36ce`; unrelated pre-task `n8n/` changes remain untouched.
+- Changed files/directories: `public/js/schedule-post.js`, `public/css/schedule.css`, `tests/schedule-calendar.test.js`, `CODE_RULES.md` and this Logbook.
+- Added or changed: Restored the Pending-only accessible Expand/Collapse toggle, moved expanded Pending below Calendar into a six-column grid, kept Collapse as the right-side single-column scroll area, added 960px/560px responsive fallbacks and added FLIP-style container movement using Web Animations when available or CSS transform/transition fallback otherwise, with reduced-motion support.
+- Removed: None; existing Pending cards, filters, quick-upload controls, card actions and scroll behavior remain available.
+- Keep: Calendar data, Schedule APIs, persistence, task controls, Running/Finished/Failed/Stopped behavior and all publishing flows.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: Presentation and interaction only; no database, API, authentication, publishing or user-data changes expected.
+- Validation performed: `node --check public/js/schedule-post.js`; `node --test tests/schedule-calendar.test.js` passed 8/8; full `node --test tests/*.test.js` passed 186/187 with one pre-existing unrelated failure in `tests/tiktok-settings-modal.test.js` because its broad no-Chinese assertion matches existing localized strings; `git diff --check`; browser read-back at `http://localhost:3011/schedule-post.html` confirmed Collapse Pending at the Calendar right with one grid track and `overflow-y:auto`, Expand Pending below Calendar with six computed grid tracks and `overflow:visible`, `aria-expanded` changing false/true, return to Collapse, and no browser console errors.
+- Not verified / Needs confirmation: A separate narrow 960px/560px browser viewport and a visual mid-transition capture were not performed; responsive CSS assertions and the browser's computed desktop geometry were checked. No real publish/upload action was triggered.
+- Rollback steps: Restore the listed files to Git commit `3708585d164978939f8f0ff21567f4ca4b8f36ce`; do not touch unrelated `n8n/` changes.
+- Related entries / follow-up: `LB-20261205-002`, `LB-20261205-003`, `LB-20261205-005`.

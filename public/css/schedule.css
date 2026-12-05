@@ -1120,6 +1120,51 @@ body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--done
   grid-template-columns: repeat(4, minmax(0, 1fr));
   justify-content: stretch;
 }
+
+/* Pending expands into a full-width six-card row below Calendar. */
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout.is-pending-expanded {
+  grid-template-rows: auto auto auto;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout.is-pending-expanded .schedule-calendar-panel {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout.is-pending-expanded .schedule-column--pending {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout.is-pending-expanded .schedule-column--pending .schedule-column__body {
+  flex: 0 0 auto;
+  max-height: none;
+  overflow: visible;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  scrollbar-gutter: auto;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout.is-pending-expanded #tiktokQuickNormalContent {
+  min-height: 0;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout.is-pending-expanded .schedule-column--running {
+  grid-column: 1;
+  grid-row: 3;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout.is-pending-expanded .schedule-column--done {
+  grid-column: 2 / span 2;
+  grid-row: 3;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout.is-pending-expanded.is-pending-layout-animating > .schedule-calendar-panel,
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout.is-pending-expanded.is-pending-layout-animating .schedule-column--pending,
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout.is-pending-expanded.is-pending-layout-animating .schedule-column--running,
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout.is-pending-expanded.is-pending-layout-animating .schedule-column--done,
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout:not(.is-pending-expanded).is-pending-layout-animating > .schedule-calendar-panel,
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout:not(.is-pending-expanded).is-pending-layout-animating .schedule-column--pending,
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout:not(.is-pending-expanded).is-pending-layout-animating .schedule-column--running,
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout:not(.is-pending-expanded).is-pending-layout-animating .schedule-column--done {
+  will-change: transform;
+}
+
 @media (max-width: 960px) {
   body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout {
     display: block;
@@ -1140,5 +1185,13 @@ body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--done
     flex: initial;
     max-height: none;
     overflow: visible;
+  }
+  body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout.is-pending-expanded .schedule-column--pending .schedule-column__body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout.is-pending-expanded .schedule-column--pending .schedule-column__body {
+    grid-template-columns: 1fr;
   }
 }

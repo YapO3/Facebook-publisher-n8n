@@ -129,6 +129,68 @@ function syncStoppedCardSize(){
   if (width > 0) stoppedBody.style.setProperty('--schedule-stopped-card-width', Math.round(width) + 'px');
 }
 
+// [RULE: ui.tiktok-post-page]
+function schedulePendingLayoutRects(){
+  const layout = document.querySelector('.schedule-post-layout');
+  if (!layout || document.body?.dataset.pageLabel !== 'TikTok Post') return null;
+  const selectors = [
+    '.schedule-calendar-panel',
+    '.schedule-column--pending',
+    '.schedule-column--running',
+    '.schedule-column--done'
+  ];
+  const rects = new Map();
+  selectors.forEach(selector => {
+    const element = layout.querySelector(selector);
+    if (element) rects.set(selector, element.getBoundingClientRect());
+  });
+  return rects;
+}
+
+function animateSchedulePendingLayout(beforeRects){
+  if (!beforeRects || !beforeRects.size || document.body?.dataset.pageLabel !== 'TikTok Post') return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const layout = document.querySelector('.schedule-post-layout');
+  if (!layout) return;
+  const animate = () => {
+    const moved = [];
+    layout.classList.add('is-pending-layout-animating');
+    beforeRects.forEach((before, selector) => {
+      const element = layout.querySelector(selector);
+      if (!element) return;
+      const after = element.getBoundingClientRect();
+      const x = before.left - after.left;
+      const y = before.top - after.top;
+      if (Math.abs(x) < 1 && Math.abs(y) < 1) return;
+      moved.push({ element, transition: element.style.transition, transform: element.style.transform });
+      if (typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function') {
+        element.animate([
+          { transform: 'translate(' + x + 'px, ' + y + 'px)' },
+          { transform: 'translate(0, 0)' }
+        ], { duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'none' });
+        return;
+      }
+      element.style.transition = 'none';
+      element.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+      void element.offsetWidth;
+      element.style.transition = 'transform 360ms cubic-bezier(.2,.8,.2,1)';
+      element.style.transform = 'translate(0, 0)';
+    });
+    if (!moved.length) {
+      layout.classList.remove('is-pending-layout-animating');
+      return;
+    }
+    window.setTimeout(() => {
+      moved.forEach(({ element, transition, transform }) => {
+        element.style.transition = transition;
+        element.style.transform = transform;
+      });
+      layout.classList.remove('is-pending-layout-animating');
+    }, 390);
+  };
+  requestAnimationFrame(() => requestAnimationFrame(animate));
+}
+
 // Keep the Pending grid row based on Calendar content, not Pending card count.
 function syncTikTokPendingHeight(){
   if (!document.body || document.body.dataset.pageLabel !== 'TikTok Post') return;
@@ -136,7 +198,8 @@ function syncTikTokPendingHeight(){
   const calendar = layout?.querySelector('.schedule-calendar-panel');
   const pending = layout?.querySelector('.schedule-column--pending');
   if (!layout || !calendar || !pending) return;
-  if (window.innerWidth <= 960) {
+  const expanded = !!scheduleSectionExpanded.pending;
+  if (window.innerWidth <= 960 || expanded) {
     layout.style.removeProperty('--tiktok-calendar-row-height');
     pending.style.removeProperty('height');
     pending.style.removeProperty('max-height');
@@ -1048,22 +1111,28 @@ function scheduleRunningTime(schedule){
 
 function scheduleToggleSection(key){
   const normalizedKey = String(key || '').toLowerCase();
+  const shouldAnimatePending = normalizedKey === 'pending'
+    && document.body?.dataset.page === 'schedule'
+    && document.body?.dataset.pageLabel === 'TikTok Post';
+  const beforeRects = shouldAnimatePending ? schedulePendingLayoutRects() : null;
   scheduleSectionExpanded[normalizedKey] = !scheduleSectionExpanded[normalizedKey];
   if (document.body?.dataset.page === 'social-publisher' && typeof renderSocialDayDetails === 'function') {
     renderSocialDayDetails();
     return;
   }
   renderSchedules();
+  if (shouldAnimatePending) animateSchedulePendingLayout(beforeRects);
 }
 
 function scheduleToggleFoot(key, total, shown){
   const normalizedKey = String(key || '').toLowerCase();
-  if (document.body?.dataset.pageLabel === 'TikTok Post' && normalizedKey === 'pending') return '';
-  if (total <= scheduleMinimumVisible(normalizedKey)) return '';
+  const isTikTokPending = document.body?.dataset.pageLabel === 'TikTok Post' && normalizedKey === 'pending';
+  if (total <= (isTikTokPending ? 1 : scheduleMinimumVisible(normalizedKey))) return '';
   const expanded = !!scheduleSectionExpanded[normalizedKey];
   const label = expanded ? 'Collapse' : 'Expand';
   const detail = expanded ? total + ' shown' : Math.max(0, total - shown) + ' more';
-  return '<button type="button" class="schedule-section-toggle" onclick="event.stopPropagation();scheduleToggleSection(\'' + normalizedKey + '\')" aria-expanded="' + String(expanded) + '">' + icon(expanded ? 'chevronUp' : 'chevronDown', 12) + ' ' + label + ' · ' + detail + '</button>';
+  const suffix = isTikTokPending ? '' : ' · ' + detail;
+  return '<button type="button" class="schedule-section-toggle" onclick="event.stopPropagation();scheduleToggleSection(\'' + normalizedKey + '\')" aria-expanded="' + String(expanded) + '">' + icon(expanded ? 'chevronUp' : 'chevronDown', 12) + ' ' + label + suffix + '</button>';
 }
 
 // [RULE: schedule.social-add-schedule]
@@ -1212,6 +1281,8 @@ function renderSchedules(){
     optionalCol('FAILED', 'FAILED', icon('xCircle', 13), cols.failed) +
     optionalCol('STOPPED', 'STOPPED', icon('ban', 13), cols.stopped) +
     '</div>';
+  const layout = el.closest('.schedule-post-layout');
+  if (layout) layout.classList.toggle('is-pending-expanded', document.body?.dataset.pageLabel === 'TikTok Post' && !!scheduleSectionExpanded.pending);
   if (typeof window.mountTikTokQuickDropzone === 'function') window.mountTikTokQuickDropzone();
   if (typeof window.mountFacebookQuickInput === 'function') window.mountFacebookQuickInput();
   syncTikTokPendingHeight();

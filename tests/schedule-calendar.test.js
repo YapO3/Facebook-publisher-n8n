@@ -193,17 +193,50 @@ test('Schedule Post places Pending beside the calendar and keeps the queue secti
   assert.match(scheduleCss, /\.schedule-column--done \.schedule-column__body\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/s);
   assert.doesNotMatch(scheduleCss, /\.schedule-column--pending \.schedule-post-card\s*\{[^}]*width:\s*100%/s);
   assert.match(schedulePage, /if \(document\.body\?\.dataset\.pageLabel === 'TikTok Post' && normalizedKey === 'pending'\) return items;/);
-  assert.match(schedulePage, /if \(document\.body\?\.dataset\.pageLabel === 'TikTok Post' && normalizedKey === 'pending'\) return '';/);
+  assert.doesNotMatch(schedulePage, /if \(document\.body\?\.dataset\.pageLabel === 'TikTok Post' && normalizedKey === 'pending'\) return '';/);
+  assert.match(schedulePage, /function schedulePendingLayoutRects\(\)/);
+  assert.match(schedulePage, /function animateSchedulePendingLayout\(beforeRects\)/);
+  assert.match(schedulePage, /prefers-reduced-motion/);
+  assert.match(schedulePage, /element\.style\.transition = 'transform 360ms/);
+  assert.match(schedulePage, /layout\.classList\.toggle\('is-pending-expanded'/);
   assert.match(schedulePage, /function syncTikTokPendingHeight\(\)/);
   assert.match(schedulePage, /pending\.style\.height = '0px'/);
   assert.match(schedulePage, /layout\.style\.setProperty\('--tiktok-calendar-row-height', calendarHeight \+ 'px'\)/);
   assert.match(scheduleCss, /grid-template-rows:\s*var\(--tiktok-calendar-row-height, auto\) auto/);
   assert.match(scheduleCss, /\.schedule-column--pending\s*\{[^}]*height:\s*100%;[^}]*max-height:\s*100%;[^}]*overflow:\s*hidden;/s);
   assert.match(scheduleCss, /\.schedule-column--pending \.schedule-column__body\s*\{[^}]*max-height:\s*100%;[^}]*overflow-y:\s*auto/s);
+  assert.match(scheduleCss, /\.schedule-post-layout\.is-pending-expanded\s*\{[^}]*grid-template-rows:\s*auto auto auto/s);
+  assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--pending\s*\{[^}]*grid-column:\s*1 \/ -1[^}]*grid-row:\s*2/s);
+  assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--pending \.schedule-column__body\s*\{[^}]*grid-template-columns:\s*repeat\(6,\s*minmax\(0,\s*1fr\)\)/s);
+  assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--running\s*\{[^}]*grid-column:\s*1[^}]*grid-row:\s*3/s);
+  assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--done\s*\{[^}]*grid-column:\s*2 \/ span 2[^}]*grid-row:\s*3/s);
+  assert.match(scheduleCss, /@media \(max-width: 960px\)[\s\S]*\.is-pending-expanded \.schedule-column--pending \.schedule-column__body\s*\{[^}]*grid-template-columns:\s*repeat\(2/s);
+  assert.match(scheduleCss, /@media \(max-width: 560px\)[\s\S]*\.is-pending-expanded \.schedule-column--pending \.schedule-column__body\s*\{[^}]*grid-template-columns:\s*1fr/s);
   assert.match(scheduleCss, /@media \(max-width: 960px\)[\s\S]*\.schedule-post-layout\s*\{\s*display:\s*block/);
   assert.match(schedulePage, /if \(normalizedKey === 'pending'\) return 1/);
   assert.match(schedulePage, /if \(normalizedKey === 'running'\) return 2;/);
   assert.match(schedulePage, /if \(normalizedKey === 'done'\) return 4;/);
+});
+
+test('TikTok Pending restores the shared Expand/Collapse control', () => {
+  const page = fs.readFileSync(path.join(projectRoot, 'public', 'js', 'schedule-post.js'), 'utf8');
+  const start = page.indexOf('function scheduleToggleFoot');
+  const end = page.indexOf('// [RULE: schedule.social-add-schedule]', start);
+  const context = {
+    document: { body: { dataset: { pageLabel: 'TikTok Post' } } },
+    scheduleSectionExpanded: { pending: false },
+    icon: () => '',
+  };
+  vm.runInNewContext(page.slice(start, end) + '\nthis.toggle = scheduleToggleFoot;', context);
+
+  const collapsed = context.toggle('pending', 4, 4);
+  assert.match(collapsed, /Expand/);
+  assert.match(collapsed, /aria-expanded="false"/);
+
+  context.scheduleSectionExpanded.pending = true;
+  const expanded = context.toggle('pending', 4, 4);
+  assert.match(expanded, /Collapse/);
+  assert.match(expanded, /aria-expanded="true"/);
 });
 
 test('terminal Schedule Post cards keep history and expose a read-only failed log', () => {
