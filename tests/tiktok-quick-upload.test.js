@@ -44,8 +44,8 @@ test('TikTok Pending quick upload stays on the direct Schedule path', () => {
   assert.doesNotMatch(tiktokPage, /tiktokQuickUploadState\.busy/);
   assert.match(schedulePage, /scheduleOptimisticItems/);
   assert.match(schedulePage, /addTikTokQuickPlaceholder/);
-  assert.match(schedulePage, /title="Upload a TikTok video"[^>]*[^\n]*openTikTokQuickFilePicker\(\)/);
-  assert.match(schedulePage, /title="Create a Facebook post manually"[^>]*[^\n]*openFacebookManualPostModal\(\)/);
+  assert.doesNotMatch(schedulePage, /title="Upload a TikTok video"[^>]*[^\n]*openTikTokQuickFilePicker\(\)/);
+  assert.match(schedulePage, /title="Create a Facebook post manually"[^>]*aria-label="Add post"[^>]*[^\n]*openFacebookManualPostModal\(\)/);
   assert.match(tiktokPage, /platforms: \[platform\]/);
   assert.match(tiktokPage, /quickUploadPlatform: platform/);
   assert.match(tiktokPage, /mode: facebook \? 'group' : 'social'/);
@@ -62,12 +62,13 @@ test('TikTok Pending quick upload stays on the direct Schedule path', () => {
   assert.match(server, /app\.get\('\/api\/ai-caption\/jobs\/:jobId'/);
 });
 
-test('Add Facebook post opens a blank manual modal without changing Facebook quick-upload', () => {
+test('Add post opens a blank manual Facebook modal without changing Facebook quick-upload', () => {
   const schedulePage = read('public/js/schedule-post.js');
   const tiktokPage = read('public/js/tiktok-post.js');
   const partial = read('public/partials/tiktok-post.html');
   const css = read('public/css/schedule.css');
-  assert.match(schedulePage, /openFacebookManualPostModal\(\)/);
+  assert.match(schedulePage, /aria-label="Add post"[^>]*[^\n]*openFacebookManualPostModal\(\)/);
+  assert.doesNotMatch(schedulePage, /aria-label="Add TikTok post"/);
   assert.doesNotMatch(schedulePage, /title="Create a Facebook post manually"[^\n]*openFacebookQuickFilePicker\(\)/);
   assert.match(tiktokPage, /function openFacebookManualPostModal\(\)/);
   assert.match(tiktokPage, /function saveFacebookManualPost\(\)/);

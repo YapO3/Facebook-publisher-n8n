@@ -9312,3 +9312,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: No real upload or publish was triggered. The previous browser session could load the HTML but exposed the asynchronously loaded `tiktok-post.js` handlers as undefined; no unrelated browser-loader repair was made. The known full-suite failure in `tests/tiktok-settings-modal.test.js` remains outside this change.
 - Rollback steps: Revert the resulting checkpoint commit or restore the listed files to Git commit `ec7a31a4f9926948bdee145fde808707a2af907a`; do not touch unrelated `n8n/` changes. No persistent data rollback is required.
 - Related entries / follow-up: `LB-20261205-010`.
+
+## LB-20261205-012 — Hide TikTok button and rename Facebook button
+
+- Date/time: 2026-12-05 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: Hide the standalone Pending `Add TikTok post` button and rename the visible manual Facebook button to `Add post` so the TikTok button does not affect the Pending header.
+- Feature ID / rule IDs: TikTok Pending board; Facebook manual Pending post; `[RULE: ui.tiktok-post-page]`; `[RULE: facebook.manual-pending-create]`
+- Baseline / rollback point: Git commit `73bbe1ed9e898f16c2263263ea17914c96a10da3`; unrelated pre-task `n8n/` changes remain untouched.
+- Changed files/directories: `public/js/schedule-post.js`, `tests/tiktok-quick-upload.test.js`, `CODE_RULES.md` and this Logbook.
+- Added or changed: Removed the standalone TikTok button from the rendered Pending header; renamed the remaining Facebook manual entry button text and accessible label to `Add post`. Existing TikTok and Facebook Dropzone flows remain available and unchanged.
+- Removed: Standalone `Add TikTok post` header button only; no quick-upload handler or Dropzone was removed.
+- Keep: Existing TikTok quick-upload Dropzone, Facebook quick-upload Dropzone, Facebook manual modal, schedule APIs, database behavior and other page controls.
+- Remove candidates and conditions: None.
+- Data, database, API/security/user impact: UI/test/rule documentation only; no server, database, API, credential or persistent-data change.
+- Validation performed: `node --check public/js/schedule-post.js`; targeted `node --test tests/tiktok-quick-upload.test.js tests/schedule-calendar.test.js` passed 21/21; `git diff --check`. Tests confirm the TikTok button is not rendered and the visible Facebook manual entry is `Add post`.
+- Not verified / Needs confirmation: No real upload or publish was triggered. The known full-suite failure in `tests/tiktok-settings-modal.test.js` remains unrelated and was not changed.
+- Rollback steps: Revert the resulting checkpoint commit or restore the listed files to Git commit `73bbe1ed9e898f16c2263263ea17914c96a10da3`; do not touch unrelated `n8n/` changes. No persistent data rollback is required.
+- Related entries / follow-up: `LB-20261205-010`, `LB-20261205-011`.
