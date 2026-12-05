@@ -9103,3 +9103,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: New-device MySQL import and live Facebook/n8n operation cannot be verified on this device package alone. The generated local verification extraction directory remains under `tmp/verify-tags-only-2026-12-04` because the environment blocked recursive cleanup; it is not included in the ZIP.
 - Rollback steps: Delete only the generated local migration artifacts under `tmp/`; the source checkout and database remain unchanged. No source data was deleted.
 - Related entries / follow-up: None.
+
+## LB-20261205-002 — Make TikTok Pending cards scroll within Calendar height
+
+- Date/time: 2026-12-05 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Keep the TikTok Schedule Post Pending area the same height as Calendar, remove Pending Expand/Collapse, and allow its cards to scroll vertically inside the area.
+- Feature ID / rule IDs: Schedule Post Pending board; `[RULE: schedule.card-density]`; `[RULE: ui.tiktok-post-page]`
+- Baseline / rollback point: Git commit `cdcf7b28b7e5abd59ebde4c9d95a28a298e2f1f8`; unrelated pre-task `n8n/` changes remain untouched.
+- Changed files/directories: `public/js/schedule-post.js`, `public/css/schedule.css`, `tests/schedule-calendar.test.js`, `CODE_RULES.md`, `LOGBOOK.md`.
+- Added or changed: TikTok Pending now renders all Pending cards, removes its Expand/Collapse footer, and keeps the cards in a single-column scroll container whose outer height matches the Calendar grid row. Updated regression assertions and rule documentation.
+- Removed: Pending-only Expand/Collapse control; no schedule data or API behavior is removed.
+- Keep: Calendar, Running, Finished, Failed and Stopped layout/controls; Pending Add buttons, card actions, status handling and existing responsive behavior.
+- Remove candidates and conditions: None.
+- Data, database, API/security/user impact: No database, API, authentication, publishing or user-data changes expected; visual layout only.
+- Validation performed: `node --check public/js/schedule-post.js`; `node --check server.js`; `node --test tests/schedule-calendar.test.js` passed 7/7; full `node --test tests/*.test.js` ran 187 tests with 186 passed and one pre-existing unrelated failure in `tests/tiktok-settings-modal.test.js` caused by its broad no-Chinese assertion; `git diff --check`; browser refresh confirmed no Pending Expand/Collapse control, Calendar/Pending equal `top`, `bottom` and `height` (`939.6px` in the current viewport), and Pending body `overflow-y:auto`.
+- Not verified / Needs confirmation: The current live data had three Pending cards fitting exactly within the viewport, so a real scrollbar thumb movement was not observable; the DOM/CSS geometry confirms overflow will activate when more cards exceed the fixed area. GitHub checkpoint push remains to be completed.
+- Rollback steps: Restore the listed files from Git commit `cdcf7b28b7e5abd59ebde4c9d95a28a298e2f1f8`; do not touch unrelated `n8n/` changes.
+- Related entries / follow-up: None.

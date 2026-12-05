@@ -874,6 +874,7 @@ function scheduleMinimumVisible(key){
 
 function scheduleVisibleItems(key, items){
   const normalizedKey = String(key || '').toLowerCase();
+  if (document.body?.dataset.pageLabel === 'TikTok Post' && normalizedKey === 'pending') return items;
   if (scheduleSectionExpanded[normalizedKey]) return items;
   return items.slice(0, scheduleMinimumVisible(normalizedKey));
 }
@@ -1032,6 +1033,7 @@ function scheduleToggleSection(key){
 
 function scheduleToggleFoot(key, total, shown){
   const normalizedKey = String(key || '').toLowerCase();
+  if (document.body?.dataset.pageLabel === 'TikTok Post' && normalizedKey === 'pending') return '';
   if (total <= scheduleMinimumVisible(normalizedKey)) return '';
   const expanded = !!scheduleSectionExpanded[normalizedKey];
   const label = expanded ? 'Collapse' : 'Expand';
