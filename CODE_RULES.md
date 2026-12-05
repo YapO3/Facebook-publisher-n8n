@@ -2398,6 +2398,8 @@ Use the full Social Post calendar interaction as the Scheduled page's date selec
 - The Schedule header provides a global Pause all / Resume all control for every queued or running task.
 - Pending card must provide a Change time action in addition to Cancel. The edit modal must start from that schedule's current
   publish time, not from the current system time.
+- TikTok Pending expanded mode must use the same six-column track sizing as the full-width Failed row; expanded Pending cards must stay inside the Pending container and fill their grid track without changing the Failed card behavior.
+- If TikTok Pending is already expanded, its Collapse control must remain available even when the filtered Pending list becomes empty.
 - Running 区域必须区分真正执行中的任务与仍在账号队列/账号间隔中等待的任务；等待任务必须显示等待原因，并在服务器提供下一次开始时间时显示倒计时。
 - 小屏幕时 card 必须回到单列，避免内容不可读。
 

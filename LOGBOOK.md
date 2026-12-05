@@ -2,6 +2,25 @@
 
 This is the append-only record of changes to the Facebook Publisher system. The operating rules are defined in `AGENTS.md` section 22.
 
+## LB-20261205-002 — Align expanded Pending cards with Failed cards
+
+- Date/time: 2026-12-05 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: 让 Schedule Post 的 TikTok Pending 展开后六列 card 与 Failed 六列 card 尺寸一致，避免 card 超出 container，并在空 Pending 内容时仍可点击 Collapse。
+- Feature ID / rule IDs: `schedule.card-density`; `ui.tiktok-post-page`; `project.logbook`
+- Baseline / rollback point: Git commit `0a7f799c52e5e0ad0e1d7ca5587b0948f55f09ee` on `main`; pre-task changes are unrelated existing edits and untracked files under `n8n/`.
+- Changed files/directories: Planned `public/js/schedule-post.js`, `public/css/schedule.css`, `tests/schedule-calendar.test.js`, `CODE_RULES.md` and this logbook.
+- Added or changed: Constrained expanded Pending grid/dropzone/card sizing to its container so six Pending cards use the same six-column track width as Failed cards; retained the Pending Collapse control when expanded content is empty.
+- Removed: None.
+- Keep: Calendar, Pending/Running/Finished/Failed/Stopped data, card actions, quick-upload/dropzone behavior, existing responsive breakpoints, and all Schedule API/persistence behavior.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: UI-only change; no schedule data, API, media, credentials or publishing behavior should change.
+- Validation performed: `node --check public/js/schedule-post.js`; `node --check server.js`; `node --test tests/schedule-calendar.test.js tests/tiktok-quick-upload.test.js` passed 22/22; `git diff --check` passed; local browser `http://127.0.0.1:3011/schedule-post.html` showed expanded Pending and Failed six-column card widths both at about 151px with no Pending horizontal overflow; an empty expanded Pending state visibly retained `Collapse` with `aria-expanded="true"`.
+- Not verified / Needs confirmation: Full `node --test tests/*.test.js` suite and the exact user screenshot viewport were not rerun; no real schedule, upload or publishing action was triggered.
+- Rollback steps: Restore the task files from commit `0a7f799c52e5e0ad0e1d7ca5587b0948f55f09ee`, then rerun the focused Schedule tests. No data rollback is expected.
+- Related entries / follow-up: `LB-20261205-001`; existing `schedule.card-density` and `ui.tiktok-post-page` rules.
+
 ## LB-20261205-001 — Keep TikTok Pending dropzone outside card scrolling
 
 - Date/time: 2026-12-05 Asia/Kuala_Lumpur

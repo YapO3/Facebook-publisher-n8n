@@ -1173,6 +1173,9 @@ body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout.
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout.is-pending-expanded .schedule-column--pending .schedule-column__body {
   flex: 0 0 auto;
   align-self: start;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
   align-content: start;
   height: max-content;
   max-height: none;
@@ -1180,6 +1183,15 @@ body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout.
   grid-template-columns: repeat(6, minmax(0, 1fr));
   grid-auto-rows: max-content;
   scrollbar-gutter: auto;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout.is-pending-expanded .schedule-column--pending .tiktok-pending-dropzone-area {
+  width: 100%;
+  min-width: 0;
+  overflow: visible;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout.is-pending-expanded .schedule-column--pending .schedule-post-card {
+  width: 100%;
+  max-width: none;
 }
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-post-layout.is-pending-expanded .schedule-column--pending .schedule-section-toggle {
   align-self: start;

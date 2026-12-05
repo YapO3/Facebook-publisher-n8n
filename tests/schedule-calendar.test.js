@@ -191,7 +191,6 @@ test('Schedule Post places Pending beside the calendar and keeps the queue secti
   );
   assert.match(scheduleCss, /\.schedule-column--running \.schedule-post-card,[\s\S]*\.schedule-column--done \.schedule-post-card\s*\{[^}]*width:\s*100%/s);
   assert.match(scheduleCss, /\.schedule-column--done \.schedule-column__body\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/s);
-  assert.doesNotMatch(scheduleCss, /\.schedule-column--pending \.schedule-post-card\s*\{[^}]*width:\s*100%/s);
   assert.match(schedulePage, /if \(document\.body\?\.dataset\.pageLabel === 'TikTok Post' && normalizedKey === 'pending'\) return items;/);
   assert.doesNotMatch(schedulePage, /if \(document\.body\?\.dataset\.pageLabel === 'TikTok Post' && normalizedKey === 'pending'\) return '';/);
   assert.match(schedulePage, /function schedulePendingLayoutRects\(\)/);
@@ -208,6 +207,9 @@ test('Schedule Post places Pending beside the calendar and keeps the queue secti
   assert.match(scheduleCss, /\.schedule-post-layout\.is-pending-expanded\s*\{[^}]*grid-template-rows:\s*auto auto auto/s);
   assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--pending\s*\{[^}]*grid-column:\s*1 \/ -1[^}]*grid-row:\s*2/s);
   assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--pending \.schedule-column__body\s*\{[^}]*grid-template-columns:\s*repeat\(6,\s*minmax\(0,\s*1fr\)\)/s);
+  assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--pending \.schedule-column__body\s*\{[^}]*box-sizing:\s*border-box;[^}]*width:\s*100%;[^}]*min-width:\s*0;/s);
+  assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--pending \.tiktok-pending-dropzone-area\s*\{[^}]*width:\s*100%;[^}]*min-width:\s*0;[^}]*overflow:\s*visible;/s);
+  assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--pending \.schedule-post-card\s*\{[^}]*width:\s*100%;[^}]*max-width:\s*none;/s);
   assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--pending \.schedule-column__body\s*\{[^}]*align-self:\s*start;[^}]*height:\s*max-content;[^}]*grid-auto-rows:\s*max-content;/s);
   assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--pending \.schedule-section-toggle\s*\{[^}]*align-self:\s*start;[^}]*margin-top:\s*0/s);
   assert.match(schedulePage, /const pendingFooter = isTikTokPending && foot\s*\?/);
@@ -244,6 +246,10 @@ test('TikTok Pending restores the shared Expand/Collapse control', () => {
   const expanded = context.toggle('pending', 4, 4);
   assert.match(expanded, /Collapse/);
   assert.match(expanded, /aria-expanded="true"/);
+
+  const emptyExpanded = context.toggle('pending', 0, 0);
+  assert.match(emptyExpanded, /Collapse/);
+  assert.match(emptyExpanded, /aria-expanded="true"/);
 });
 
 test('TikTok Pending keeps the quick dropzone outside the scrolling card body', () => {

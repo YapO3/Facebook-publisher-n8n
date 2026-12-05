@@ -1127,8 +1127,9 @@ function scheduleToggleSection(key){
 function scheduleToggleFoot(key, total, shown){
   const normalizedKey = String(key || '').toLowerCase();
   const isTikTokPending = document.body?.dataset.pageLabel === 'TikTok Post' && normalizedKey === 'pending';
-  if (total <= (isTikTokPending ? 1 : scheduleMinimumVisible(normalizedKey))) return '';
   const expanded = !!scheduleSectionExpanded[normalizedKey];
+  const minimumVisible = isTikTokPending ? 1 : scheduleMinimumVisible(normalizedKey);
+  if (!expanded && total <= minimumVisible) return '';
   const label = expanded ? 'Collapse' : 'Expand';
   const detail = expanded ? total + ' shown' : Math.max(0, total - shown) + ' more';
   const suffix = isTikTokPending ? '' : ' · ' + detail;
