@@ -9160,3 +9160,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Current live data has three Finished cards, so the fourth column is empty until a fourth Finished record exists; GitHub checkpoint push remains to be completed.
 - Rollback steps: Restore the listed files from Git commit `422456692a9cf7b75e6bc8b6ab3898cf52a113b1`; do not touch unrelated `n8n/` changes.
 - Related entries / follow-up: `LB-20261205-003`.
+
+## LB-20261205-005 — Prevent Pending cards from covering add buttons
+
+- Date/time: 2026-12-05 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Keep the TikTok Pending Add TikTok post and Add Facebook post buttons visible above the first Pending card.
+- Feature ID / rule IDs: Schedule Post Pending board; `[RULE: ui.tiktok-post-page]`
+- Baseline / rollback point: Git commit `121ead6884b18699c42004d4363d7c529e9e48d4`; unrelated pre-task `n8n/` changes remain untouched.
+- Changed files/directories: `public/css/schedule.css`, `tests/schedule-calendar.test.js`, `LOGBOOK.md`.
+- Added or changed: Reserve a stable two-line title area for the TikTok Pending header so its wrapped Add buttons do not overlap the scrollable card body. Add a regression assertion for the layout contract.
+- Removed: None.
+- Keep: Calendar/Pending equal-height behavior, internal Pending scrolling, Pending platform filters, all card actions and existing responsive behavior.
+- Remove candidates and conditions: None.
+- Data, database, API/security/user impact: No database, API, authentication, publishing or user-data changes expected; visual spacing correction only.
+- Validation performed: `node --check public/js/schedule-post.js`; `node --test tests/schedule-calendar.test.js` passed 7/7; `git diff --check`; browser refresh confirmed the Pending title area is 60px high, the Add buttons end 18px before the first card, Pending body `overflow-y:auto` has `clientHeight=654` and `scrollHeight=1138`, and no Pending Expand/Collapse control.
+- Not verified / Needs confirmation: No database, API, authentication, publishing or user-data behavior was exercised because this is a CSS-only layout correction.
+- Rollback steps: Restore the listed files from Git commit `121ead6884b18699c42004d4363d7c529e9e48d4`; do not touch unrelated `n8n/` changes.
+- Related entries / follow-up: `LB-20261205-004`.

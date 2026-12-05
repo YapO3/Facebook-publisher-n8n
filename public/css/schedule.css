@@ -1072,9 +1072,13 @@ body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pend
   overflow: hidden;
 }
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending .schedule-column__title {
+  flex: 0 0 auto;
   flex-wrap: wrap;
+  align-content: flex-start;
   column-gap: 2px;
   row-gap: 6px;
+  min-height: 60px;
+  box-sizing: border-box;
 }
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending .schedule-pending-add-actions {
   flex: 0 0 100%;

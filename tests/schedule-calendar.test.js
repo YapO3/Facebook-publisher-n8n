@@ -172,7 +172,10 @@ test('Schedule Post places Pending beside the calendar and keeps the queue secti
   assert.match(scheduleCss, /\.schedule-post-layout\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1\.15fr\)\s+minmax\(0,\s*1\.15fr\)\s+minmax\(280px,\s*0\.5fr\)/s);
   assert.match(scheduleCss, /\.schedule-calendar-panel\s*\{[^}]*grid-column:\s*1\s*\/\s*span\s*2/);
   assert.match(scheduleCss, /\.schedule-column--pending\s*\{[^}]*grid-column:\s*3/);
-  assert.match(scheduleCss, /\.schedule-column--pending \.schedule-column__title\s*\{[^}]*flex-wrap:\s*wrap[^}]*column-gap:\s*2px/s);
+  assert.match(
+    scheduleCss,
+    /\.schedule-column--pending \.schedule-column__title\s*\{[^}]*flex:\s*0 0 auto;[^}]*flex-wrap:\s*wrap[^}]*align-content:\s*flex-start;[^}]*column-gap:\s*2px[^}]*row-gap:\s*6px[^}]*min-height:\s*60px[^}]*box-sizing:\s*border-box;/s,
+  );
   assert.match(scheduleCss, /\.schedule-column--pending \.schedule-pending-add-actions\s*\{[^}]*flex:\s*0 0 100%[^}]*margin-left:\s*0/s);
   assert.match(scheduleCss, /\.schedule-platform-filter\s*\{[^}]*gap:\s*4px[^}]*margin-left:\s*2px[^}]*font-size:\s*9px/s);
   assert.match(scheduleCss, /\.schedule-platform-filter label\s*\{[^}]*gap:\s*2px/s);
