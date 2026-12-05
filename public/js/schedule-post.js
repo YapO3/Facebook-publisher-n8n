@@ -1249,12 +1249,15 @@ function renderSchedules(){
     const blockedNotice = isTikTokPending
       ? '<div id="tiktokQuickUploadBlockedNotice" class="tiktok-quick-upload-blocked-notice" role="status" hidden>TikTok publish time is still loading…</div>'
       : '';
+    const pendingFooter = isTikTokPending && foot
+      ? '<div class="schedule-column__footer">' + foot + '</div>'
+      : '';
     return '<section class="schedule-column schedule-column--' + key.toLowerCase() + '">' +
       '<h3 class="schedule-column__title">' + ic + ' ' + title + (headerExtra || '') + '</h3>' +
       '<div class="schedule-column__body' + (isTikTokPending ? ' tiktok-pending-dropzone-area' : '') + '"' + (isTikTokPending ? ' id="tiktokQuickDropzoneArea"' : '') + '>' +
       quickDropzone + blockedNotice + normalContent +
-      (foot || '') +
-      '</div></section>';
+      (isTikTokPending ? '' : (foot || '')) +
+      '</div>' + pendingFooter + '</section>';
   };
   const doneFoot = (hiddenOlderDone || doneHasMore)
     ? '<small class="schedule-column__more">' + (hiddenOlderDone ? hiddenOlderDone + ' older completed hidden · ' : '') + (doneHasMore ? (scheduleSectionExpanded.done ? 'All today completed shown' : '+' + (visibleDone.length - doneList.length) + ' more visible') : 'See ' + icon('scroll', 11) + ' History') + '</small>' + scheduleToggleFoot('done', visibleDone.length, doneList.length)

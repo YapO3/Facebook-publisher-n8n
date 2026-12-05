@@ -9217,3 +9217,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Full project suite completed with one pre-existing unrelated failure in `tests/tiktok-settings-modal.test.js` because its broad no-Chinese assertion matches existing localized strings; 960px/560px viewport checks were not run; no real publish/upload action was triggered.
 - Rollback steps: Restore the listed files to Git commit `adda3ae8ca34468a7bd45aec70ce4af37773ac08`; do not touch unrelated `n8n/` changes.
 - Related entries / follow-up: `LB-20261205-006`.
+
+## LB-20261205-008 — Pin Pending Expand/Collapse footer
+
+- Date/time: 2026-12-05 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: Keep Pending Expand/Collapse visible at the bottom of the Pending container while the card list scrolls independently; in Expanded mode the footer follows all cards.
+- Feature ID / rule IDs: Schedule Post Pending board; `[RULE: schedule.card-density]`; `[RULE: ui.tiktok-post-page]`
+- Baseline / rollback point: Git commit `ef84d66`; unrelated pre-task `n8n/` changes remain untouched.
+- Changed files/directories: `public/js/schedule-post.js`, `public/css/schedule.css`, `tests/schedule-calendar.test.js`, `CODE_RULES.md` and this Logbook.
+- Added or changed: TikTok Pending now renders the toggle in a footer outside the scrollable body; collapsed Pending keeps the footer fixed at the container bottom, while expanded Pending lets the footer follow the card grid.
+- Removed: None.
+- Keep: Calendar/Pending layout movement, six-card expanded grid, one-column collapsed scroll, filters, Add buttons, card actions, animation, reduced-motion behavior and all APIs.
+- Remove candidates and conditions: None.
+- Data, database, API/security/user impact: No database, API, authentication, publishing or user-data changes expected; visual layout only.
+- Validation performed: `node --check public/js/schedule-post.js`; `node --test tests/schedule-calendar.test.js` passed 8/8; `git diff --check`; browser read-back confirmed collapsed Pending body `overflow:auto` with `scrollTop=490` while the footer stayed at the container bottom, and expanded Pending used six columns with `overflow:visible` and the footer 8px after the last card.
+- Not verified / Needs confirmation: Full project suite completed with one pre-existing unrelated failure in `tests/tiktok-settings-modal.test.js` because its broad no-Chinese assertion matches existing localized strings; 960px/560px viewport checks were not run; no real publish/upload action was triggered.
+- Rollback steps: Restore the listed files to Git commit `ef84d66`; do not touch unrelated `n8n/` changes.
+- Related entries / follow-up: `LB-20261205-006`, `LB-20261205-007`.

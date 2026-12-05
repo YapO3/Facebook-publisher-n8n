@@ -210,6 +210,11 @@ test('Schedule Post places Pending beside the calendar and keeps the queue secti
   assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--pending \.schedule-column__body\s*\{[^}]*grid-template-columns:\s*repeat\(6,\s*minmax\(0,\s*1fr\)\)/s);
   assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--pending \.schedule-column__body\s*\{[^}]*align-self:\s*start;[^}]*height:\s*max-content;[^}]*grid-auto-rows:\s*max-content;/s);
   assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--pending \.schedule-section-toggle\s*\{[^}]*align-self:\s*start;[^}]*margin-top:\s*0/s);
+  assert.match(schedulePage, /const pendingFooter = isTikTokPending && foot\s*\?/);
+  assert.match(schedulePage, /\(isTikTokPending \? '' : \(foot \|\| ''\)\)/);
+  assert.match(schedulePage, /<div class="schedule-column__footer">/);
+  assert.match(scheduleCss, /\.schedule-column--pending \.schedule-column__footer\s*\{[^}]*flex:\s*0 0 auto;[^}]*display:\s*flex/s);
+  assert.match(scheduleCss, /\.schedule-column--pending \.schedule-column__footer \.schedule-section-toggle\s*\{[^}]*width:\s*100%;[^}]*margin-top:\s*0/s);
   assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--running\s*\{[^}]*grid-column:\s*1[^}]*grid-row:\s*3/s);
   assert.match(scheduleCss, /\.is-pending-expanded \.schedule-column--done\s*\{[^}]*grid-column:\s*2 \/ span 2[^}]*grid-row:\s*3/s);
   assert.match(scheduleCss, /@media \(max-width: 960px\)[\s\S]*\.is-pending-expanded \.schedule-column--pending \.schedule-column__body\s*\{[^}]*grid-template-columns:\s*repeat\(2/s);

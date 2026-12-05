@@ -1094,6 +1094,16 @@ body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pend
   align-content: start;
   scrollbar-gutter: stable;
 }
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending .schedule-column__footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  padding-top: 8px;
+}
+body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--pending .schedule-column__footer .schedule-section-toggle {
+  width: 100%;
+  margin-top: 0;
+}
 body[data-page="schedule"][data-page-label="TikTok Post"] .schedule-column--running {
   grid-column: 1;
   grid-row: 2;
