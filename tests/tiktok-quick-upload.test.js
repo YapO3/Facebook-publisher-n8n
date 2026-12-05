@@ -71,6 +71,8 @@ test('Add Facebook post opens a blank manual modal without changing Facebook qui
   assert.doesNotMatch(schedulePage, /title="Create a Facebook post manually"[^\n]*openFacebookQuickFilePicker\(\)/);
   assert.match(tiktokPage, /function openFacebookManualPostModal\(\)/);
   assert.match(tiktokPage, /function saveFacebookManualPost\(\)/);
+  assert.match(tiktokPage, /Select one media file only/);
+  assert.match(tiktokPage, /facebook-manual-post-media--selected/);
   assert.match(tiktokPage, /folder: 'tmp'/);
   assert.match(tiktokPage, /manualPost: true/);
   assert.match(tiktokPage, /fetch\('\/schedules'/);
@@ -79,6 +81,7 @@ test('Add Facebook post opens a blank manual modal without changing Facebook qui
   assert.match(partial, /id="facebookManualPostPlatform"/);
   assert.match(partial, /id="facebookManualPostAccount"/);
   assert.match(partial, /id="facebookManualPostMessage"/);
+  assert.match(partial, /id="facebookManualPostInput"[^>]*accept="[^"]+"(?![^>]*multiple)/);
   assert.match(css, /\.facebook-manual-post-dropzone\{/);
   assert.match(css, /\.facebook-manual-post-media__item/);
   assert.match(tiktokPage, /function createFacebookQuickSchedule\(file, placeholder\)/);

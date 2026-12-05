@@ -694,51 +694,41 @@ function facebookManualPostResetMedia() {
 
 function facebookManualPostRenderMedia() {
   const target = document.querySelector('#facebookManualPostMedia');
+  const dropzone = document.querySelector('#facebookManualPostDropzone');
   if (!target) return;
   target.replaceChildren();
   if (!facebookManualPostState.media.length) {
+    dropzone?.removeAttribute('hidden');
+    target.classList.remove('facebook-manual-post-media--selected');
     const empty = document.createElement('span');
     empty.className = 'facebook-manual-post-media__empty';
     empty.textContent = 'No media selected';
     target.appendChild(empty);
     return;
   }
-  facebookManualPostState.media.forEach((item, index) => {
-    const card = document.createElement('div');
-    card.className = 'facebook-manual-post-media__item';
-    const media = document.createElement(facebookManualPostVideoExtension.test(item.file.name) ? 'video' : 'img');
-    media.src = item.url;
-    media.alt = item.file.name;
-    if (media.tagName === 'VIDEO') {
-      media.controls = true;
-      media.preload = 'metadata';
-    }
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'facebook-manual-post-media__remove';
-    remove.setAttribute('aria-label', `Remove ${item.file.name}`);
-    remove.textContent = '×';
-    remove.addEventListener('click', () => {
-      const [removed] = facebookManualPostState.media.splice(index, 1);
-      if (removed?.url) URL.revokeObjectURL(removed.url);
-      facebookManualPostRenderMedia();
-    });
-    const label = document.createElement('small');
-    label.textContent = item.file.name;
-    card.append(media, remove, label);
-    target.appendChild(card);
-  });
+  dropzone?.setAttribute('hidden', '');
+  target.classList.add('facebook-manual-post-media--selected');
+  const item = facebookManualPostState.media[0];
+  const media = document.createElement(facebookManualPostVideoExtension.test(item.file.name) ? 'video' : 'img');
+  media.src = item.url;
+  media.alt = item.file.name;
+  media.setAttribute('aria-label', 'Selected Facebook post media');
+  if (media.tagName === 'VIDEO') {
+    media.controls = true;
+    media.preload = 'metadata';
+  }
+  target.appendChild(media);
 }
 
 function facebookManualPostAcceptFiles(files) {
   const selected = Array.from(files || []);
+  if (!selected.length) return;
+  if (selected.length !== 1 || facebookManualPostState.media.length) {
+    return facebookManualPostSetError('Select one media file only');
+  }
   const invalid = selected.find(file => !facebookManualPostMediaExtension.test(file.name));
   if (invalid) return facebookManualPostSetError(`Unsupported media file: ${invalid.name}`);
-  if (!selected.length) return;
-  if (facebookManualPostState.media.length + selected.length > 10) {
-    return facebookManualPostSetError('Select up to 10 media files');
-  }
-  selected.forEach(file => facebookManualPostState.media.push({ file, url: URL.createObjectURL(file) }));
+  facebookManualPostState.media = [{ file: selected[0], url: URL.createObjectURL(selected[0]) }];
   facebookManualPostSetError('');
   facebookManualPostRenderMedia();
 }

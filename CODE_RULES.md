@@ -2668,7 +2668,7 @@ Dropzone layout verification must include Facebook, TikTok and combined targets 
 ### 必须保留
 
 - 只改变 `Add Facebook post` 按钮入口；现有 Facebook quick-upload Dropzone、TikTok quick-upload、AI caption workflow、Schedule editor 和其他页面保持不变。
-- Modal 支持点击上传或拖拽上传图片/视频，沿用现有 `/upload` validation 和 uploads 边界；最多保留 10 个已选择 media。
+- Modal 支持点击上传或拖拽上传图片/视频，沿用现有 `/upload` validation 和 uploads 边界；只接受一个 media 文件。文件选定后隐藏 Dropzone，并以 Schedule editor 相同的单一可播放 media preview 展示，不显示图 1 的缩略图列表状态。
 - Caption 由用户手动输入；此流程不得调用 `/api/ai-caption`、创建 Draft、Content Library 或 `AiSocialContent` 记录。
 - Platform 选择只决定最终 Schedule 的发布模式；Facebook 使用 Settings 当前账号及其已选 Groups，没有 Groups 时保留 Personal profile fallback；TikTok 使用已配置的 TikTok Profile Window。
 - Schedule 使用当前 calendar selected day 和现有 platform fixed time，并复用 `POST /schedules` 的既有 snapshot contract。
@@ -2681,8 +2681,8 @@ Dropzone layout verification must include Facebook, TikTok and combined targets 
 
 ### 修改后检查
 
-- Verify `Add Facebook post` opens an empty manual modal while the Facebook Dropzone still uses the existing automatic flow.
-- Verify click upload, drag-and-drop, manual Title/Caption, platform/account selection and one Pending Schedule creation.
+- Verify `Add Facebook post` opens an empty manual modal while the Facebook Dropzone still uses the existing automatic flow; after one file is selected, the manual modal switches to the single-media editor-style preview.
+- Verify click upload, drag-and-drop, second-file rejection, manual Title/Caption, platform/account selection and one Pending Schedule creation.
 - Verify no AI caption request and no Draft/Content Library record are created by the manual button.
 
 ## [RULE: tiktok.pending-detail]

@@ -9293,3 +9293,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: No real upload or Facebook/TikTok publish was triggered. The browser-side script execution/loading issue was not changed because it is outside this button-only request.
 - Rollback steps: Revert the resulting checkpoint commit or restore the listed files to Git commit `3932450acf8e1b925125570beeeed23c177f7c20`; do not touch unrelated `n8n/` changes. No persistent data rollback is required.
 - Related entries / follow-up: None.
+
+## LB-20261205-011 — Show one selected media as editor preview
+
+- Date/time: 2026-12-05 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: After a video/media file is selected in the manual Facebook post flow, show the single media in the existing Schedule editor-style preview instead of the thumbnail-list state, and accept only one file.
+- Feature ID / rule IDs: Facebook manual Pending post; `[RULE: facebook.manual-pending-create]`
+- Baseline / rollback point: Git commit `ec7a31a4f9926948bdee145fde808707a2af907a`; unrelated pre-task `n8n/` changes remain untouched.
+- Changed files/directories: `public/js/tiktok-post.js`, `public/partials/tiktok-post.html`, `public/css/schedule.css`, `tests/tiktok-quick-upload.test.js`, `CODE_RULES.md` and this Logbook.
+- Added or changed: Removed the file input `multiple` behavior; rejected multi-file selection or a second file; after one accepted file, hid the Dropzone and rendered one playable media preview using the Schedule editor-style layout. Resetting/closing the modal restores the empty Dropzone.
+- Removed: Multi-file thumbnail-list rendering from this manual modal only.
+- Keep: Existing Facebook quick-upload Dropzone, TikTok quick-upload, manual Title/Caption flow, platform/account selection, existing upload/schedule APIs and all other pages.
+- Remove candidates and conditions: None.
+- Data, database, API/security/user impact: Frontend-only behavior change; no server, database, API contract, credential or persistent-data change.
+- Validation performed: `node --check public/js/tiktok-post.js`; `node --check public/js/schedule-post.js`; targeted `node --test tests/tiktok-quick-upload.test.js tests/schedule-calendar.test.js` passed 21/21; `git diff --check`. The test suite now checks one-file rejection, selected-media preview state and absence of the HTML `multiple` attribute.
+- Not verified / Needs confirmation: No real upload or publish was triggered. The previous browser session could load the HTML but exposed the asynchronously loaded `tiktok-post.js` handlers as undefined; no unrelated browser-loader repair was made. The known full-suite failure in `tests/tiktok-settings-modal.test.js` remains outside this change.
+- Rollback steps: Revert the resulting checkpoint commit or restore the listed files to Git commit `ec7a31a4f9926948bdee145fde808707a2af907a`; do not touch unrelated `n8n/` changes. No persistent data rollback is required.
+- Related entries / follow-up: `LB-20261205-010`.
