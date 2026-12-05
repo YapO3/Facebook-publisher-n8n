@@ -152,7 +152,8 @@ test('Schedule Post has a canonical route and preserves the legacy Schedule cont
   assert.match(scheduleScript, /value="facebook"/);
   assert.match(scheduleScript, /schedPass\(s\) && schedulePassTikTokPlatformFilter\(s\)/);
   assert.match(scheduleScript, /if \(normalizedKey === 'pending'\) return 1/);
-  assert.match(scheduleScript, /normalizedKey === 'running' \|\| normalizedKey === 'done' \? 1 : 2/);
+  assert.match(scheduleScript, /if \(normalizedKey === 'running'\) return 2;/);
+  assert.match(scheduleScript, /if \(normalizedKey === 'done'\) return 4;/);
   assert.match(scheduleCss, /data-page-label="TikTok Post"/);
   assert.match(scheduleCss, /schedule-platform-filter/);
   assert.match(scheduleCss, /"pending running"/);
@@ -185,8 +186,8 @@ test('Schedule Post places Pending beside the calendar and keeps the queue secti
     scheduleCss,
     /\.schedule-column--running \.schedule-column__body,[\s\S]*\.schedule-column--done \.schedule-column__body\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s,
   );
-  assert.match(scheduleCss, /\.schedule-column--running \.schedule-post-card,[\s\S]*\.schedule-column--done \.schedule-post-card\s*\{[^}]*width:\s*var\(--queue-card-width,\s*240px\)/s);
-  assert.match(scheduleCss, /\.schedule-column--done \.schedule-column__body\s*\{[^}]*grid-template-columns:\s*repeat\(auto-fill,[\s\S]*var\(--queue-card-width,\s*240px\)/s);
+  assert.match(scheduleCss, /\.schedule-column--running \.schedule-post-card,[\s\S]*\.schedule-column--done \.schedule-post-card\s*\{[^}]*width:\s*100%/s);
+  assert.match(scheduleCss, /\.schedule-column--done \.schedule-column__body\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/s);
   assert.doesNotMatch(scheduleCss, /\.schedule-column--pending \.schedule-post-card\s*\{[^}]*width:\s*100%/s);
   assert.match(schedulePage, /if \(document\.body\?\.dataset\.pageLabel === 'TikTok Post' && normalizedKey === 'pending'\) return items;/);
   assert.match(schedulePage, /if \(document\.body\?\.dataset\.pageLabel === 'TikTok Post' && normalizedKey === 'pending'\) return '';/);
@@ -198,7 +199,8 @@ test('Schedule Post places Pending beside the calendar and keeps the queue secti
   assert.match(scheduleCss, /\.schedule-column--pending \.schedule-column__body\s*\{[^}]*max-height:\s*100%;[^}]*overflow-y:\s*auto/s);
   assert.match(scheduleCss, /@media \(max-width: 960px\)[\s\S]*\.schedule-post-layout\s*\{\s*display:\s*block/);
   assert.match(schedulePage, /if \(normalizedKey === 'pending'\) return 1/);
-  assert.match(schedulePage, /normalizedKey === 'running' \|\| normalizedKey === 'done' \? 1 : 2/);
+  assert.match(schedulePage, /if \(normalizedKey === 'running'\) return 2;/);
+  assert.match(schedulePage, /if \(normalizedKey === 'done'\) return 4;/);
 });
 
 test('terminal Schedule Post cards keep history and expose a read-only failed log', () => {

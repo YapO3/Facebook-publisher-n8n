@@ -2463,9 +2463,9 @@ Expose the existing Social Post Add Schedule flow from the right side of the Sch
 - Settings 使用 accessible switch 控制是否跳过 `Content check lite`，并显示对应的等待策略。
 - 只在 TikTok route 移除三个 header buttons；`schedule.html` 与 Social Post 不改变。
 - TikTok Schedule Post 桌面布局中，Calendar 占左侧两列、Pending 位于右侧一列；Pending 列宽尽量贴近单张卡片并给卡片保留滚动空间，Add TikTok post 与 Add Facebook post 按钮排在 Pending 标题下一行。下一行 Running 占一列、Finished 占两列。Running 与 Finished 同行等高。
-- TikTok Pending 每行显示一张 card，区域高度跟随 Calendar，超出的 cards 在 Pending 内滚动；Running 每行显示两张 card，Finished 使用固定 card 宽度自动排布。
-- Pending、Running、Finished 的 card 保持统一紧凑尺寸 `240 × 280` CSS px，不随状态栏剩余宽度拉伸；Running 保持两列，Finished 按固定 card 宽度自动排满可用列。
-- Pending 不显示 Expand/Collapse；桌面上显示所有 Pending cards，并在与 Calendar 等高的 Pending 区域内部纵向滚动。Running 与 Finished 继续各显示一行（两张 card），并保留原有 Expand/Collapse。Calendar、Pending、Running、Finished 均由同一个三列布局对齐。
+- TikTok Pending 每行显示一张 card，区域高度跟随 Calendar，超出的 cards 在 Pending 内滚动；Running 每行显示两张 card，Finished 每行显示四张 card。
+- Pending card 保持约 `240 × 280` CSS px；Running 与 Finished 保持 `280px` card 高度，宽度按各自容器的两列/四列网格自适应，以确保指定数量可以排在同一行。
+- Pending 不显示 Expand/Collapse；桌面上显示所有 Pending cards，并在与 Calendar 等高的 Pending 区域内部纵向滚动。Running 每行显示两张、Finished 每行显示四张，并保留各自原有 Expand/Collapse。Calendar、Pending、Running、Finished 均由同一个三列布局对齐。
 - 960px 及以下按单列堆叠主区域；Running/Finished cards 在窄屏按通用响应式规则降为两列或一列。Failed 和 Stopped 保持 full-width recovery 区域及原有 card 布局。
 - Failed 和 Stopped 不属于这次布局调整；窄屏仍按单列显示。
 - TikTok Pending provides explicit `Add TikTok post` and `Add Facebook post` buttons. Both open hidden quick-upload file inputs directly, without opening a modal or exposing the Social `Add Schedule` entry point. TikTok uses the existing automatic Actor recognition quick-upload flow; Facebook uses the same upload/caption bridge but creates an existing Facebook Group schedule; Content Library keeps its separate manual Actor/generation flow.

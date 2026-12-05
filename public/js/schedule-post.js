@@ -880,7 +880,8 @@ function scheduleCardColumnCount(key){
   if (window.innerWidth <= 960) return 2;
   if (document.body?.dataset.pageLabel === 'TikTok Post') {
     if (normalizedKey === 'pending') return 1;
-    if (normalizedKey === 'running' || normalizedKey === 'done') return 2;
+    if (normalizedKey === 'running') return 2;
+    if (normalizedKey === 'done') return 4;
   }
   const large = document.body?.classList.contains('schedule-cards-large');
   return normalizedKey === 'failed' || normalizedKey === 'stopped' ? (large ? 3 : 6) : (large ? 1 : 2);

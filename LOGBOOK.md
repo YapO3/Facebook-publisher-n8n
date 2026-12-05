@@ -9141,3 +9141,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Full project test suite was not rerun for this follow-up; the previous checkpoint recorded one unrelated pre-existing `tests/tiktok-settings-modal.test.js` failure. GitHub checkpoint push remains to be completed.
 - Rollback steps: Restore the listed files from Git commit `6e7cfbb52ffa221204891b0f5d413292d350c712`; do not touch unrelated `n8n/` changes.
 - Related entries / follow-up: `LB-20261205-002`.
+
+## LB-20261205-004 — Set TikTok Running and Finished card columns
+
+- Date/time: 2026-12-05 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Show two Running cards and four Finished cards per desktop row on Schedule Post, with containers and card widths adjusted to fit those columns.
+- Feature ID / rule IDs: Schedule Post queue board; `[RULE: ui.tiktok-post-page]`
+- Baseline / rollback point: Git commit `422456692a9cf7b75e6bc8b6ab3898cf52a113b1`; unrelated pre-task `n8n/` changes remain untouched.
+- Changed files/directories: `public/js/schedule-post.js`, `public/css/schedule.css`, `tests/schedule-calendar.test.js`, `CODE_RULES.md`, `LOGBOOK.md`.
+- Added or changed: TikTok desktop queue now uses two Running columns and four Finished columns. Finished defaults to one visible row of four cards before showing Expand, and Running/Finished cards fit their respective containers instead of forcing a fixed width.
+- Removed: No schedule data, API, card action or publishing behavior.
+- Keep: Pending/Calendar layout and internal Pending scroll, Failed/Stopped recovery areas, responsive mobile stacking, status filters and existing card actions.
+- Remove candidates and conditions: None.
+- Data, database, API/security/user impact: No database, API, authentication, publishing or user-data changes expected; visual queue layout only.
+- Validation performed: `node --check public/js/schedule-post.js`; `node --check server.js`; `node --test tests/schedule-calendar.test.js` passed 7/7; `git diff --check`; browser verification showed Running grid `256.3px 256.3px`, Finished grid `197.65px` × 4, and Finished cards using the four-column container.
+- Not verified / Needs confirmation: Current live data has three Finished cards, so the fourth column is empty until a fourth Finished record exists; GitHub checkpoint push remains to be completed.
+- Rollback steps: Restore the listed files from Git commit `422456692a9cf7b75e6bc8b6ab3898cf52a113b1`; do not touch unrelated `n8n/` changes.
+- Related entries / follow-up: `LB-20261205-003`.
