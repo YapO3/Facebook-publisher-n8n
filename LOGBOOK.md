@@ -135,6 +135,25 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Rollback steps: Restore the changed files from commit `42f536a`, restart the Publisher, and set `PUBLISHER_MAX_VIDEO_MB=100` explicitly if the old limit is required. No media or database rollback is expected.
 - Related entries / follow-up: None.
 
+## LB-20261207-005 — Append 19 newly published RH Motor videos to Excel
+
+- Date/time: 2026-12-07 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Append the 19 newly published videos in MySQL History IDs 62–80 to the existing 8-sheet RH Motor published-video workbook.
+- Feature ID / rule IDs: Published video export; `[RULE: local-database.authority]`; `[RULE: project.logbook]`
+- Baseline / rollback point: Git commit `522d12b39dde648a41392b7c379d28cf21918fff` on branch `download`.
+- Changed files/directories: Target workbook `CONTENT_RH_MOTOR_TUARAN_published_videos.xlsx`; this Logbook entry.
+- Added or changed: Appended MySQL History IDs 62–80 with full captions, Asia/Kuala_Lumpur publish times, D-drive paths and clickable local video links. The 8 existing sheets and 22 prior rows were preserved.
+- Removed: None.
+- Keep: Original D-drive files, CSV file list, MySQL History data, the existing 22 workbook records, workbook formatting and unrelated worktree changes.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: Read-only database/source-folder reads and local workbook update only; no credentials, tokens, source media or database records will be modified.
+- Validation performed: Database filter and CSV mapping completed; workbook re-import passed with 8 expected sheets, 41 total records, counts `10/1/2/2/1/11/2/12`, 41 hyperlink formulas, 19 new captions, 19 Asia/Kuala_Lumpur timestamps, 19 D-drive files present, preserved 22 old records, freeze panes `B6`, wrapped cells and existing column widths. No source folder or database writes were performed.
+- Not verified / Needs confirmation: Git commit and push result are pending this checkpoint.
+- Rollback steps: Restore the pre-change workbook from the temporary backup created for this change or revert the dedicated checkpoint commit; no source/database rollback is required.
+- Related entries / follow-up: `LB-20261207-003`.
+
 ## LB-20261207-004 — Export all Caption Tag database tables
 
 - Date/time: 2026-12-07 Asia/Kuala_Lumpur
