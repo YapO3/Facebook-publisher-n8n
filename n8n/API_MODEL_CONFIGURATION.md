@@ -117,8 +117,8 @@ foreach ($file in $workflowFiles) {
 
 | Workflow area | Node(s) | Credential type/name in current source |
 |---|---|---|
-| Gemini video upload/status/analysis | `Start Gemini File Upload`, `Upload Video Bytes to Gemini`, `Get Gemini File Status`, `Analyze Video with Gemini` | HTTP Header Auth；当前 source name `Header Auth account 2` |
-| Gemini caption extraction | `Extract Caption Variables` | HTTP Header Auth；当前 source name `Header Auth account 2` |
+| Gemini video upload/status/analysis | `Start Gemini File Upload`, `Upload Video Bytes to Gemini`, `Get Gemini File Status`, `Analyze Video with Gemini` | n8n predefined `googlePalmApi`；当前 source name `RH Motor Drive Gemini` |
+| Gemini caption extraction | `Extract Caption Variables` | n8n predefined `googlePalmApi`；当前 source name `RH Motor Drive Gemini` |
 | Local text caption extraction | `Extract Caption Variables` in `ai-social-caption.json` | OpenAI API credential；当前 source name `OpenAI account` |
 
 重要：`gemini-default` 是 Publisher profile 的 credential reference，不等于 n8n credential name。当前实现不会因为只在 TikTok settings 修改 `gemini-default` 就自动改动 n8n live credential binding。

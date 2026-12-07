@@ -10,6 +10,9 @@ This directory contains the n8n source used by the parent `FB_Publisher_n8n` pro
 - `local-video-subtitles.json`: local Whisper/FFmpeg subtitle workflow.
 - `lark-base-tiktok-ingress.json`: accepts the HTTPS Lark Base callback, validates the independent bridge secret, and starts the local Base-to-Pending bridge for the configured TikTok or Facebook target.
 - `lark-base-tiktok-poll.json`: runs the reverse sync and the 30-second fallback scan for new Base video records, including Facebook rows.
+- `lark-drive-pending-to-base.json`: every 30 seconds, reads direct `.mp4` files in the configured Drive `PENDING` folder, parses `THEME_MOTOR MODEL_SA_TITLE.mp4`, and creates one idempotent Base row per file with a primary `ID` in `RHM_YYYYMMDD_NNN` format, metadata, the source video attachment and a generated thumbnail attachment.
+- `lark-base-drive-folder-sync.json`: every 30 seconds, reads Base `STATUS`, `REMARK` and `SA`, moves the source Drive file to the matching non-posted or `POSTED` folder, verifies the destination, and retries failed moves on the next run.
+- `lark-base-sa-inventory.json`: every 30 seconds, reads names from `SA INVENTORY`, adds missing options to `EDITED.SA`, and creates missing same-named folders under the root and `POSTED` account parents.
 - `../scripts/lark-base-tiktok-bridge.js`: reads/writes the configured Lark Base table, downloads/uploads attachments, calls the existing Publisher caption/upload/schedule APIs, and applies idempotency guards.
 
 Tests and validators are stored beside the workflows. The package intentionally excludes n8n execution exports, temporary media, logs, credentials and archived workflow versions.
@@ -27,6 +30,34 @@ Run `..\start-n8n.ps1` from this copied project. It sets:
 The launcher checks port `5678` for an existing n8n process and replaces that exact project listener before startup. This is required because n8n keeps its file-access allowlist in the process environment; reusing an older listener can reject the current workflow's project-local temp path.
 
 The copied workflows no longer depend on `C:\Users\User\Documents\ChatGPT\n8n` or a fixed Publisher checkout path. The parent `.env` remains outside this directory at the project root and is never copied by this consolidation.
+
+## Lark Drive PENDING to Base metadata sync
+
+The workflow reads these Windows User environment variables before n8n starts:
+
+- `N8N_LARK_PENDING_DRIVE_FOLDER_TOKEN` — the direct Drive `PENDING` folder token.
+- `N8N_LARK_PENDING_DRIVE_PARENT_FOLDER_TOKEN` — the Drive parent folder containing `PENDING`, account folders and `POSTED`.
+- `N8N_LARK_PENDING_BASE_TOKEN` — the target Base token.
+- `N8N_LARK_PENDING_TABLE_ID` — the target table ID.
+- `N8N_LARK_PENDING_SET_STATUS` — optional; defaults to `true` and writes `STATUS=PENDING`.
+
+The script resolves the live field schema on every run, verifies `ID` is the primary field, validates the existing `THEME` options, writes `EDITED DATE` from the file's one-time upload timestamp into the Drive `PENDING` folder, skips malformed or unsupported files, downloads the source video, generates a first-frame JPG with FFmpeg, and uses `DRIVE LINK` as its duplicate guard. If an existing row has a blank `EDITED DATE`, the next run fills it without overwriting a non-empty value. Start n8n with `..\start-n8n.ps1`, import `lark-drive-pending-to-base.json`, run one manual dry-run or execution, then activate the workflow after the result is confirmed.
+
+## Lark Base to Drive folder sync
+
+The folder-sync workflow keeps Drive location derived from the Base record. Non-`POSTED` records use top-level `CONVERSION`, `TESTIMONY`, `ACCESSORIES`, `COMPANY ACCOUNT/<SA>`, `PERSONAL ACCOUNT/<SA>`, or `PENDING` when `REMARK` is blank. `POSTED` records use `POSTED/<REMARK>` and account remarks use `POSTED/<REMARK>/<SA>`. After a verified move, it reads the destination file URL and writes the canonical value back to `DRIVE LINK`. A missing folder, missing SA folder, missing Drive link or move/link verification failure is reported and retried on the next 30-second run; the workflow does not silently create a new folder or overwrite a file.
+
+## Lark Base SA inventory to Drive folders
+
+The workflow reads these Windows User environment variables before n8n starts:
+
+- `N8N_LARK_SA_BASE_TOKEN` — the shared Base token.
+- `N8N_LARK_SA_INVENTORY_TABLE_ID` — the `SA INVENTORY` table ID.
+- `N8N_LARK_SA_EDITED_TABLE_ID` — the `EDITED` table ID.
+- `N8N_LARK_SA_PERSONAL_FOLDER_TOKEN` and `N8N_LARK_SA_COMPANY_FOLDER_TOKEN` — root account parent folders.
+- `N8N_LARK_SA_POSTED_PERSONAL_FOLDER_TOKEN` and `N8N_LARK_SA_POSTED_COMPANY_FOLDER_TOKEN` — `POSTED` account parent folders.
+
+The script is idempotent: it keeps existing select-option styling, adds only missing names, and checks direct folder children case-insensitively before creating a folder. It uses the authenticated `lark-cli` user identity and never stores credentials or tokens in the workflow JSON. Run `node scripts/lark-base-sa-inventory.js --dry-run` before activation, then verify one manual execution and activate only after the result is confirmed.
 
 ## Lark Base TikTok Pending bridge
 
