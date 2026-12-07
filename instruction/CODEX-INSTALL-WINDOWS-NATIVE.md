@@ -256,19 +256,9 @@ Use the native n8n UI at `http://127.0.0.1:5678`.
 Import the workflow JSON files from `n8n\workflows` as needed:
 
 1. `ai-social-caption-gemini-video.json` is the normal active caption workflow for webhook path `ai-social-caption`.
-2. `ai-social-caption-openai.json` is a separate test workflow. Keep it inactive unless the user explicitly requests an OpenAI test.
-3. `ai-social-caption.json` is a legacy/local fallback with the same `ai-social-caption` path. Do not activate it together with the Gemini workflow.
-4. Import and activate `fb-publisher-schedule-external.json` only when external Schedule dispatch is required and its secret/Publisher URL are configured.
+2. `fb-publisher-schedule-external.json` is the external Schedule dispatch workflow used when `PUBLISHER_SCHEDULER_MODE=external`.
 
-For the OpenAI test workflow:
-
-- Workflow name: `AI Social Caption - RH OpenAI (Test)`.
-- Webhook path: `ai-social-caption-openai-test`.
-- Initial state: inactive.
-- Credential reference: `RH Motor OpenAI Caption`.
-- Credential value: create locally in n8n; never copy it from another computer.
-
-Do not activate multiple workflows with the same webhook path. Do not change the OpenAI model or provider just because a credential is missing; report the missing credential or model capability.
+Bind credentials locally in n8n and do not copy credential values into this repository. Keep only one active workflow for the `ai-social-caption` webhook path.
 
 Completion check: imported workflows parse successfully, only the intended webhook workflow is active, and credentials show names/types only without exposing values.
 
@@ -301,9 +291,9 @@ Run the following from the project root:
 node --check server.js
 node --check src\mysql-local-database.js
 node --test tests\caption-tag-tree.test.js
-node --test n8n\workflows\ai-social-caption-openai.test.mjs
+node --test n8n\workflows\ai-social-caption-gemini-video.test.mjs
 Get-Content -Raw '.\n8n\workflows\ai-social-caption-gemini-video.json' | ConvertFrom-Json | Out-Null
-Get-Content -Raw '.\n8n\workflows\ai-social-caption-openai.json' | ConvertFrom-Json | Out-Null
+Get-Content -Raw '.\n8n\workflows\fb-publisher-schedule-external.json' | ConvertFrom-Json | Out-Null
 Test-NetConnection 127.0.0.1 -Port 5678
 Test-NetConnection 127.0.0.1 -Port 3011
 ```
@@ -322,7 +312,7 @@ Expected result:
 - `mode=web` and `port=3011`.
 - Native n8n is reachable on `5678`, not a Linux Docker container.
 - `tags=179` and `tree=179`.
-- `node --test n8n\workflows\ai-social-caption-openai.test.mjs` passes.
+- `node --test n8n\workflows\ai-social-caption-gemini-video.test.mjs` passes.
 - `Execute Local Transcription` resolves `powershell.exe` and the `.ps1` file.
 - `Recognize Main Actor` resolves `py -3` and the Python script.
 - No old Account, Draft, Schedule, Group, History, Actor, upload or Facebook profile data exists.

@@ -9483,3 +9483,22 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: Existing pending schedules retain their persisted 60-second `waitSec`; no live publish was triggered. The currently running server was not restarted, so the new default takes effect on the next safe Publisher restart. Commit and push are pending.
 - Rollback steps: Revert the checkpoint commit after completion, or restore the changed files to baseline commit `a9efe81cb38dad8675437ad731498920b868a722`; do not touch unrelated `n8n/` changes.
 - Related entries / follow-up: `LB-20261205-014`.
+
+## LB-20261207-001 — Keep only runtime workflows in download branch
+
+- Date/time: 2026-12-07 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: Keep only the n8n workflows used by the current FB_Publisher_n8n runtime in the GitHub `download` branch; remove inactive, legacy, test-only and currently disabled integration workflows.
+- Feature ID / rule IDs: `ai-caption.gemini-video`; `schedule.external-dispatch`; `n8n.source-authority`; `project.logbook`
+- Baseline / rollback point: Git commit `5f90805f4b20b11068e5b00756961b5bd282441e` on branch `download`.
+- Changed files/directories: Removed unused files under `n8n/workflows/`; updated `n8n/workflows/README.md`, `n8n/README.md`, `n8n/API_MODEL_CONFIGURATION.md`, `instruction/CODEX-INSTALL-WINDOWS-NATIVE.md`, `n8n/workflows/ai-social-caption-gemini-video.test.mjs` and this Logbook.
+- Added or changed: Retained only the production Gemini caption workflow, the external Schedule dispatch workflow, their applicable tests and matching package instructions. Removed the obsolete legacy-workflow assertion from the retained Gemini test.
+- Removed: Inactive Grok/OpenAI drafts, legacy/local caption fallback, local subtitle workflow, inactive Lark/Drive workflows and their tests/validator files.
+- Keep: Node.js Publisher authority, Playwright publishing, local MySQL persistence, Gemini caption webhook contract, external scheduler endpoint, credentials outside Git and all non-workflow scripts/assets.
+- Remove candidates and conditions: None after this explicitly requested branch cleanup; rollback remains available from the baseline commit.
+- Data/API/security/user impact: GitHub package contents only; no runtime database, Facebook profile, uploads, credentials or external records are changed.
+- Validation performed: Read-only usage audit of `server.js`, `start.bat`, n8n rules and installation instructions; retained workflow JSON parse passed; `node --test n8n/start-n8n.test.mjs n8n/workflows/ai-social-caption-gemini-video.test.mjs tests/scheduler-contract.test.js` passed 36/36; workflow secret scan reported no secret-like matches; `git diff --check` passed. Full `node --test tests/*.test.js` passed 190/192, with the two pre-existing UI failures `TikTok Pending exposes the direct quick-upload Add Post entry point` and `TikTok settings page owns the configurable caption surface`, both unrelated to this workflow cleanup.
+- Not verified / Needs confirmation: No live n8n import, credential binding, caption execution or Schedule dispatch was performed. The full-suite UI failures remain outside this request.
+- Rollback steps: Restore the removed files from Git commit `5f90805f4b20b11068e5b00756961b5bd282441e`, or revert the cleanup commit; do not alter runtime user data.
+- Related entries / follow-up: None.

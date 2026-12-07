@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 
-const oldWorkflow = JSON.parse(fs.readFileSync(new URL('./ai-social-caption.json', import.meta.url), 'utf8'));
 const workflow = JSON.parse(fs.readFileSync(new URL('./ai-social-caption-gemini-video.json', import.meta.url), 'utf8'));
 const templateText = fs.readFileSync(new URL('../prompts/caption-templates/rh-motor-sales.md', import.meta.url), 'utf8');
 const template = {
@@ -19,9 +18,6 @@ test('Gemini workflow is the active webhook workflow and keeps the original cont
   assert.equal(workflow.name, 'AI Social Caption - RH Gemini Video');
   assert.equal(workflow.active, true);
   assert.equal(workflow.nodes.find(node => node.name === 'Webhook')?.parameters.path, 'ai-social-caption');
-  assert.equal(oldWorkflow.name, 'AI Social Caption - RH Malaysian Malay');
-  assert.equal(oldWorkflow.active, false);
-  assert.equal(oldWorkflow.nodes.find(node => node.name === 'Webhook')?.parameters.path, 'ai-social-caption');
 });
 
 test('Gemini workflow keeps the existing upload path and adds local face recognition', () => {

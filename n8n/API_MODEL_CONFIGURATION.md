@@ -95,7 +95,7 @@ Node.js 的 `/api/ai-caption` 会：
 ```powershell
 $workflowFiles = @(
   'n8n\workflows\ai-social-caption-gemini-video.json',
-  'n8n\workflows\ai-social-caption.json'
+  'n8n\workflows\fb-publisher-schedule-external.json'
 )
 foreach ($file in $workflowFiles) {
   $workflow = Get-Content -Raw -LiteralPath $file | ConvertFrom-Json
@@ -109,7 +109,7 @@ foreach ($file in $workflowFiles) {
 | Workflow | Role | Current source state |
 |---|---|---|
 | `ai-social-caption-gemini-video.json` | Gemini video evidence + Gemini caption | Active；webhook path `ai-social-caption` |
-| `ai-social-caption.json` | Local ASR/OCR + text caption fallback | Inactive；使用相同 webhook path，不能与 active workflow 同时启用 |
+| `fb-publisher-schedule-external.json` | External Schedule dispatch | Source workflow for `PUBLISHER_SCHEDULER_MODE=external` |
 
 ### Current n8n credential bindings
 
@@ -119,7 +119,6 @@ foreach ($file in $workflowFiles) {
 |---|---|---|
 | Gemini video upload/status/analysis | `Start Gemini File Upload`, `Upload Video Bytes to Gemini`, `Get Gemini File Status`, `Analyze Video with Gemini` | n8n predefined `googlePalmApi`；当前 source name `RH Motor Drive Gemini` |
 | Gemini caption extraction | `Extract Caption Variables` | n8n predefined `googlePalmApi`；当前 source name `RH Motor Drive Gemini` |
-| Local text caption extraction | `Extract Caption Variables` in `ai-social-caption.json` | OpenAI API credential；当前 source name `OpenAI account` |
 
 重要：`gemini-default` 是 Publisher profile 的 credential reference，不等于 n8n credential name。当前实现不会因为只在 TikTok settings 修改 `gemini-default` 就自动改动 n8n live credential binding。
 
@@ -391,12 +390,12 @@ n8n/workflows/ai-social-caption-gemini-video.json
 
 当前限制：workflow 会拒绝尚未有 adapter 的非-Gemini provider。只在页面选择 provider 不会自动创造新的 n8n adapter。
 
-### Local ASR/OCR workflow
+### Local ASR/OCR support
 
-File:
+Source:
 
 ```text
-n8n/workflows/ai-social-caption.json
+n8n/scripts/local-transcribe-script.ps1
 ```
 
 主要行为：
@@ -419,13 +418,10 @@ Local ASR/OCR 依赖本机配置：
 
 ### Webhook activation rule
 
-`ai-social-caption-gemini-video.json` 与 `ai-social-caption.json` 使用相同 webhook path `ai-social-caption`。
-
 必须保持：
 
-- 同一时间只有一个对应 webhook workflow active。
+- `ai-social-caption-gemini-video.json` 是当前唯一的 `ai-social-caption` workflow source。
 - 切换 workflow 后做一次 webhook smoke test。
-- 旧 workflow 保留为可恢复版本，不能未经确认删除。
 
 ## [VALIDATION_PROTOCOL]
 
@@ -443,7 +439,7 @@ node --test n8n\workflows\*.test.mjs
 
 ```powershell
 Get-Content -Raw -LiteralPath 'n8n\workflows\ai-social-caption-gemini-video.json' | ConvertFrom-Json | Out-Null
-Get-Content -Raw -LiteralPath 'n8n\workflows\ai-social-caption.json' | ConvertFrom-Json | Out-Null
+Get-Content -Raw -LiteralPath 'n8n\workflows\fb-publisher-schedule-external.json' | ConvertFrom-Json | Out-Null
 ```
 
 预期：所有命令成功；JSON 可解析；没有因为 API/model 切换破坏既有 contract。

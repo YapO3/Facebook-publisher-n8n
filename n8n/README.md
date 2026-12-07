@@ -2,7 +2,7 @@
 
 This folder contains the n8n source required by `FB_Publisher_n8n`:
 
-- `workflows/` — caption, external schedule and local subtitle workflows plus tests/validators.
+- `workflows/` — the production Gemini caption and external Schedule dispatch workflows plus matching tests.
 - `scripts/` — local transcription, subtitle rendering and optional actor recognition.
 - `prompts/` — caption templates and implementation prompts.
 - `config/` — local subtitle configuration.
