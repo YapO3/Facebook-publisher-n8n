@@ -9521,3 +9521,21 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Not verified / Needs confirmation: No live n8n import, credential binding, caption execution or Schedule dispatch was performed. The full-suite UI failures remain outside this request.
 - Rollback steps: Restore the removed files from Git commit `5f90805f4b20b11068e5b00756961b5bd282441e`, or revert the cleanup commit; do not alter runtime user data.
 - Related entries / follow-up: None.
+## LB-20261207-003 — Export published RH Motor videos to Excel
+
+- Date/time: 2026-12-07 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Export the 22 unique videos published from 2026-12-05 onward into an Excel workbook with one sheet per source folder, clickable video navigation, publish time and caption.
+- Feature ID / rule IDs: Published video export; `[RULE: local-database.authority]`; `[RULE: project.logbook]`
+- Baseline / rollback point: Git commit `f3255da00a4ee27915774d41b0a356a343b52929` on branch `download`; no existing target workbook was present.
+- Changed files/directories: Target workbook `CONTENT_RH_MOTOR_TUARAN_published_videos.xlsx`; this Logbook entry.
+- Added or changed: Created an 8-sheet workbook from D-drive Telegram export media and MySQL `history` rows with `status='posted'` and `dryRun=0`. The 24 posted rows were reduced to 22 unique source videos, retaining latest duplicate records 59 and 60 as instructed.
+- Removed: None.
+- Keep: Original D-drive export, MySQL records, project uploads, existing application code and unrelated worktree changes.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: Read-only database and source-folder access; a local workbook will contain captions and local D-drive video paths. No credentials, tokens or browser data will be included.
+- Validation performed: Read-only source-folder and MySQL extraction; all 22 mapped D-drive source videos exist; artifact-tool export succeeded; saved workbook re-import succeeded; 8 expected sheet names were present; hyperlink formula count was 22; sheet counts were 10/1/2/2/1/6/0/0; captions and latest duplicate timestamps were read back; visual preview checked; no source folder or database writes were performed.
+- Not verified / Needs confirmation: All links were not manually double-clicked in Excel; each target file path was verified to exist and the saved formulas were read back. Commit and push are completed separately by the checkpoint procedure.
+- Rollback steps: Revert the dedicated checkpoint commit or remove `CONTENT_RH_MOTOR_TUARAN_published_videos.xlsx` and revert this Logbook entry; no source/database rollback is required.
+- Related entries / follow-up: None.
