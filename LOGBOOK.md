@@ -135,6 +135,26 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Rollback steps: Restore the changed files from commit `42f536a`, restart the Publisher, and set `PUBLISHER_MAX_VIDEO_MB=100` explicitly if the old limit is required. No media or database rollback is expected.
 - Related entries / follow-up: None.
 
+## LB-20261207-004 — Export all Caption Tag database tables
+
+- Date/time: 2026-12-07 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed
+- Request/reason: Export the complete tag-related database from the active Publisher MySQL database.
+- Feature ID / rule IDs: Caption Tags; `[RULE: local-database.authority]`; `[RULE: ai-caption.tags]`; `[RULE: ai-caption.tag-connections]`; `[RULE: ai-caption.tag-tree]`; `[RULE: database.change-gate]`; `[RULE: project.logbook]`
+- Baseline / rollback point: Git commit `522d12b39dde648a41392b7c379d28cf21918fff` on branch `download`; pre-existing unrelated untracked paths `n8n/scripts/__pycache__/` and `~$CONTENT_RH_MOTOR_TUARAN_published_videos.xlsx` remain untouched.
+- Changed files/directories: `exports/caption-tags-20261207.sql` and this Logbook entry; the SQL export is intentionally ignored by the repository's `*.sql` rule.
+- Added or changed: Created a read-only SQL export of `CaptionTag`, `CaptionTagTree` and legacy-compatible `CaptionTagConnection`, including schema, keys, relationships and all rows. The export is 18,613 bytes with SHA-256 `6cdb3a6fcacc299bf0a34a33c0026fdc26166087934dc612e30da16dae67357e`.
+- Removed: None.
+- Keep: Active MySQL database, all tag rows and relationships, existing APIs, tree behavior and legacy compatibility table.
+- Remove candidates and conditions: None.
+- Data/API/security/user impact: Read-only extraction from local MySQL; export contains tag data and no credentials or runtime secrets.
+- Validation performed: Read-only source check confirmed `CaptionTag` 186 rows, `CaptionTagTree` 186 rows and `CaptionTagConnection` 3 rows; all tag/tree/connection references were valid and every tag had a tree row. Imported the SQL into temporary database `fb_publisher_n8n_2_export_check_20261207`, read back the same counts, confirmed zero orphan references, and removed the temporary database. Formal database was not written.
+- Not verified / Needs confirmation: The repository ignores SQL database dumps by default, so the export remains a local deliverable and was not added to the Git checkpoint.
+- Rollback steps: Delete only the generated local export file if the user no longer needs it; no database rollback is required because no database write is planned.
+- Related entries / follow-up: Update this entry with the actual export path, counts and validation result after generation.
+
+
 ## LB-20261207-002 — Align download branch with live active workflows
 
 - Date/time: 2026-12-07 Asia/Kuala_Lumpur
