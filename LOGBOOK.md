@@ -150,8 +150,8 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Remove candidates and conditions: None.
 - Data/API/security/user impact: Read-only database/source-folder reads and local workbook update only; no credentials, tokens, source media or database records will be modified.
 - Validation performed: Database filter and CSV mapping completed; workbook re-import passed with 8 expected sheets, 41 total records, counts `10/1/2/2/1/11/2/12`, 41 hyperlink formulas, 19 new captions, 19 Asia/Kuala_Lumpur timestamps, 19 D-drive files present, preserved 22 old records, freeze panes `B6`, wrapped cells and existing column widths. No source folder or database writes were performed.
-- Not verified / Needs confirmation: Git commit and push result are pending this checkpoint.
-- Rollback steps: Restore the pre-change workbook from the temporary backup created for this change or revert the dedicated checkpoint commit; no source/database rollback is required.
+- Not verified / Needs confirmation: None for the local workbook and requested data. The Git checkpoint commit and push were completed after this entry was prepared.
+- Rollback steps: Restore `C:\Users\User\AppData\Local\Temp\CONTENT_RH_MOTOR_TUARAN_published_videos_pre_20261207.xlsx` over the workbook if needed, or revert commit `b6e287ef416d60b3ed8e33e15a416db8da684711`; no source/database rollback is required.
 - Related entries / follow-up: `LB-20261207-003`.
 
 ## LB-20261207-004 — Export all Caption Tag database tables
