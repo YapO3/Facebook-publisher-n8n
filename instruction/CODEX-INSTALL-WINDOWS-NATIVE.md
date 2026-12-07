@@ -255,7 +255,7 @@ Use the native n8n UI at `http://127.0.0.1:5678`.
 
 Import the workflow JSON files from `n8n\workflows` as needed:
 
-1. `ai-social-caption-gemini-video.json` is the normal active caption workflow for webhook path `ai-social-caption`.
+1. `ai-social-caption-openai.json` is the current caption workflow for webhook path `ai-social-caption-openai-test`.
 2. `fb-publisher-schedule-external.json` is the external Schedule dispatch workflow used when `PUBLISHER_SCHEDULER_MODE=external`.
 
 Bind credentials locally in n8n and do not copy credential values into this repository. Keep only one active workflow for the `ai-social-caption` webhook path.
@@ -291,8 +291,8 @@ Run the following from the project root:
 node --check server.js
 node --check src\mysql-local-database.js
 node --test tests\caption-tag-tree.test.js
-node --test n8n\workflows\ai-social-caption-gemini-video.test.mjs
-Get-Content -Raw '.\n8n\workflows\ai-social-caption-gemini-video.json' | ConvertFrom-Json | Out-Null
+node --test n8n\workflows\ai-social-caption-openai.test.mjs
+Get-Content -Raw '.\n8n\workflows\ai-social-caption-openai.json' | ConvertFrom-Json | Out-Null
 Get-Content -Raw '.\n8n\workflows\fb-publisher-schedule-external.json' | ConvertFrom-Json | Out-Null
 Test-NetConnection 127.0.0.1 -Port 5678
 Test-NetConnection 127.0.0.1 -Port 3011
@@ -312,7 +312,7 @@ Expected result:
 - `mode=web` and `port=3011`.
 - Native n8n is reachable on `5678`, not a Linux Docker container.
 - `tags=179` and `tree=179`.
-- `node --test n8n\workflows\ai-social-caption-gemini-video.test.mjs` passes.
+- `node --test n8n\workflows\ai-social-caption-openai.test.mjs` passes.
 - `Execute Local Transcription` resolves `powershell.exe` and the `.ps1` file.
 - `Recognize Main Actor` resolves `py -3` and the Python script.
 - No old Account, Draft, Schedule, Group, History, Actor, upload or Facebook profile data exists.

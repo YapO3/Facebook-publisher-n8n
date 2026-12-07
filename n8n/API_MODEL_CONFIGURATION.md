@@ -94,7 +94,7 @@ Node.js 的 `/api/ai-caption` 会：
 
 ```powershell
 $workflowFiles = @(
-  'n8n\workflows\ai-social-caption-gemini-video.json',
+  'n8n\workflows\ai-social-caption-openai.json',
   'n8n\workflows\fb-publisher-schedule-external.json'
 )
 foreach ($file in $workflowFiles) {
@@ -108,7 +108,7 @@ foreach ($file in $workflowFiles) {
 
 | Workflow | Role | Current source state |
 |---|---|---|
-| `ai-social-caption-gemini-video.json` | Gemini video evidence + Gemini caption | Active；webhook path `ai-social-caption` |
+| `ai-social-caption-openai.json` | Local ASR/OCR evidence + OpenAI caption | Live active；webhook path `ai-social-caption-openai-test` |
 | `fb-publisher-schedule-external.json` | External Schedule dispatch | Source workflow for `PUBLISHER_SCHEDULER_MODE=external` |
 
 ### Current n8n credential bindings
@@ -117,8 +117,7 @@ foreach ($file in $workflowFiles) {
 
 | Workflow area | Node(s) | Credential type/name in current source |
 |---|---|---|
-| Gemini video upload/status/analysis | `Start Gemini File Upload`, `Upload Video Bytes to Gemini`, `Get Gemini File Status`, `Analyze Video with Gemini` | n8n predefined `googlePalmApi`；当前 source name `RH Motor Drive Gemini` |
-| Gemini caption extraction | `Extract Caption Variables` | n8n predefined `googlePalmApi`；当前 source name `RH Motor Drive Gemini` |
+| OpenAI caption generation | `Generate Caption with OpenAI` | n8n `openAiApi`；当前 source name `RH Motor OpenAI Caption` |
 
 重要：`gemini-default` 是 Publisher profile 的 credential reference，不等于 n8n credential name。当前实现不会因为只在 TikTok settings 修改 `gemini-default` 就自动改动 n8n live credential binding。
 
@@ -159,7 +158,7 @@ Provider 能力必须先确认，再决定它放在 video evidence 还是 captio
 
 ```powershell
 node --check server.js
-node --test n8n\workflows\ai-social-caption.test.mjs n8n\workflows\ai-social-caption-gemini-video.test.mjs
+node --test n8n\workflows\ai-social-caption-openai.test.mjs
 ```
 
 读取：
@@ -364,31 +363,29 @@ Validated: <date and result>
 
 ## [N8N_WORKFLOW_MAPPING]
 
-### Gemini video workflow
+### OpenAI caption workflow
 
 File:
 
 ```text
-n8n/workflows/ai-social-caption-gemini-video.json
+n8n/workflows/ai-social-caption-openai.json
 ```
 
 重要 nodes：
 
 | Node | Function |
 |---|---|
-| `Webhook` | 接收 `ai-social-caption` request |
-| `Validate Video` | 验证 webhook secret、video、template 和 provider |
-| `Download Video Binary` | 下载输入 video |
+| `OpenAI Test Webhook` | 接收 `ai-social-caption-openai-test` request |
+| `Validate OpenAI Request` | 验证 webhook secret、single video、template 和 caption profile |
+| `Download Video` | 下载输入 video |
+| `Execute Local Transcription` | 运行本地 ASR/OCR script |
+| `Generate Caption with OpenAI` | 使用 text evidence 生成 caption variables |
+| `Normalize OpenAI Caption Variables` | 验证模型 JSON 和 evidence-backed tags |
+| `Render OpenAI Caption Template` | 渲染最终 caption |
 | `Recognize Main Actor` | 本地 Actor face recognition |
-| `Start Gemini File Upload` | 创建 Gemini file upload |
-| `Upload Video Bytes to Gemini` | 上传 video binary |
-| `Get Gemini File Status` | polling file processing status |
-| `Analyze Video with Gemini` | 取得 video evidence |
-| `Extract Caption Variables` | 生成 caption variables |
-| `Render Caption Template` | 渲染最终 caption |
 | `Respond to Webhook` | 返回既有 response contract |
 
-当前限制：workflow 会拒绝尚未有 adapter 的非-Gemini provider。只在页面选择 provider 不会自动创造新的 n8n adapter。
+当前限制：OpenAI workflow 只把本地 transcript/OCR text 发送给 OpenAI，不发送原始 video binary；credential 必须在 n8n 本机绑定。
 
 ### Local ASR/OCR support
 
@@ -420,7 +417,7 @@ Local ASR/OCR 依赖本机配置：
 
 必须保持：
 
-- `ai-social-caption-gemini-video.json` 是当前唯一的 `ai-social-caption` workflow source。
+- `ai-social-caption-openai.json` 是当前 Publisher `.env` 指向的 caption workflow source。
 - 切换 workflow 后做一次 webhook smoke test。
 
 ## [VALIDATION_PROTOCOL]
@@ -438,7 +435,7 @@ node --test n8n\workflows\*.test.mjs
 检查 workflow JSON：
 
 ```powershell
-Get-Content -Raw -LiteralPath 'n8n\workflows\ai-social-caption-gemini-video.json' | ConvertFrom-Json | Out-Null
+Get-Content -Raw -LiteralPath 'n8n\workflows\ai-social-caption-openai.json' | ConvertFrom-Json | Out-Null
 Get-Content -Raw -LiteralPath 'n8n\workflows\fb-publisher-schedule-external.json' | ConvertFrom-Json | Out-Null
 ```
 

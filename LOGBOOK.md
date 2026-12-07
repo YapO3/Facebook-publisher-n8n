@@ -135,6 +135,25 @@ This is the append-only record of changes to the Facebook Publisher system. The 
 - Rollback steps: Restore the changed files from commit `42f536a`, restart the Publisher, and set `PUBLISHER_MAX_VIDEO_MB=100` explicitly if the old limit is required. No media or database rollback is expected.
 - Related entries / follow-up: None.
 
+## LB-20261207-002 — Align download branch with live active workflows
+
+- Date/time: 2026-12-07 Asia/Kuala_Lumpur
+- Author/agent: Codex
+- Status: Completed with verification limits
+- Request/reason: Recheck the live n8n instance and upload only workflows currently used by this `FB_Publisher_n8n` runtime; exclude unused or unpublished workflows.
+- Feature ID / rule IDs: `ai-caption.openai-workflow`; `schedule.external-dispatch`; `n8n.source-authority`; `project.logbook`
+- Baseline / rollback point: Git commit `969f34f52052151367dadffa971435ce3efcee9d` on branch `download`.
+- Changed files/directories: Replaced the Gemini workflow source/test with `n8n/workflows/ai-social-caption-openai.json` and `n8n/workflows/ai-social-caption-openai.test.mjs`; updated `n8n/workflows/README.md`, `n8n/README.md`, `n8n/API_MODEL_CONFIGURATION.md`, `instruction/CODEX-INSTALL-WINDOWS-NATIVE.md` and this Logbook.
+- Added or changed: Used the live Publisher `.env` caption webhook and scheduler mode as the selection authority, retaining the OpenAI caption source and external scheduler source while excluding active workflows belonging to other or unused paths.
+- Removed: The Gemini caption source/test from the download package because the current Publisher webhook points to `ai-social-caption-openai-test`; no live n8n workflow records were changed.
+- Keep: `FB Publisher External Schedule Orchestrator`, Node.js scheduler/publishing authority, local database, credentials outside Git and all non-workflow runtime assets.
+- Remove candidates and conditions: Exclude `Schedule Video to Threads Facebook TikTok` because it reads a separate Google Sheets schedule and publishes directly to Threads/Facebook/TikTok; exclude live-active Gemini because the current Publisher does not call its webhook.
+- Data/API/security/user impact: GitHub package contents only; no n8n workflow activation, credentials, database, Facebook profile or external publishing state will be changed.
+- Validation performed: Live n8n SQLite read-only query showed active workflow records; `.env` read-only check showed `N8N_CAPTION_WEBHOOK_URL=http://127.0.0.1:5678/webhook/ai-social-caption-openai-test` and external scheduler mode; workflow node inspection confirmed the scheduler targets `127.0.0.1:3011` and the Threads workflow uses a separate Google Sheets/Cloudinary/direct social API path. OpenAI workflow, scheduler and launcher tests passed 29/29; retained JSON files parsed; workflow secret scan had no matches; `git diff --check` passed.
+- Not verified / Needs confirmation: No live n8n import or execution was triggered. The Publisher `data/settings.json` snapshot still reports Gemini while `.env` routes caption requests to OpenAI; this configuration mismatch was not changed in this package-only task. The source JSON exports remain safe-to-import definitions and do not alter the live n8n active state.
+- Rollback steps: Restore the package to Git commit `969f34f52052151367dadffa971435ce3efcee9d` or revert the cleanup commit; do not alter live n8n records.
+- Related entries / follow-up: `LB-20261207-001`; review the mismatch between `data/settings.json` caption profile and `.env` caption webhook before changing provider behavior.
+
 ## LB-20261205-015 — Allow up to three AI Social uploads
 
 - Date/time: 2026-12-05 Asia/Kuala_Lumpur

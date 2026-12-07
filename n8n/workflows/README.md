@@ -4,10 +4,10 @@ This directory contains only the n8n workflow source used by the current `FB_Pub
 
 ## Included workflows
 
-- `ai-social-caption-gemini-video.json`: the production video caption workflow for the `ai-social-caption` webhook. It uses the configured Gemini credential and returns the Publisher caption contract.
+- `ai-social-caption-openai.json`: the live caption workflow for the `ai-social-caption-openai-test` webhook. The current Publisher `.env` points to this path; it uses local ASR/OCR evidence and the locally configured OpenAI credential.
 - `fb-publisher-schedule-external.json`: the external Schedule dispatch workflow. Node.js remains responsible for task claiming, Playwright publishing and final task state.
 
-The Gemini regression test is stored beside its workflow; the external scheduler contract test remains under the project's `tests/` directory. Inactive provider drafts, legacy fallbacks, local subtitle demos and disabled Lark/Drive integrations are intentionally excluded from this download package.
+The OpenAI regression test is stored beside its workflow; the external scheduler contract test remains under the project's `tests/` directory. Inactive provider drafts, legacy fallbacks, local subtitle demos and disabled Lark/Drive integrations are intentionally excluded from this download package.
 
 ## Path setup
 
@@ -33,4 +33,4 @@ The parent `.env` remains outside this directory and credentials must be created
 - n8n and its built-in nodes.
 - FFmpeg/FFprobe and the local Whisper/ASR configuration used by the caption workflow.
 - Python and the local face-recognition models when automatic Actor recognition is enabled.
-- Gemini and scheduler credentials configured locally in n8n.
+- OpenAI and scheduler credentials configured locally in n8n.
