@@ -4,6 +4,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 
 const ROOT = process.env.N8N_PROJECT_ROOT || path.resolve(__dirname, '..');
@@ -18,14 +19,24 @@ function requiredEnv(name) {
   return value;
 }
 
+function optionValue(name) {
+  const index = process.argv.indexOf(name);
+  if (index >= 0) return String(process.argv[index + 1] || '').trim();
+  const prefix = `${name}=`;
+  const inline = process.argv.find((argument) => argument.startsWith(prefix));
+  return inline ? inline.slice(prefix.length).trim() : '';
+}
+
 function runLark(args) {
   const command = process.platform === 'win32' ? (process.env.ComSpec || 'cmd.exe') : 'lark-cli';
+  const profile = optionValue('--profile');
+  const cliArgs = profile ? ['--profile', profile, ...args] : args;
   const commandArgs = process.platform === 'win32'
-    ? ['/d', '/s', '/c', ['lark-cli.cmd', ...args].map((value) => {
+    ? ['/d', '/s', '/c', ['lark-cli.cmd', ...cliArgs].map((value) => {
       const text = String(value);
       return /[\s"]/.test(text) ? `"${text.replace(/"/g, '\\"')}"` : text;
     }).join(' ')]
-    : args;
+    : cliArgs;
 
   let output;
   try {
@@ -51,14 +62,15 @@ function runLark(args) {
 }
 
 function configFromEnvironment() {
+  const foldersOnly = process.argv.includes('--folders-only');
   return {
-    baseToken: requiredEnv('N8N_LARK_SA_BASE_TOKEN'),
-    inventoryTableId: requiredEnv('N8N_LARK_SA_INVENTORY_TABLE_ID'),
-    editedTableId: requiredEnv('N8N_LARK_SA_EDITED_TABLE_ID'),
-    personalFolderToken: requiredEnv('N8N_LARK_SA_PERSONAL_FOLDER_TOKEN'),
-    companyFolderToken: requiredEnv('N8N_LARK_SA_COMPANY_FOLDER_TOKEN'),
-    postedPersonalFolderToken: requiredEnv('N8N_LARK_SA_POSTED_PERSONAL_FOLDER_TOKEN'),
-    postedCompanyFolderToken: requiredEnv('N8N_LARK_SA_POSTED_COMPANY_FOLDER_TOKEN'),
+    baseToken: optionValue('--base-token') || requiredEnv('N8N_LARK_SA_BASE_TOKEN'),
+    inventoryTableId: optionValue('--inventory-table-id') || requiredEnv('N8N_LARK_SA_INVENTORY_TABLE_ID'),
+    editedTableId: optionValue('--edited-table-id') || (foldersOnly ? '' : requiredEnv('N8N_LARK_SA_EDITED_TABLE_ID')),
+    personalFolderToken: optionValue('--personal-folder-token') || requiredEnv('N8N_LARK_SA_PERSONAL_FOLDER_TOKEN'),
+    companyFolderToken: optionValue('--company-folder-token') || requiredEnv('N8N_LARK_SA_COMPANY_FOLDER_TOKEN'),
+    postedPersonalFolderToken: optionValue('--posted-personal-folder-token') || requiredEnv('N8N_LARK_SA_POSTED_PERSONAL_FOLDER_TOKEN'),
+    postedCompanyFolderToken: optionValue('--posted-company-folder-token') || requiredEnv('N8N_LARK_SA_POSTED_COMPANY_FOLDER_TOKEN'),
   };
 }
 
@@ -176,6 +188,33 @@ function writeJsonFile(value, filename) {
   return file;
 }
 
+function stateFilePath(config) {
+  const profile = optionValue('--profile') || 'default';
+  const key = crypto.createHash('sha256')
+    .update(`${profile}:${config.baseToken}:${config.inventoryTableId}`)
+    .digest('hex')
+    .slice(0, 16);
+  return path.join(TEMP_ROOT, `known-sa-names-${key}.json`);
+}
+
+function readKnownNames(config) {
+  const file = stateFilePath(config);
+  if (!fs.existsSync(file)) return null;
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (error) {
+    throw new Error(`The SA inventory state file is invalid: ${error.message}`);
+  }
+  if (!Array.isArray(parsed?.names)) throw new Error('The SA inventory state file has no names array.');
+  return new Set(uniqueNames(parsed.names).map((name) => name.toLocaleUpperCase()));
+}
+
+function writeKnownNames(config, names) {
+  fs.mkdirSync(TEMP_ROOT, { recursive: true });
+  fs.writeFileSync(stateFilePath(config), JSON.stringify({ names: uniqueNames(names) }), 'utf8');
+}
+
 function updateEditedOptions(config, field, names, dryRun) {
   const missing = missingNames(names, fieldOptionNames(field));
   if (missing.length === 0) return { added: [], updated: false };
@@ -258,27 +297,55 @@ function releaseLock(fd) {
 
 function syncSaInventory({ dryRun = false } = {}) {
   const config = configFromEnvironment();
+  const foldersOnly = process.argv.includes('--folders-only');
+  const newOnly = process.argv.includes('--new-only');
   const lock = acquireLock();
   if (lock === null) return { success: true, mode: dryRun ? 'dry-run' : 'sync', locked: true };
   try {
-    const inventoryField = fieldGet(config, config.inventoryTableId);
-    const editedField = fieldGet(config, config.editedTableId);
-    if (!['text', 'select'].includes(inventoryField.type)) throw new Error('SA INVENTORY.SA must be a text or select field.');
-    if (editedField.type !== 'select' || editedField.multiple === true) throw new Error('EDITED.SA must be a single-select field.');
+    if (!foldersOnly) {
+      const inventoryField = fieldGet(config, config.inventoryTableId);
+      const editedField = fieldGet(config, config.editedTableId);
+      if (!['text', 'select'].includes(inventoryField.type)) throw new Error('SA INVENTORY.SA must be a text or select field.');
+      if (editedField.type !== 'select' || editedField.multiple === true) throw new Error('EDITED.SA must be a single-select field.');
+    }
 
     const names = uniqueNames(listInventoryRecords(config).map((record) => record.SA));
-    const options = updateEditedOptions(config, editedField, names, dryRun);
-    const folders = ensureFolders(names, [
+    const knownNames = newOnly ? readKnownNames(config) : null;
+    if (newOnly && knownNames === null && !dryRun) {
+      writeKnownNames(config, names);
+      return {
+        success: true,
+        mode: 'sync',
+        newOnly: true,
+        seeded: true,
+        names,
+        options: { added: [], updated: false, skipped: 'folders-only' },
+        folders: { created: [], existing: [] },
+        errors: [],
+      };
+    }
+    const namesToCreate = newOnly && knownNames
+      ? names.filter((name) => !knownNames.has(name.toLocaleUpperCase()))
+      : names;
+    const options = foldersOnly
+      ? { added: [], updated: false, skipped: 'folders-only' }
+      : updateEditedOptions(config, fieldGet(config, config.editedTableId), names, dryRun);
+    const folders = ensureFolders(newOnly ? namesToCreate : names, [
       { label: 'PERSONAL ACCOUNT', token: config.personalFolderToken },
       { label: 'COMPANY ACCOUNT', token: config.companyFolderToken },
       { label: 'POSTED/PERSONAL ACCOUNT', token: config.postedPersonalFolderToken },
       { label: 'POSTED/COMPANY ACCOUNT', token: config.postedCompanyFolderToken },
     ], dryRun);
+    if (newOnly && knownNames && folders.errors.length === 0 && !dryRun) {
+      writeKnownNames(config, [...knownNames, ...namesToCreate]);
+    }
     return {
       success: folders.errors.length === 0,
       mode: dryRun ? 'dry-run' : 'sync',
+      newOnly,
       locked: false,
       names,
+      namesToCreate,
       options,
       folders: { created: folders.created, existing: folders.existing },
       errors: folders.errors,
